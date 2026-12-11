@@ -25,13 +25,40 @@ const MIME = {
   '.ico': 'image/x-icon'
 };
 
-function send(res, status, contentType, body) {
-  res.writeHead(status, { 'Content-Type': contentType });
+function securityHeaders(req) {
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https:",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: https:",
+      "connect-src 'self' https:",
+      "font-src 'self' data:",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'"
+    ].join('; ')
+  };
+  if (isHttps(req)) headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+  return headers;
+}
+
+function isHttps(req) {
+  if (req.socket && req.socket.encrypted) return true;
+  return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+}
+
+function send(req, res, status, contentType, body) {
+  res.writeHead(status, { 'Content-Type': contentType, ...securityHeaders(req) });
   res.end(body);
 }
 
-function sendJson(res, status, obj) {
-  send(res, status, 'application/json; charset=utf-8', JSON.stringify(obj));
+function sendJson(req, res, status, obj) {
+  send(req, res, status, 'application/json; charset=utf-8', JSON.stringify(obj));
 }
 
 function parseBody(req, maxBytes = 6 * 1024 * 1024) {
@@ -78,6 +105,41 @@ function isAuthed(req) {
   return true;
 }
 
+function sessionCookie(req, token, maxAge) {
+  // 默认带 Secure（生产走 HTTPS；localhost 亦可）。本地局域网 HTTP 调试可设 COOKIE_SECURE=0。
+  const secure = process.env.COOKIE_SECURE === '0' ? '' : '; Secure';
+  return `zx_admin_token=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+// 登录失败限流：同一 IP 15 分钟内失败 5 次锁定 15 分钟
+const LOGIN_FAILS = new Map(); // ip -> { count, firstAt, lockedUntil }
+const LOGIN_MAX_FAILS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+function clientIp(req) {
+  if (process.env.TRUST_PROXY !== '0') {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (xff) return xff;
+  }
+  return (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function loginLockedMinutes(ip) {
+  const rec = LOGIN_FAILS.get(ip);
+  if (!rec || !rec.lockedUntil) return 0;
+  const remain = rec.lockedUntil - Date.now();
+  return remain > 0 ? Math.ceil(remain / 60000) : 0;
+}
+
+function recordLoginFail(ip) {
+  const now = Date.now();
+  let rec = LOGIN_FAILS.get(ip);
+  if (!rec || now - rec.firstAt > LOGIN_WINDOW_MS) rec = { count: 0, firstAt: now, lockedUntil: 0 };
+  rec.count += 1;
+  if (rec.count >= LOGIN_MAX_FAILS) rec.lockedUntil = now + LOGIN_WINDOW_MS;
+  LOGIN_FAILS.set(ip, rec);
+}
+
 function makeSlug(input) {
   const cleaned = String(input || '')
     .toLowerCase()
@@ -96,10 +158,10 @@ const server = http.createServer(async (req, res) => {
       const rel = pathname.replace(/^\/public\//, '');
       const full = path.normalize(path.join(PUBLIC_DIR, rel));
       if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
-        return send(res, 404, 'text/plain; charset=utf-8', 'Not Found');
+        return send(req, res, 404, 'text/plain; charset=utf-8', 'Not Found');
       }
       const ext = path.extname(full).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'public, max-age=3600' });
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'public, max-age=3600', ...securityHeaders(req) });
       return fs.createReadStream(full).pipe(res);
     }
 
@@ -108,51 +170,60 @@ const server = http.createServer(async (req, res) => {
 
     // 2. GEO Crawler Files
     if (pathname === '/robots.txt' && req.method === 'GET') {
-      return send(res, 200, 'text/plain; charset=utf-8', geo.generateRobotsTxt(settings));
+      return send(req, res, 200, 'text/plain; charset=utf-8', geo.generateRobotsTxt(settings));
     }
     if (pathname === '/sitemap.xml' && req.method === 'GET') {
-      return send(res, 200, 'application/xml; charset=utf-8', geo.generateSitemapXml(settings, articles));
+      return send(req, res, 200, 'application/xml; charset=utf-8', geo.generateSitemapXml(settings, articles));
     }
     if (pathname === '/llms.txt' && req.method === 'GET') {
-      return send(res, 200, 'text/plain; charset=utf-8', geo.generateLlmsTxt(settings, articles));
+      return send(req, res, 200, 'text/plain; charset=utf-8', geo.generateLlmsTxt(settings, articles));
     }
 
     // 3. Public SSR Pages
     if (pathname === '/' && req.method === 'GET') {
-      return send(res, 200, 'text/html; charset=utf-8', renderHomePage(settings, articles));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(settings, articles));
     }
     if (pathname === '/insights' && req.method === 'GET') {
-      return send(res, 200, 'text/html; charset=utf-8', renderInsightsListPage(settings, articles));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderInsightsListPage(settings, articles));
     }
     if (pathname.startsWith('/insights/') && req.method === 'GET') {
       const slug = pathname.replace(/^\/insights\//, '').replace(/\/$/, '');
       const art = articles.find(a => a.slug === slug && (a.status === 'published' || isAuthed(req)));
-      if (!art) return send(res, 404, 'text/html; charset=utf-8', '<h1>404 文章不存在</h1><p><a href="/">返回首页</a></p>');
-      return send(res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(settings, art));
+      if (!art) return send(req, res, 404, 'text/html; charset=utf-8', '<h1>404 文章不存在</h1><p><a href="/">返回首页</a></p>');
+      return send(req, res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(settings, art));
     }
 
     // 4. Public Analytics Beacon
     if (pathname === '/api/track' && req.method === 'POST') {
       const body = await parseBody(req, 64 * 1024);
       store.recordAnalyticsEvent(body);
-      return sendJson(res, 200, { ok: true });
+      return sendJson(req, res, 200, { ok: true });
     }
 
     // 5. Admin Page & Auth APIs
     if (pathname === '/admin' && req.method === 'GET') {
-      return send(res, 200, 'text/html; charset=utf-8', renderAdminPage(settings));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderAdminPage(settings));
     }
     if (pathname === '/api/admin/login' && req.method === 'POST') {
-      const body = await parseBody(req);
-      const hash = store.hashPassword(body.password || '', settings.adminSalt);
-      if (hash !== settings.adminPassHash) {
-        return sendJson(res, 401, { ok: false, error: '管理密码不正确' });
+      const ip = clientIp(req);
+      const locked = loginLockedMinutes(ip);
+      if (locked > 0) {
+        return sendJson(req, res, 429, { ok: false, error: `登录失败次数过多，请 ${locked} 分钟后再试` });
       }
+      const body = await parseBody(req);
+      const result = store.verifyPassword(body.password || '', settings);
+      if (!result.ok) {
+        recordLoginFail(ip);
+        return sendJson(req, res, 401, { ok: false, error: '管理密码不正确' });
+      }
+      LOGIN_FAILS.delete(ip);
+      if (result.needsUpgrade) store.setAdminPassword(body.password); // 旧 SHA-256 自动升级 scrypt
       const token = crypto.randomBytes(24).toString('hex');
       SESSIONS.set(token, Date.now() + 7 * 24 * 3600 * 1000);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
-        'Set-Cookie': `zx_admin_token=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800`
+        ...securityHeaders(req),
+        'Set-Cookie': sessionCookie(req, token, 604800)
       });
       return res.end(JSON.stringify({ ok: true }));
     }
@@ -161,17 +232,18 @@ const server = http.createServer(async (req, res) => {
       if (token) SESSIONS.delete(token);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
-        'Set-Cookie': 'zx_admin_token=; HttpOnly; Path=/; Max-Age=0'
+        ...securityHeaders(req),
+        'Set-Cookie': sessionCookie(req, '', 0)
       });
       return res.end(JSON.stringify({ ok: true }));
     }
 
     // 6. Protected Admin APIs
     if (pathname.startsWith('/api/admin/')) {
-      if (!isAuthed(req)) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      if (!isAuthed(req)) return sendJson(req, res, 401, { ok: false, error: 'Unauthorized' });
 
       if (pathname === '/api/admin/analytics' && req.method === 'GET') {
-        return sendJson(res, 200, store.getAnalyticsSummary());
+        return sendJson(req, res, 200, store.getAnalyticsSummary());
       }
       if (pathname === '/api/admin/analytics/export.csv' && req.method === 'GET') {
         const { events } = store.getAnalytics();
@@ -181,6 +253,7 @@ const server = http.createServer(async (req, res) => {
             .map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')
         ).join('\n');
         res.writeHead(200, {
+          ...securityHeaders(req),
           'Content-Type': 'text/csv; charset=utf-8',
           'Content-Disposition': 'attachment; filename="zhixun-analytics.csv"'
         });
@@ -188,7 +261,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/api/admin/articles' && req.method === 'GET') {
-        return sendJson(res, 200, articles);
+        return sendJson(req, res, 200, articles);
       }
       if (pathname === '/api/admin/articles' && req.method === 'POST') {
         const body = await parseBody(req);
@@ -226,20 +299,41 @@ const server = http.createServer(async (req, res) => {
           });
         }
         store.saveArticles(list);
-        return sendJson(res, 200, { ok: true });
+        return sendJson(req, res, 200, { ok: true });
       }
       if (pathname === '/api/admin/articles' && req.method === 'DELETE') {
         const id = parsedUrl.searchParams.get('id');
         const list = articles.filter(a => a.id !== id);
         store.saveArticles(list);
-        return sendJson(res, 200, { ok: true });
+        return sendJson(req, res, 200, { ok: true });
+      }
+
+      if (pathname === '/api/admin/change-password' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const current = store.verifyPassword(body.currentPassword || '', settings);
+        if (!current.ok) return sendJson(req, res, 400, { ok: false, error: '当前密码不正确' });
+        if (body.newPassword !== body.confirmPassword) {
+          return sendJson(req, res, 400, { ok: false, error: '两次输入的新密码不一致' });
+        }
+        const invalid = store.validateNewPassword(body.newPassword || '');
+        if (invalid) return sendJson(req, res, 400, { ok: false, error: invalid });
+        if (body.newPassword === body.currentPassword) {
+          return sendJson(req, res, 400, { ok: false, error: '新密码不能与当前密码相同' });
+        }
+        store.setAdminPassword(body.newPassword);
+        // 失效其他会话，保留当前会话
+        const myToken = getCookie(req, 'zx_admin_token');
+        for (const token of [...SESSIONS.keys()]) {
+          if (token !== myToken) SESSIONS.delete(token);
+        }
+        return sendJson(req, res, 200, { ok: true });
       }
 
       if (pathname === '/api/admin/settings' && req.method === 'GET') {
         const safe = { ...settings };
         delete safe.adminPassHash;
         delete safe.adminSalt;
-        return sendJson(res, 200, safe);
+        return sendJson(req, res, 200, safe);
       }
       if (pathname === '/api/admin/settings' && req.method === 'POST') {
         const body = await parseBody(req);
@@ -254,35 +348,39 @@ const server = http.createServer(async (req, res) => {
           eveningClass: body.eveningClass || settings.eveningClass,
           customAnalyticsScript: body.customAnalyticsScript || ''
         };
-        if (body.newPassword && body.newPassword.length >= 6) {
-          update.adminPassHash = store.hashPassword(body.newPassword, settings.adminSalt);
+        if (body.newPassword) {
+          return sendJson(req, res, 400, { ok: false, error: '修改密码请使用「修改后台登录密码」功能（需验证当前密码）' });
         }
         store.saveSettings(update);
-        return sendJson(res, 200, { ok: true });
+        return sendJson(req, res, 200, { ok: true });
       }
 
       if (pathname === '/api/admin/upload-qr' && req.method === 'POST') {
         const body = await parseBody(req, 5 * 1024 * 1024);
         const match = String(body.dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
-        if (!match) return sendJson(res, 400, { ok: false, error: '无效的图片格式' });
+        if (!match) return sendJson(req, res, 400, { ok: false, error: '无效的图片格式' });
         const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
         const filename = `wechat-qr.${ext}`;
         const outPath = path.join(PUBLIC_DIR, 'uploads', filename);
         fs.writeFileSync(outPath, Buffer.from(match[2], 'base64'));
         const qrUrl = `/public/uploads/${filename}`;
         store.saveSettings({ qrUrl });
-        return sendJson(res, 200, { ok: true, qrUrl });
+        return sendJson(req, res, 200, { ok: true, qrUrl });
       }
     }
 
-    return send(res, 404, 'text/html; charset=utf-8', '<h1>404 页面未找到</h1><p><a href="/">返回首页</a></p>');
+    return send(req, res, 404, 'text/html; charset=utf-8', '<h1>404 页面未找到</h1><p><a href="/">返回首页</a></p>');
   } catch (err) {
     console.error('[Server Error]', err);
-    return sendJson(res, 500, { ok: false, error: 'Internal Server Error' });
+    return sendJson(req, res, 500, { ok: false, error: 'Internal Server Error' });
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`✅ 智讯网络科技｜链客云 GEO 官网与后台已启动: http://0.0.0.0:${PORT}`);
-  console.log(`👉 后台管理地址: http://0.0.0.0:${PORT}/admin (默认密码: zhixun2026)`);
-});
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`✅ 智讯网络科技｜链客云 GEO 官网与后台已启动: http://0.0.0.0:${PORT}`);
+    console.log(`👉 后台管理地址: http://0.0.0.0:${PORT}/admin`);
+  });
+}
+
+module.exports = { server, SESSIONS, LOGIN_FAILS };

@@ -31,6 +31,16 @@ function renderAdminPage(settings) {
     .input:focus, .textarea:focus, .select:focus { border-color:var(--cyan); }
     .textarea { min-height:220px; resize:vertical; line-height:1.7; }
     label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; font-weight:600; }
+    .pass-wrap { position:relative; }
+    .pass-wrap .input { padding-right:44px; }
+    .eye-btn {
+      position:absolute; right:6px; top:50%; transform:translateY(-50%);
+      width:34px; height:34px; border:none; background:transparent; cursor:pointer;
+      font-size:17px; line-height:1; border-radius:8px; opacity:0.75;
+    }
+    .eye-btn:hover { opacity:1; background:rgba(148,163,184,0.15); }
+    .eye-btn[aria-pressed="true"] { opacity:1; }
+    .hint { font-size:12.5px; color:var(--muted); margin-top:6px; }
 
     /* Login Gate */
     #loginBox {
@@ -92,9 +102,12 @@ function renderAdminPage(settings) {
   <!-- Login Box -->
   <div id="loginBox">
     <h2 style="font-size:20px;margin-bottom:6px;">智讯 GEO 可视化后台</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">默认初始密码：<code style="color:var(--cyan);">zhixun2026</code>（登录后可在站点设置中修改）</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">请输入管理员密码登录后台。</p>
     <label>管理员密码</label>
-    <input id="loginPass" type="password" class="input" placeholder="请输入管理密码" onkeydown="if(event.key==='Enter')doLogin()" />
+    <div class="pass-wrap">
+      <input id="loginPass" type="password" class="input" placeholder="请输入管理密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+      <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('loginPass', this)">👁</button>
+    </div>
     <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="doLogin()">登录后台</button>
     <div style="text-align:center;margin-top:14px;"><a href="/" style="font-size:13px;color:var(--muted);">← 返回官网首页</a></div>
   </div>
@@ -253,8 +266,6 @@ function renderAdminPage(settings) {
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
               <label>第三方统计代码（可选，粘贴百度统计 / 51.LA 的 &lt;script&gt;）</label>
               <textarea id="setScript" class="textarea" style="min-height:80px;"></textarea>
-              <label>修改后台登录密码（留空则不修改）</label>
-              <input id="setNewPass" type="password" class="input" placeholder="输入新密码..." />
               <button class="btn btn-primary" style="margin-top:16px;width:100%;" onclick="saveSiteSettings()">保存所有配置</button>
             </div>
 
@@ -267,6 +278,33 @@ function renderAdminPage(settings) {
               <input type="file" id="qrFile" accept="image/*" class="input" />
               <button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="uploadQr()">上传并替换全站二维码</button>
             </div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <h3 style="margin-bottom:8px;">🔐 修改后台登录密码</h3>
+            <p class="hint" style="margin-bottom:6px;">需验证当前密码；新密码至少 10 位、同时包含字母和数字。修改成功后其他已登录会话将失效。</p>
+            <div class="grid-2">
+              <div>
+                <label>当前密码</label>
+                <div class="pass-wrap">
+                  <input id="chgCurrent" type="password" class="input" placeholder="请输入当前密码" autocomplete="current-password" />
+                  <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgCurrent', this)">👁</button>
+                </div>
+              </div>
+              <div>
+                <label>新密码</label>
+                <div class="pass-wrap">
+                  <input id="chgNew" type="password" class="input" placeholder="至少 10 位，含字母和数字" autocomplete="new-password" />
+                  <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgNew', this)">👁</button>
+                </div>
+              </div>
+            </div>
+            <label>确认新密码</label>
+            <div class="pass-wrap">
+              <input id="chgConfirm" type="password" class="input" placeholder="再次输入新密码" autocomplete="new-password" onkeydown="if(event.key==='Enter')changePassword()" />
+              <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgConfirm', this)">👁</button>
+            </div>
+            <button class="btn btn-primary" style="margin-top:16px;" onclick="changePassword()">确认修改密码</button>
           </div>
         </section>
 
@@ -296,6 +334,22 @@ function renderAdminPage(settings) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.style.display = 'block';
       setTimeout(() => t.style.display = 'none', 2400);
+    }
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // 眼睛切换：只切换正在输入内容的可见性，当前密码永不明文展示
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+      input.focus();
     }
 
     async function api(url, opts = {}) {
@@ -356,11 +410,11 @@ function renderAdminPage(settings) {
       document.getElementById('kConv').textContent = d.qrOpens + ' / ' + d.wechatCopies;
       document.getElementById('deviceSummary').textContent = '📱 移动端访问：' + d.devices.mobile + ' 次   |   💻 电脑端访问：' + d.devices.desktop + ' 次';
 
-      document.querySelector('#refTable tbody').innerHTML = (d.topRefs || []).map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
+      document.querySelector('#refTable tbody').innerHTML = (d.topRefs || []).map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
       const combined = [...(d.topModules || []), ...(d.topPages || [])].slice(0, 10);
-      document.querySelector('#pageTable tbody').innerHTML = combined.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
+      document.querySelector('#pageTable tbody').innerHTML = combined.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
       document.querySelector('#recentTable tbody').innerHTML = (d.recent || []).slice(0, 40).map(e =>
-        '<tr><td>' + e.ts.replace('T',' ').slice(5,16) + '</td><td>' + (e.device === 'mobile' ? '📱手机' : '💻电脑') + '</td><td>' + e.type + '</td><td>' + (e.label || e.path) + '</td><td>' + e.ref + '</td></tr>'
+        '<tr><td>' + esc(String(e.ts || '').replace('T',' ').slice(5,16)) + '</td><td>' + (e.device === 'mobile' ? '📱手机' : '💻电脑') + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.label || e.path) + '</td><td>' + esc(e.ref) + '</td></tr>'
       ).join('') || '<tr><td colspan="5">暂无访客记录</td></tr>';
     }
 
@@ -369,13 +423,13 @@ function renderAdminPage(settings) {
       articlesCache = list;
       document.querySelector('#articlesTable tbody').innerHTML = list.map(a => \`
         <tr>
-          <td><a href="/insights/\${encodeURIComponent(a.slug)}" target="_blank" style="color:var(--cyan);font-weight:600;">\${a.title}</a></td>
-          <td>\${a.category || '-'}</td>
+          <td><a href="/insights/\${encodeURIComponent(a.slug)}" target="_blank" style="color:var(--cyan);font-weight:600;">\${esc(a.title)}</a></td>
+          <td>\${esc(a.category || '-')}</td>
           <td><span class="badge \${a.status === 'published' ? 'badge-pub' : 'badge-draft'}">\${a.status === 'published' ? '已发布' : '草稿'}</span></td>
-          <td>\${(a.updatedAt || '').slice(0,10)}</td>
+          <td>\${esc((a.updatedAt || '').slice(0,10))}</td>
           <td style="display:flex;gap:6px;">
-            <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="editArticle('\${a.id}')">编辑</button>
-            <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delArticle('\${a.id}')">删除</button>
+            <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="editArticle('\${esc(a.id)}')">编辑</button>
+            <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delArticle('\${esc(a.id)}')">删除</button>
           </td>
         </tr>
       \`).join('');
@@ -474,13 +528,32 @@ function renderAdminPage(settings) {
         communityApp: document.getElementById('setApp').value.trim(),
         afternoonClass: document.getElementById('setAfternoon').value.trim(),
         eveningClass: document.getElementById('setEvening').value.trim(),
-        customAnalyticsScript: document.getElementById('setScript').value,
-        newPassword: document.getElementById('setNewPass').value.trim()
+        customAnalyticsScript: document.getElementById('setScript').value
       };
       const res = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify(payload) });
       if (res.ok) {
-        document.getElementById('setNewPass').value = '';
         toast('站点配置已保存生效！');
+      }
+    }
+
+    async function changePassword() {
+      const currentPassword = document.getElementById('chgCurrent').value;
+      const newPassword = document.getElementById('chgNew').value;
+      const confirmPassword = document.getElementById('chgConfirm').value;
+      if (!currentPassword) return alert('请输入当前密码');
+      if (newPassword.length < 10 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+        return alert('新密码至少 10 位，且必须同时包含字母和数字');
+      }
+      if (newPassword !== confirmPassword) return alert('两次输入的新密码不一致');
+      const res = await api('/api/admin/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+      });
+      if (res.ok) {
+        ['chgCurrent', 'chgNew', 'chgConfirm'].forEach(id => document.getElementById(id).value = '');
+        toast('密码已修改，其他会话已失效');
+      } else {
+        alert(res.error || '修改密码失败');
       }
     }
 
