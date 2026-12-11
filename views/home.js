@@ -9,9 +9,10 @@ function renderHomePage(settings, articles) {
   const wx = escapeHtml(settings.wechatId);
   const wxName = escapeHtml(settings.wechatName);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
+  const heroShot = escapeHtml(settings.heroScreenshotUrl || '');
 
   const articleCardsHtml = published.map(a => `
-    <a class="card insight-card" href="/insights/${encodeURIComponent(a.slug)}">
+    <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
       <div class="tag-pill">${escapeHtml(a.category || 'GEO 洞察')}</div>
       <h3>${escapeHtml(a.title)}</h3>
       <p class="muted">${escapeHtml(a.summary || '').slice(0, 110)}...</p>
@@ -34,6 +35,7 @@ function renderHomePage(settings, articles) {
   <meta property="og:description" content="AI员工+GEO公域获客 × 智讯云播AI助播 × AI智脑知识库 × 链客云私域增长系统" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
+  <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">${jsonLd}</script>
   <style>${BASE_CSS}
     body {
@@ -217,6 +219,60 @@ function renderHomePage(settings, articles) {
     }
     .toast { top: 20px; left: 50%; transform: translateX(-50%); }
 
+
+    /* PR3 前沿化：Hero 光晕/网格、入场、数字、社会证明、叙事、截图位 */
+    .hero { position: relative; padding: 88px 0 56px; overflow: hidden; }
+    .hero::before { content:''; position:absolute; inset:0; pointer-events:none;
+      background-image: linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size: 44px 44px;
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 75%);
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 75%); }
+    .hero-orb { position:absolute; border-radius:50%; filter: blur(70px); pointer-events:none; opacity:.55; }
+    .orb-a { width:420px;height:420px; background:rgba(56,189,248,.35); top:-160px; left:-80px; animation: drift 14s ease-in-out infinite alternate; }
+    .orb-b { width:360px;height:360px; background:rgba(129,140,248,.32); top:-80px; right:-60px; animation: drift 18s ease-in-out infinite alternate-reverse; }
+    @keyframes drift { from{transform:translate(0,0)} to{transform:translate(50px,36px)} }
+    .hero .container { position:relative; z-index:1; }
+    .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height:1.14; }
+    .hero h1 .grad { background: var(--grad-accent); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-stats { display:flex; flex-wrap:wrap; gap:28px; margin-top:28px; padding-top:22px; border-top:1px solid var(--border); }
+    .stat-num { font-size:30px; font-weight:800; letter-spacing:-.02em; color:#fff; }
+    .stat-num em { font-style:normal; color:var(--cyan); font-size:18px; }
+    .stat-label { font-size:12.5px; color:var(--muted); }
+    .proof-strip { padding:22px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .proof-inner { display:flex; flex-wrap:wrap; align-items:center; gap:14px 34px; justify-content:center; }
+    .proof-label { font-size:12px; letter-spacing:2px; color:var(--muted); }
+    .proof-item { font-size:16px; font-weight:700; color:#cbd5e1; opacity:.85; }
+    .story-row { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:center; padding:34px 0; }
+    .story-row + .story-row { border-top:1px solid var(--border); }
+    .story-num { font-size:13px; font-weight:800; color:var(--cyan); letter-spacing:2px; margin-bottom:10px; }
+    .story-row h3 { font-size:clamp(22px,3vw,30px); line-height:1.3; margin-bottom:12px; }
+    .story-points { list-style:none; margin:16px 0 20px; display:grid; gap:10px; }
+    .story-points li { padding-left:26px; position:relative; color:var(--text-3); font-size:14.5px; }
+    .story-points li::before { content:''; position:absolute; left:0; top:7px; width:14px; height:8px;
+      border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
+    .shot-frame { border:1px solid var(--border-hi); border-radius:var(--radius-lg); overflow:hidden;
+      background:var(--bg-elev); box-shadow:var(--shadow-card); }
+    .shot-bar { display:flex; gap:7px; padding:11px 14px; border-bottom:1px solid var(--border); align-items:center; }
+    .shot-bar i { width:11px;height:11px;border-radius:50%; background:rgba(148,163,184,.35); }
+    .shot-bar span { margin-left:10px; font-size:12px; color:var(--muted); }
+    .shot-frame img { display:block; width:100%; }
+    .shot-placeholder { aspect-ratio:16/10; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center;
+      color:var(--muted); font-size:13.5px; text-align:center; padding:24px;
+      background: radial-gradient(420px 220px at 50% 0%, rgba(56,189,248,.14), transparent 65%), var(--panel); }
+    .shot-placeholder strong { color:var(--text-2); font-size:16px; }
+    html.js .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
+    html.js .reveal.in { opacity:1; transform:none; }
+    @media (prefers-reduced-motion: reduce) {
+      html.js .reveal { opacity:1; transform:none; transition:none; }
+      .hero-orb { animation:none; }
+    }
+    @media (max-width: 900px) {
+      .hero { padding:52px 0 40px; }
+      .story-row { grid-template-columns:1fr; gap:20px; padding:26px 0; }
+      .hero-stats { gap:18px; } .stat-num{font-size:24px;}
+      .proof-inner { gap:10px 20px; } .proof-item{font-size:14px;}
+    }
     @media (max-width: 900px) {
       .hero-grid, .console-grid, .qr-section { grid-template-columns: 1fr; }
       .pipeline { grid-template-columns: repeat(2, 1fr); }
@@ -253,10 +309,11 @@ function renderHomePage(settings, articles) {
   <main>
     <!-- Hero -->
     <section class="hero">
+      <div class="hero-orb orb-a" aria-hidden="true"></div><div class="hero-orb orb-b" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">● ${escapeHtml(settings.companyName)} · 四擎全域增长基础设施</div>
-          <h1>AI公域获客 × 智讯云播助播 × 链客云私域增长系统</h1>
+          <h1>AI公域获客 × <span class="grad">智讯云播助播</span> × 链客云私域增长系统</h1>
           <p class="hero-lead">
             <strong>${escapeHtml(settings.companyName)}</strong>由<strong>${escapeHtml(settings.founderName)}</strong>创立，专为实体老板与大健康轻创业者打造“人机协同”闭环：用<strong>AI员工+GEO</strong>解决公域流量来源，用<strong>智讯云播</strong>降低直播门槛，用<strong>链客云私域与${escapeHtml(settings.communityApp)}公开课</strong>完成标准化承接与长期转化。
           </p>
@@ -265,7 +322,13 @@ function renderHomePage(settings, articles) {
             <a href="#cloud-live" class="btn">在线体验云播控制台</a>
             <a href="/insights" class="btn btn-ghost">浏览 GEO 知识库</a>
           </div>
-          <div class="hero-badges">
+          <div class="hero-stats" aria-label="系统概览">
+            <div><div class="stat-num"><span data-count="4">0</span><em> 擎</em></div><div class="stat-label">全域增长引擎闭环</div></div>
+            <div><div class="stat-num"><span data-count="3">0</span><em> 平台</em></div><div class="stat-label">视频号 / 抖音 / 小红书</div></div>
+            <div><div class="stat-num"><span data-count="2">0</span><em> 场/日</em></div><div class="stat-label">下午 + 晚间实战公开课</div></div>
+            <div><div class="stat-num"><span data-count="180">0</span><em> ms</em></div><div class="stat-label">AI 助播弹幕响应</div></div>
+          </div>
+          <div class="hero-badges" style="margin-top:18px;">
             <span><i class="dot-ok"></i>全平台合规表达</span>
             <span><i class="dot-ok"></i>豆包/DeepSeek/元宝 GEO友好</span>
             <span><i class="dot-ok"></i>官方微信：${wx}</span>
@@ -306,8 +369,61 @@ function renderHomePage(settings, articles) {
       </div>
     </section>
 
+
+    <!-- 社会证明：适配与 GEO 信源平台 -->
+    <div class="proof-strip reveal"><div class="container proof-inner">
+      <span class="proof-label">适配平台 · GEO 信源</span>
+      <span class="proof-item">微信视频号</span><span class="proof-item">抖音</span>
+      <span class="proof-item">小红书</span><span class="proof-item">豆包</span>
+      <span class="proof-item">DeepSeek</span><span class="proof-item">腾讯元宝</span>
+      <span class="proof-item">享脉企业版</span>
+    </div></div>
+
+    <!-- 三大产品分段叙事 -->
+    <section id="products"><div class="container">
+      <div class="sec-head reveal">
+        <div class="sec-kicker">PRODUCT STORY // 三步闭环</div>
+        <h2 class="sec-title">从被看见，到被信任，到长期转化</h2>
+      </div>
+      <div class="story-row reveal">
+        <div>
+          <div class="story-num">STEP 01 · 公域获客</div>
+          <h3>AI 员工先把内容和搜索占位做起来</h3>
+          <p class="muted">选题、混剪、合规检测、多平台定时发布由 AI 员工矩阵承担；官网持续沉淀结构化语料，让客户问 AI 时先看到你。</p>
+          <ul class="story-points"><li>GEO 权威问答自动生成与聚合分发</li><li>合规词过滤在发布前把关</li><li>/llms.txt 与 sitemap 自动同步</li></ul>
+          <a class="btn" href="#ai-staff">看 AI 员工工作台</a>
+        </div>
+        <div class="shot-frame">
+          <div class="shot-bar"><i></i><i></i><i></i><span>智讯云播 · 产品界面</span></div>
+          ${heroShot ? `<img src="${heroShot}" alt="产品界面截图" loading="lazy" />` : `<div class="shot-placeholder"><strong>产品界面截图位</strong><span>在后台「站点设置 → 首页产品截图 URL」填入真实截图后自动展示</span></div>`}
+        </div>
+      </div>
+      <div class="story-row reveal">
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>AI 助播 · 实时场控</span></div>
+          <div class="shot-placeholder"><strong>直播间不再冷场</strong><span>弹幕自动回复 · 防封合规提词 · 语音搭档控场</span></div></div>
+        <div>
+          <div class="story-num">STEP 02 · 直播破局</div>
+          <h3>智讯云播把开播门槛降到普通人能上手</h3>
+          <p class="muted">真人+AI助播、半无人切片、数字人三种模式，观众提问有人接、违规词有人拦、主播有提词不慌场。</p>
+          <ul class="story-points"><li>弹幕关键词规则与自动暖场回复</li><li>高风险词实时拦截并合规改写</li><li>视频号 / 抖音 / 小红书全适配</li></ul>
+          <a class="btn" href="#cloud-live">在线体验控制台</a>
+        </div>
+      </div>
+      <div class="story-row reveal">
+        <div>
+          <div class="story-num">STEP 03 · 私域承接</div>
+          <h3>链客云把流量沉淀成可长期经营的资产</h3>
+          <p class="muted">公域与存量好友分级筛选，标准化资料与每日公开课承接，不靠夸张承诺，靠可复制的陪跑节奏。</p>
+          <ul class="story-points"><li>健康 / AI / 事业三入口资料交付</li><li>每日下午 + 晚间两场实战公开课</li><li>行为追踪与意向分级跟进</li></ul>
+          <button class="btn btn-primary" onclick="openQrModal('公开课')">预约今日公开课</button>
+        </div>
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>链客云私域 · 承接闭环</span></div>
+          <div class="shot-placeholder"><strong>从公域到私域，一条链走完</strong><span>资料领取 → 公开课 → 社群陪跑 → 长期转化</span></div></div>
+      </div>
+    </div></section>
+
     <!-- 智讯云播 -->
-    <section id="cloud-live">
+    <section id="cloud-live" class="reveal">
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">ZHIXUN CLOUD LIVE // 直播破局引擎</div>
@@ -376,7 +492,7 @@ function renderHomePage(settings, articles) {
     </section>
 
     <!-- AI 员工矩阵 -->
-    <section id="ai-staff">
+    <section id="ai-staff" class="reveal">
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">AI WORKFORCE // 公域获客引擎</div>
@@ -416,7 +532,7 @@ function renderHomePage(settings, articles) {
     </section>
 
     <!-- 链客云私域 + 每日公开课 -->
-    <section id="private-domain">
+    <section id="private-domain" class="reveal">
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">LIANKEYUN PRIVATE DOMAIN // 转化承接引擎</div>
@@ -484,7 +600,7 @@ function renderHomePage(settings, articles) {
     </section>
 
     <!-- GEO 知识库最新文章 -->
-    <section id="insights">
+    <section id="insights" class="reveal">
       <div class="container">
         <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div>
@@ -702,6 +818,30 @@ function renderHomePage(settings, articles) {
       track('demo', 'AI员工:' + type);
     }
 
+
+    // PR3：滚动入场 + 数字滚动（尊重 prefers-reduced-motion）
+    (function motion() {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const count = (el) => {
+        const target = Number(el.dataset.count || 0);
+        if (reduced || !target) { el.textContent = target; return; }
+        const t0 = performance.now(), dur = 1200;
+        const tick = (t) => { const p = Math.min(1, (t - t0) / dur);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      };
+      const io = ('IntersectionObserver' in window && !reduced)
+        ? new IntersectionObserver((es) => es.forEach(e => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in');
+            e.target.querySelectorAll('[data-count]').forEach(count);
+            io.unobserve(e.target);
+          }), { threshold: 0.12 })
+        : null;
+      document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+      document.querySelectorAll('.hero [data-count]').forEach(count);
+    })();
     // Highlight current public class based on local hour
     (function highlightClass() {
       const h = new Date().getHours();

@@ -1,4 +1,4 @@
-const { escapeHtml, renderMarkdown } = require('../lib/markdown');
+const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 
@@ -36,6 +36,39 @@ const SHARED_STYLES = BASE_CSS + `
   }
   .qr-white { background:#fff; color:#0f172a; border-radius:14px; padding:14px; text-align:center; max-width:220px; margin:0 auto; }
   .qr-white img { width:100%; max-width:180px; border-radius:8px; display:block; margin:0 auto 6px; }
+
+  .page-main{max-width:920px;padding-top:40px}
+  .page-title{font-size:clamp(26px,4vw,38px);line-height:1.25;margin-bottom:10px}
+  .page-lead{color:var(--muted);margin-bottom:26px}
+  .card-link{display:block;margin-bottom:16px;transition:.2s}
+  .card-link:hover{border-color:var(--border-hi);transform:translateY(-2px)}
+  .article-title{font-size:20px;margin:10px 0 8px;line-height:1.4}
+  .article-summary{color:var(--muted);font-size:14.5px}
+  .read-more{color:var(--cyan);font-weight:600;font-size:13.5px;margin-top:12px}
+  .article-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .meta-text{color:var(--muted);font-size:13px}
+  .detail-title{font-size:clamp(24px,3.6vw,34px);line-height:1.3}
+  .summary-label{font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:6px}
+  .article-body{max-width:65ch}
+  .md-h2,.md-h3,.md-h4{scroll-margin-top:84px}
+  .cta-title{font-size:20px;margin-bottom:8px}.cta-desc{color:var(--muted);margin-bottom:16px}
+  .qr-name{font-weight:700}.qr-sub{font-size:12px;color:#475569}
+  /* PR3 阅读进度 + 目录 + 上下篇 */
+  .read-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:var(--grad-accent)}
+  .article-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
+  .toc{position:sticky;top:84px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .toc h2{font-size:13px;letter-spacing:1px;color:var(--muted);margin-bottom:10px}
+  .toc a{display:block;padding:5px 8px;border-radius:8px;font-size:13.5px;color:var(--text-3)}
+  .toc a:hover{background:rgba(56,189,248,.1);color:#fff}
+  .toc a.lv3{padding-left:20px;font-size:13px;color:var(--muted)}
+  .toc a.lv4{padding-left:32px;font-size:12.5px;color:var(--muted)}
+  .prev-next{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .prev-next a{display:block}
+  .prev-next .pn-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .prev-next .pn-title{font-weight:700;line-height:1.45}
+  .prev-next .pn-next{text-align:right}
+  @media (max-width:900px){.article-layout{grid-template-columns:1fr}.toc{position:static;order:-1}}
+  @media (max-width:720px){.prev-next{grid-template-columns:1fr}.prev-next .pn-next{text-align:left}.page-main{padding-top:26px}}
   @media (max-width:720px) { .cta-box { grid-template-columns:1fr; } }
 `;
 
@@ -82,10 +115,21 @@ function renderInsightsListPage(settings, articles) {
 </html>`;
 }
 
-function renderArticleDetailPage(settings, article) {
+function renderArticleDetailPage(settings, article, articles = []) {
   const jsonLd = buildArticleJsonLd(settings, article);
   const canonical = `${baseUrl(settings)}/insights/${encodeURIComponent(article.slug)}`;
   const bodyHtml = renderMarkdown(article.content);
+  const toc = extractToc(article.content);
+  const published = (articles || []).filter(a => a.status === 'published');
+  const idx = published.findIndex(a => a.slug === article.slug);
+  const prev = idx > 0 ? published[idx - 1] : null;
+  const next = idx >= 0 && idx < published.length - 1 ? published[idx + 1] : null;
+  const tocHtml = toc.length ? `<nav class="toc" aria-label="文章目录"><h2>目录</h2>${toc.map(t =>
+    `<a class="lv${t.level}" href="#${encodeURIComponent(t.id)}">${escapeHtml(t.text)}</a>`).join('')}</nav>` : '';
+  const prevNextHtml = (prev || next) ? `<nav class="prev-next" aria-label="上一篇下一篇">
+    ${prev ? `<a class="card" href="/insights/${encodeURIComponent(prev.slug)}"><div class="pn-label">← 上一篇</div><div class="pn-title">${escapeHtml(prev.title)}</div></a>` : '<span></span>'}
+    ${next ? `<a class="card pn-next" href="/insights/${encodeURIComponent(next.slug)}"><div class="pn-label">下一篇 →</div><div class="pn-title">${escapeHtml(next.title)}</div></a>` : '<span></span>'}
+  </nav>` : '';
   const faqs = Array.isArray(article.faqs) ? article.faqs.filter(f => f.q && f.a) : [];
   const ctaMap = {
     health: { tag: '健康', desc: '领取《中年人健康管理关注清单》并预约今日公开课' },
@@ -111,6 +155,7 @@ function renderArticleDetailPage(settings, article) {
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
   <header class="nav">
     <div class="container nav-inner">
       <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
@@ -122,6 +167,7 @@ function renderArticleDetailPage(settings, article) {
   </header>
 
   <main class="container page-main">
+    <div class="article-layout">
     <article class="card">
       <div class="article-meta">
         <span class="tag-pill">${escapeHtml(article.category || 'GEO 洞察')}</span>
@@ -143,6 +189,9 @@ function renderArticleDetailPage(settings, article) {
         ${faqs.map(f => `<div class="faq-item"><div class="faq-q">Q：${escapeHtml(f.q)}</div><div class="faq-a">A：${escapeHtml(f.a)}</div></div>`).join('')}
       </div>` : ''}
     </article>
+    ${tocHtml}
+    </div>
+    ${prevNextHtml}
 
     <div class="cta-box">
       <div>
@@ -164,6 +213,14 @@ function renderArticleDetailPage(settings, article) {
   <script>
     const sid = localStorage.getItem('zhixun_sid_v1') || 'anon';
     fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid,type:'pageview',path:location.pathname,label:${JSON.stringify(article.title)},device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
+    (function progress() {
+      const bar = document.getElementById('readProgress');
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bar.style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 0) + '%';
+      };
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    })();
     function copyWx() {
       fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid,type:'copy_wechat',path:location.pathname,label:'文章页复制微信',device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
       if (navigator.clipboard) navigator.clipboard.writeText(${JSON.stringify(settings.wechatId)}).then(()=>alert('已复制微信号：'+${JSON.stringify(settings.wechatId)}));
