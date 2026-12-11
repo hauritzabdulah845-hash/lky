@@ -1,0 +1,13 @@
+{
+  "name": "zhixun-lky-geo-cms",
+  "version": "1.0.0",
+  "description": "智讯网络科技有限公司｜链客云私域增长系统 — 极客暗黑交互官网 + 可视化GEO发文后台 + 全端浏览统计",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,92 @@
+{
+  "events": [
+    {
+      "ts": "2026-12-11T12:29:42.065Z",
+      "sid": "s_ahuk03yvmxiyqxpl",
+      "type": "pageview",
+      "path": "/",
+      "label": "首页访问",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:38:09.746Z",
+      "sid": "s_e9fo239hmxiz1sq2",
+      "type": "pageview",
+      "path": "/",
+      "label": "首页访问",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:39:53.781Z",
+      "sid": "s_e9fo239hmxiz1sq2",
+      "type": "pageview",
+      "path": "/insights",
+      "label": "知识库列表",
+      "ref": "direct",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:40:01.359Z",
+      "sid": "s_9nodvnd0mxiz46w9",
+      "type": "pageview",
+      "path": "/",
+      "label": "首页访问",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:40:10.149Z",
+      "sid": "s_rzvqcodymxiz4dn9",
+      "type": "pageview",
+      "path": "/",
+      "label": "首页访问",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:40:33.135Z",
+      "sid": "s_rzvqcodymxiz4dn9",
+      "type": "copy_wechat",
+      "path": "/",
+      "label": "LKYSYS001",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:40:59.962Z",
+      "sid": "s_ymz5obirmxiz5dg7",
+      "type": "pageview",
+      "path": "/",
+      "label": "首页访问",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    },
+    {
+      "ts": "2026-12-11T12:44:09.841Z",
+      "sid": "s_rzvqcodymxiz4dn9",
+      "type": "pageview",
+      "path": "/",
+      "label": "首页访问",
+      "ref": "直接访问",
+      "device": "desktop",
+      "scroll": 0,
+      "duration": 0
+    }
+  ]
+}
