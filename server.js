@@ -9,6 +9,7 @@ const geo = require('./lib/geo');
 const { renderHomePage } = require('./views/home');
 const { renderInsightsListPage, renderArticleDetailPage } = require('./views/insights');
 const { renderAdminPage } = require('./views/admin');
+const { renderNotFoundPage } = require('./views/design');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -189,7 +190,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/insights/') && req.method === 'GET') {
       const slug = pathname.replace(/^\/insights\//, '').replace(/\/$/, '');
       const art = articles.find(a => a.slug === slug && (a.status === 'published' || isAuthed(req)));
-      if (!art) return send(req, res, 404, 'text/html; charset=utf-8', '<h1>404 文章不存在</h1><p><a href="/">返回首页</a></p>');
+      if (!art) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('文章不存在'));
       return send(req, res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(settings, art));
     }
 
@@ -369,7 +370,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    return send(req, res, 404, 'text/html; charset=utf-8', '<h1>404 页面未找到</h1><p><a href="/">返回首页</a></p>');
+    return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('页面未找到'));
   } catch (err) {
     console.error('[Server Error]', err);
     return sendJson(req, res, 500, { ok: false, error: 'Internal Server Error' });

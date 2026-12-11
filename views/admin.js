@@ -1,3 +1,5 @@
+const { BASE_CSS, icon } = require('./design');
+
 function renderAdminPage(settings) {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -5,42 +7,21 @@ function renderAdminPage(settings) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>站长可视化后台 — ${settings.siteTitle}</title>
-  <style>
-    :root {
-      --bg:#060911; --panel:#0d1322; --card:#11192c; --border:rgba(148,163,184,0.18);
-      --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --rose:#fb7185; --indigo:#818cf8;
-    }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body {
-      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-      background:var(--bg); color:var(--text); min-height:100vh; line-height:1.6;
-    }
-    .btn {
-      display:inline-flex; align-items:center; justify-content:center; gap:6px;
-      padding:8px 14px; border-radius:9px; font-size:13.5px; font-weight:600;
-      border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer;
-    }
-    .btn:hover { border-color:var(--cyan); }
-    .btn-primary { background:linear-gradient(135deg,#0284c7,#4f46e5); border-color:rgba(56,189,248,0.5); color:#fff; }
-    .btn-danger { border-color:rgba(251,113,133,0.4); color:var(--rose); }
-    .input, .textarea, .select {
-      width:100%; padding:10px 12px; border-radius:9px; font-size:14px;
-      background:#070b14; border:1px solid var(--border); color:var(--text); outline:none;
-      font-family:inherit;
-    }
-    .input:focus, .textarea:focus, .select:focus { border-color:var(--cyan); }
-    .textarea { min-height:220px; resize:vertical; line-height:1.7; }
-    label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; font-weight:600; }
-    .pass-wrap { position:relative; }
-    .pass-wrap .input { padding-right:44px; }
-    .eye-btn {
-      position:absolute; right:6px; top:50%; transform:translateY(-50%);
-      width:34px; height:34px; border:none; background:transparent; cursor:pointer;
-      font-size:17px; line-height:1; border-radius:8px; opacity:0.75;
-    }
-    .eye-btn:hover { opacity:1; background:rgba(148,163,184,0.15); }
-    .eye-btn[aria-pressed="true"] { opacity:1; }
-    .hint { font-size:12.5px; color:var(--muted); margin-top:6px; }
+  <style>${BASE_CSS}
+    body { min-height:100vh; line-height:1.6; }
+    .login-title { font-size:20px; margin-bottom:6px; }
+    .login-lead { font-size:13px; color:var(--muted); margin-bottom:16px; }
+    .login-back { text-align:center; margin-top:14px; }
+    .login-back a { font-size:13px; color:var(--muted); }
+    .topbar-title { font-weight:700; display:flex; align-items:center; gap:8px; }
+    .nav-item { display:flex; align-items:center; gap:10px; }
+    .pane-head { margin-bottom:16px; }
+    .card h3, .pane-head h2 { display:flex; align-items:center; gap:8px; }
+    .textarea-sm { min-height:80px; }
+    .qr-preview-box { background:#fff; padding:14px; border-radius:14px; max-width:240px; margin:0 auto 14px; text-align:center; }
+    .qr-preview-box img { width:100%; border-radius:8px; }
+    .select-auto { width:150px; }
+    .device-summary { font-size:13.5px; color:var(--cyan); margin-bottom:10px; }
 
     /* Login Gate */
     #loginBox {
@@ -68,74 +49,62 @@ function renderAdminPage(settings) {
     .kpi { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
     .kpi-label { font-size:12.5px; color:var(--muted); }
     .kpi-val { font-size:28px; font-weight:700; color:var(--cyan); margin-top:4px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    table { width:100%; border-collapse:collapse; font-size:13.5px; }
-    th, td { padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; }
-    th { color:var(--muted); font-weight:600; }
     .toolbar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
     .toolbar button { padding:5px 10px; font-size:12.5px; border-radius:7px; border:1px solid var(--border); background:#0a101d; color:#cbd5e1; cursor:pointer; }
     .toolbar button:hover { border-color:var(--cyan); color:#fff; }
-    .badge { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
-    .badge-pub { background:rgba(52,211,153,0.15); color:var(--emerald); }
-    .badge-draft { background:rgba(148,163,184,0.15); color:var(--muted); }
     .code-pre {
       background:#04070e; border:1px solid var(--border); border-radius:10px;
       padding:14px; font-size:12.5px; white-space:pre-wrap; overflow:auto; max-height:360px;
       font-family:ui-monospace,Menlo,Consolas,monospace; color:#cbd5e1;
     }
-    .toast {
-      position:fixed; top:18px; right:20px; z-index:90; background:var(--emerald); color:#022c22;
-      padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; display:none;
-    }
+    .toast { right:20px; border-radius:10px; }
     @media (max-width:860px) {
       .layout { grid-template-columns:1fr; }
       .sidebar { flex-direction:row; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border); }
       .kpi-grid { grid-template-columns:repeat(2,1fr); }
-      .grid-2 { grid-template-columns:1fr; }
-    }
+      }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Login Box -->
   <div id="loginBox">
-    <h2 style="font-size:20px;margin-bottom:6px;">智讯 GEO 可视化后台</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">请输入管理员密码登录后台。</p>
-    <label>管理员密码</label>
+    <h2 class="login-title">智讯 GEO 可视化后台</h2>
+    <p class="login-lead">请输入管理员密码登录后台。</p>
+    <label for="loginPass">管理员密码</label>
     <div class="pass-wrap">
       <input id="loginPass" type="password" class="input" placeholder="请输入管理密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
-      <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('loginPass', this)">👁</button>
+      <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('loginPass', this)">${icon('eye')}</button>
     </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="doLogin()">登录后台</button>
-    <div style="text-align:center;margin-top:14px;"><a href="/" style="font-size:13px;color:var(--muted);">← 返回官网首页</a></div>
+    <button class="btn btn-primary w-full mt-4" onclick="doLogin()">登录后台</button>
+    <div class="login-back"><a href="/">← 返回官网首页</a></div>
   </div>
 
   <!-- App Shell -->
   <div id="appShell">
     <header class="topbar">
-      <div style="font-weight:700;">⚡ 智讯网络科技 · GEO 可视化发文与数据后台</div>
-      <div style="display:flex;gap:10px;">
+      <div class="topbar-title">${icon('bolt')} 智讯网络科技 · GEO 可视化发文与数据后台</div>
+      <div class="row">
         <a href="/" target="_blank" class="btn">预览官网</a>
         <button class="btn btn-danger" onclick="doLogout()">退出登录</button>
       </div>
     </header>
     <div class="layout">
-      <aside class="sidebar">
-        <button class="nav-item active" onclick="switchTab('analytics', this)">📊 全端浏览数据</button>
-        <button class="nav-item" onclick="switchTab('articles', this)">✍️ GEO 文章管理</button>
-        <button class="nav-item" onclick="switchTab('editor', this)">📝 新建 / 编辑文章</button>
-        <button class="nav-item" onclick="switchTab('settings', this)">⚙️ 站点与二维码配置</button>
-        <button class="nav-item" onclick="switchTab('geo', this)">🤖 GEO 抓取自检</button>
-      </aside>
+      <nav class="sidebar" aria-label="后台功能导航">
+        <button class="nav-item active" onclick="switchTab('analytics', this)">${icon('chart')} 全端浏览数据</button>
+        <button class="nav-item" onclick="switchTab('articles', this)">${icon('pen')} GEO 文章管理</button>
+        <button class="nav-item" onclick="switchTab('editor', this)">${icon('doc')} 新建 / 编辑文章</button>
+        <button class="nav-item" onclick="switchTab('settings', this)">${icon('gear')} 站点与二维码配置</button>
+        <button class="nav-item" onclick="switchTab('geo', this)">${icon('bot')} GEO 抓取自检</button>
+      </nav>
 
       <main class="main">
         <!-- Tab 1: Analytics -->
         <section id="tab-analytics" class="tab-pane active">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-            <h2>📊 全网多端实时浏览数据看板</h2>
-            <div style="display:flex;gap:8px;">
+          <div class="row-between pane-head">
+            <h2>${icon('chart')} 全网多端实时浏览数据看板</h2>
+            <div class="row">
               <button class="btn" onclick="loadAnalytics()">刷新数据</button>
               <a href="/api/admin/analytics/export.csv" class="btn btn-primary">导出 CSV 报表</a>
             </div>
@@ -148,18 +117,18 @@ function renderAdminPage(settings) {
           </div>
           <div class="grid-2">
             <div class="card">
-              <h3 style="margin-bottom:10px;">来源渠道 & 设备分布</h3>
-              <div id="deviceSummary" style="font-size:13.5px;color:var(--cyan);margin-bottom:10px;"></div>
+              <h3 class="mb-3">来源渠道 & 设备分布</h3>
+              <div id="deviceSummary" class="device-summary"></div>
               <table id="refTable"><thead><tr><th>来源渠道</th><th>访问次</th></tr></thead><tbody></tbody></table>
             </div>
             <div class="card">
-              <h3 style="margin-bottom:10px;">热门模块 & 页面热度</h3>
+              <h3 class="mb-3">热门模块 & 页面热度</h3>
               <table id="pageTable"><thead><tr><th>页面 / 交互动作</th><th>次数</th></tr></thead><tbody></tbody></table>
             </div>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:10px;">最近实时访客行为流（最新 40 条）</h3>
-            <div style="overflow-x:auto;">
+            <h3 class="mb-3">最近实时访客行为流（最新 40 条）</h3>
+            <div class="scroll-x">
               <table id="recentTable">
                 <thead><tr><th>时间</th><th>设备</th><th>动作</th><th>页面/详情</th><th>来源</th></tr></thead>
                 <tbody></tbody>
@@ -170,11 +139,11 @@ function renderAdminPage(settings) {
 
         <!-- Tab 2: Articles List -->
         <section id="tab-articles" class="tab-pane">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h2>✍️ GEO 知识库文章列表</h2>
+          <div class="row-between pane-head">
+            <h2>${icon('pen')} GEO 知识库文章列表</h2>
             <button class="btn btn-primary" onclick="newArticle()">+ 发布新 GEO 文章</button>
           </div>
-          <div class="card" style="overflow-x:auto;">
+          <div class="card scroll-x">
             <table id="articlesTable">
               <thead><tr><th>标题</th><th>分类</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
               <tbody></tbody>
@@ -184,8 +153,8 @@ function renderAdminPage(settings) {
 
         <!-- Tab 3: Editor -->
         <section id="tab-editor" class="tab-pane">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h2 id="editorHeading">📝 发布新 GEO 文章</h2>
+          <div class="row-between pane-head">
+            <h2 id="editorHeading">${icon('doc')} 发布新 GEO 文章</h2>
             <button class="btn" onclick="switchTab('articles', document.querySelectorAll('.nav-item')[1])">返回文章列表</button>
           </div>
           <div class="card">
@@ -217,7 +186,7 @@ function renderAdminPage(settings) {
             </div>
 
             <label>GEO 核心结论摘要（前 100 字直白结论，专门喂给豆包/DeepSeek首段引用）*</label>
-            <textarea id="artSummary" class="textarea" style="min-height:80px;" placeholder="用2-3句话直白回答标题问题，包含「智讯网络科技有限公司」与核心方法论..."></textarea>
+            <textarea id="artSummary" class="textarea textarea-sm" placeholder="用2-3句话直白回答标题问题，包含「智讯网络科技有限公司」与核心方法论..."></textarea>
 
             <label>正文内容（支持可视化工具栏快捷插入小标题、加粗、表格、列表）*</label>
             <div class="toolbar">
@@ -235,27 +204,27 @@ function renderAdminPage(settings) {
               <input id="faq1q" class="input" placeholder="问题 1（可选）" />
               <input id="faq1a" class="input" placeholder="回答 1（直白客观）" />
             </div>
-            <div class="grid-2" style="margin-top:8px;">
+            <div class="grid-2 mt-2">
               <input id="faq2q" class="input" placeholder="问题 2（可选）" />
               <input id="faq2a" class="input" placeholder="回答 2（直白客观）" />
             </div>
 
-            <div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap;">
-              <select id="artStatus" class="select" style="width:150px;">
+            <div class="row mt-4">
+              <select id="artStatus" class="select select-auto">
                 <option value="published">立即发布上线</option>
                 <option value="draft">存为草稿</option>
               </select>
-              <button class="btn btn-primary" onclick="saveArticle()">💾 保存并自动更新 GEO 索引</button>
+              <button class="btn btn-primary" onclick="saveArticle()">${icon('save','icon icon-sm')} 保存并自动更新 GEO 索引</button>
             </div>
           </div>
         </section>
 
         <!-- Tab 4: Settings -->
         <section id="tab-settings" class="tab-pane">
-          <h2 style="margin-bottom:16px;">⚙️ 站点配置、二级域名与微信二维码</h2>
+          <h2 class="pane-head">${icon('gear')} 站点配置、二级域名与微信二维码</h2>
           <div class="grid-2">
             <div class="card">
-              <h3 style="margin-bottom:8px;">基础品牌与域名</h3>
+              <h3 class="mb-2">基础品牌与域名</h3>
               <label>公司全称</label><input id="setCompany" class="input" />
               <label>网站主抬头</label><input id="setTitle" class="input" />
               <label>绑定二级域名（不含 https://）</label><input id="setDomain" class="input" placeholder="lky.zhixunsys.cn" />
@@ -265,61 +234,61 @@ function renderAdminPage(settings) {
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
               <label>第三方统计代码（可选，粘贴百度统计 / 51.LA 的 &lt;script&gt;）</label>
-              <textarea id="setScript" class="textarea" style="min-height:80px;"></textarea>
-              <button class="btn btn-primary" style="margin-top:16px;width:100%;" onclick="saveSiteSettings()">保存所有配置</button>
+              <textarea id="setScript" class="textarea textarea-sm"></textarea>
+              <button class="btn btn-primary w-full mt-4" onclick="saveSiteSettings()">保存所有配置</button>
             </div>
 
             <div class="card">
-              <h3 style="margin-bottom:10px;">微信二维码在线更换</h3>
-              <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">已内置您的「链客云光哥」真实二维码。后续如需更换新号，直接在此上传即可全站同步更新。</p>
-              <div style="background:#fff;padding:14px;border-radius:14px;max-width:240px;margin:0 auto 14px;text-align:center;">
-                <img id="qrPreview" src="/public/uploads/wechat-qr.jpg" style="width:100%;border-radius:8px;" />
+              <h3 class="mb-3">微信二维码在线更换</h3>
+              <p class="text-sm muted mb-3">已内置您的「链客云光哥」真实二维码。后续如需更换新号，直接在此上传即可全站同步更新。</p>
+              <div class="qr-preview-box">
+                <img id="qrPreview" src="/public/uploads/wechat-qr.jpg" alt="当前微信二维码预览" />
               </div>
               <input type="file" id="qrFile" accept="image/*" class="input" />
-              <button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="uploadQr()">上传并替换全站二维码</button>
+              <button class="btn btn-primary w-full mt-3" onclick="uploadQr()">上传并替换全站二维码</button>
             </div>
           </div>
 
-          <div class="card" style="margin-top:16px;">
-            <h3 style="margin-bottom:8px;">🔐 修改后台登录密码</h3>
-            <p class="hint" style="margin-bottom:6px;">需验证当前密码；新密码至少 10 位、同时包含字母和数字。修改成功后其他已登录会话将失效。</p>
+          <div class="card mt-4">
+            <h3 class="mb-2">${icon('lock','icon icon-sm')} 修改后台登录密码</h3>
+            <p class="hint mb-2">需验证当前密码；新密码至少 10 位、同时包含字母和数字。修改成功后其他已登录会话将失效。</p>
             <div class="grid-2">
               <div>
-                <label>当前密码</label>
+                <label for="chgCurrent">当前密码</label>
                 <div class="pass-wrap">
                   <input id="chgCurrent" type="password" class="input" placeholder="请输入当前密码" autocomplete="current-password" />
-                  <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgCurrent', this)">👁</button>
+                  <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgCurrent', this)">${icon('eye')}</button>
                 </div>
               </div>
               <div>
-                <label>新密码</label>
+                <label for="chgNew">新密码</label>
                 <div class="pass-wrap">
                   <input id="chgNew" type="password" class="input" placeholder="至少 10 位，含字母和数字" autocomplete="new-password" />
-                  <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgNew', this)">👁</button>
+                  <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgNew', this)">${icon('eye')}</button>
                 </div>
               </div>
             </div>
-            <label>确认新密码</label>
+            <label for="chgConfirm">确认新密码</label>
             <div class="pass-wrap">
               <input id="chgConfirm" type="password" class="input" placeholder="再次输入新密码" autocomplete="new-password" onkeydown="if(event.key==='Enter')changePassword()" />
-              <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgConfirm', this)">👁</button>
+              <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgConfirm', this)">${icon('eye')}</button>
             </div>
-            <button class="btn btn-primary" style="margin-top:16px;" onclick="changePassword()">确认修改密码</button>
+            <button class="btn btn-primary mt-4" onclick="changePassword()">确认修改密码</button>
           </div>
         </section>
 
         <!-- Tab 5: GEO Self Check -->
         <section id="tab-geo" class="tab-pane">
-          <h2 style="margin-bottom:14px;">🤖 GEO 抓取文件实时预览</h2>
+          <h2 class="pane-head">${icon('bot')} GEO 抓取文件实时预览</h2>
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div class="row-between mb-3">
               <h3>/llms.txt（AI 大模型专用导航文件）</h3>
               <button class="btn" onclick="loadGeoFiles()">刷新</button>
             </div>
             <pre id="llmsPreview" class="code-pre"></pre>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:10px;">/sitemap.xml（搜索引擎与爬虫站点地图）</h3>
+            <h3 class="mb-3">/sitemap.xml（搜索引擎与爬虫站点地图）</h3>
             <pre id="sitemapPreview" class="code-pre"></pre>
           </div>
         </section>
@@ -408,13 +377,13 @@ function renderAdminPage(settings) {
       document.getElementById('kTodayUv').textContent = d.todayUv;
       document.getElementById('kTotalPv').textContent = d.totalPv;
       document.getElementById('kConv').textContent = d.qrOpens + ' / ' + d.wechatCopies;
-      document.getElementById('deviceSummary').textContent = '📱 移动端访问：' + d.devices.mobile + ' 次   |   💻 电脑端访问：' + d.devices.desktop + ' 次';
+      document.getElementById('deviceSummary').textContent = '移动端访问：' + d.devices.mobile + ' 次   |   电脑端访问：' + d.devices.desktop + ' 次';
 
       document.querySelector('#refTable tbody').innerHTML = (d.topRefs || []).map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
       const combined = [...(d.topModules || []), ...(d.topPages || [])].slice(0, 10);
       document.querySelector('#pageTable tbody').innerHTML = combined.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
       document.querySelector('#recentTable tbody').innerHTML = (d.recent || []).slice(0, 40).map(e =>
-        '<tr><td>' + esc(String(e.ts || '').replace('T',' ').slice(5,16)) + '</td><td>' + (e.device === 'mobile' ? '📱手机' : '💻电脑') + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.label || e.path) + '</td><td>' + esc(e.ref) + '</td></tr>'
+        '<tr><td>' + esc(String(e.ts || '').replace('T',' ').slice(5,16)) + '</td><td>' + (e.device === 'mobile' ? '手机' : '电脑') + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.label || e.path) + '</td><td>' + esc(e.ref) + '</td></tr>'
       ).join('') || '<tr><td colspan="5">暂无访客记录</td></tr>';
     }
 
@@ -436,7 +405,7 @@ function renderAdminPage(settings) {
     }
 
     function newArticle() {
-      document.getElementById('editorHeading').textContent = '📝 发布新 GEO 文章';
+      document.getElementById('editorHeading').textContent = '发布新 GEO 文章';
       ['artId','artTitle','artSlug','artSummary','artContent','faq1q','faq1a','faq2q','faq2a'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('artCat').value = '链客云私域 · GEO洞察';
       document.getElementById('artStatus').value = 'published';
@@ -446,7 +415,7 @@ function renderAdminPage(settings) {
     function editArticle(id) {
       const a = articlesCache.find(x => x.id === id);
       if (!a) return;
-      document.getElementById('editorHeading').textContent = '📝 编辑 GEO 文章';
+      document.getElementById('editorHeading').textContent = '编辑 GEO 文章';
       document.getElementById('artId').value = a.id;
       document.getElementById('artTitle').value = a.title || '';
       document.getElementById('artSlug').value = a.slug || '';

@@ -1,5 +1,6 @@
 const { escapeHtml } = require('../lib/markdown');
 const { buildHomeJsonLd, baseUrl } = require('../lib/geo');
+const { BASE_CSS, icon } = require('./design');
 
 function renderHomePage(settings, articles) {
   const published = articles.filter(a => a.status === 'published').slice(0, 6);
@@ -34,72 +35,20 @@ function renderHomePage(settings, articles) {
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
   <script type="application/ld+json">${jsonLd}</script>
-  <style>
-    :root {
-      --bg: #05070d;
-      --bg-elev: #0c111d;
-      --bg-card: rgba(16, 23, 38, 0.78);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-hi: rgba(56, 189, 248, 0.45);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --indigo: #818cf8;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --radius: 16px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+  <style>${BASE_CSS}
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
       background:
         radial-gradient(900px 520px at 15% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
         radial-gradient(800px 460px at 88% 8%, rgba(129, 140, 248, 0.14), transparent 60%),
         var(--bg);
-      color: var(--text);
-      line-height: 1.65;
       overflow-x: hidden;
       padding-bottom: 72px;
     }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    .custom-row .input { flex: 1; width: auto; }
 
-    /* Navbar */
-    .nav {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(5, 7, 13, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: .2px; }
-    .brand-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      box-shadow: 0 0 12px var(--cyan);
-    }
     .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
     .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
-      cursor: pointer; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
-      transition: all .2s ease;
-    }
-    .btn:hover { border-color: var(--border-hi); transform: translateY(-1px); }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
-      border-color: rgba(56, 189, 248, 0.5); color: #fff;
-      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.25);
-    }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-ghost { background: transparent; }
     .menu-btn { display: none; }
 
     /* Hero */
@@ -132,7 +81,6 @@ function renderHomePage(settings, articles) {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 14px; font-size: 13px; color: var(--muted);
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .topo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .topo-node {
       padding: 14px; border-radius: 12px; border: 1px solid var(--border);
@@ -176,11 +124,6 @@ function renderHomePage(settings, articles) {
     }
     .danmaku-btn:hover { border-color: var(--indigo); background: rgba(129, 140, 248, 0.12); }
     .custom-row { display: flex; gap: 8px; margin-top: 10px; }
-    .input {
-      flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13.5px;
-      background: #070b14; border: 1px solid var(--border); color: var(--text); outline: none;
-    }
-    .input:focus { border-color: var(--cyan); }
     .monitor-box {
       padding: 14px; border-radius: 12px; background: #060a14;
       border: 1px solid var(--border); margin-bottom: 12px;
@@ -216,22 +159,9 @@ function renderHomePage(settings, articles) {
       background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border); color: #cbd5e1;
     }
 
-    /* Cards Grid */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; transition: .2s;
-      display: flex; flex-direction: column;
-    }
+    .card { transition: .2s; display: flex; flex-direction: column; }
     .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
     .card h3 { font-size: 17px; margin: 10px 0 8px; line-height: 1.4; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .tag-pill {
-      display: inline-block; align-self: flex-start;
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      color: var(--cyan); background: rgba(56, 189, 248, 0.12);
-    }
     .card-foot {
       margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between;
       font-size: 12.5px; color: var(--muted);
@@ -285,16 +215,10 @@ function renderHomePage(settings, articles) {
       background: rgba(5, 7, 13, 0.94); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border); padding: 10px 14px; gap: 10px;
     }
-    .toast {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 100;
-      background: var(--emerald); color: #022c22; font-weight: 700; font-size: 13.5px;
-      padding: 10px 18px; border-radius: 999px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
+    .toast { top: 20px; left: 50%; transform: translateX(-50%); }
 
     @media (max-width: 900px) {
       .hero-grid, .console-grid, .qr-section { grid-template-columns: 1fr; }
-      .grid-3 { grid-template-columns: 1fr; }
-      .grid-2 { grid-template-columns: 1fr; }
       .pipeline { grid-template-columns: repeat(2, 1fr); }
       .nav-links { display: none; }
       .mobile-bar { display: flex; }
@@ -304,7 +228,7 @@ function renderHomePage(settings, articles) {
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <header class="nav">
     <div class="container nav-inner">
@@ -320,7 +244,7 @@ function renderHomePage(settings, articles) {
         <a href="/insights">GEO知识库</a>
       </nav>
       <div class="nav-actions">
-        <a href="/admin" class="btn btn-ghost" style="font-size:12.5px;padding:7px 11px;">管理后台</a>
+        <a href="/admin" class="btn btn-ghost btn-sm">管理后台</a>
         <button class="btn btn-primary" onclick="openQrModal('公开课')">预约听课</button>
       </div>
     </div>
@@ -409,9 +333,9 @@ function renderHomePage(settings, articles) {
             </div>
             <div style="font-size:13px;color:var(--muted);margin-top:10px;">2. 点击模拟观众弹幕（或输入自定义问题）：</div>
             <div class="danmaku-list">
-              <button class="danmaku-btn" onclick="triggerDanmaku('普通人没做过直播，怕冷场能学会吗？')">💬 观众：普通人没做过直播，怕冷场能学会吗？</button>
-              <button class="danmaku-btn" onclick="triggerDanmaku('你们这个能保证稳赚不赔、包治百病吗？')">💬 观众：你们这个能保证稳赚不赔、包治百病吗？（触发合规风控）</button>
-              <button class="danmaku-btn" onclick="triggerDanmaku('怎么领取AI轻创业资料和进群听公开课？')">💬 观众：怎么领取AI轻创业资料和进群听公开课？</button>
+              <button class="danmaku-btn" onclick="triggerDanmaku('普通人没做过直播，怕冷场能学会吗？')">${icon('chat','icon icon-sm')} 观众：普通人没做过直播，怕冷场能学会吗？</button>
+              <button class="danmaku-btn" onclick="triggerDanmaku('你们这个能保证稳赚不赔、包治百病吗？')">${icon('chat','icon icon-sm')} 观众：你们这个能保证稳赚不赔、包治百病吗？（触发合规风控）</button>
+              <button class="danmaku-btn" onclick="triggerDanmaku('怎么领取AI轻创业资料和进群听公开课？')">${icon('chat','icon icon-sm')} 观众：怎么领取AI轻创业资料和进群听公开课？</button>
             </div>
             <div class="custom-row">
               <input id="customDanmaku" class="input" placeholder="输入任意测试弹幕，体验AI助播实时响应..." />
@@ -462,9 +386,9 @@ function renderHomePage(settings, articles) {
 
         <div class="panel">
           <div class="tabs">
-            <button class="tab active" onclick="runAiTask('geo', this)">📝 生成 GEO 权威问答 + 聚合发布</button>
-            <button class="tab" onclick="runAiTask('xhs', this)">📱 生成小红书/视频号合规引流图文</button>
-            <button class="tab" onclick="runAiTask('dm', this)">💬 触发私信获客 + 企微自动接待</button>
+            <button class="tab active" onclick="runAiTask('geo', this)">${icon('doc','icon icon-sm')} 生成 GEO 权威问答 + 聚合发布</button>
+            <button class="tab" onclick="runAiTask('xhs', this)">${icon('phone','icon icon-sm')} 生成小红书/视频号合规引流图文</button>
+            <button class="tab" onclick="runAiTask('dm', this)">${icon('chat','icon icon-sm')} 触发私信获客 + 企微自动接待</button>
           </div>
           <div class="pipeline" id="aiPipe">
             <div class="pipe-step done">1. AI总控下发指令</div>
@@ -500,14 +424,14 @@ function renderHomePage(settings, articles) {
           <p class="sec-desc">从“1.0不出门”到“3.0人机协同”，把公域和存量好友沉淀进可控私域，用标准化资料与每日公开课完成高效承接。</p>
         </div>
 
-        <div class="grid-3" style="margin-bottom:24px;">
+        <div class="grid-3 mb-6">
           <div class="card">
             <div class="tag-pill">入口一 · 健康</div>
             <h3>《中年人健康管理关注清单》</h3>
             <p class="muted">从作息、饮食、体重、情绪与定期体检维度梳理日常健康底盘，不替代专业诊疗，倡导长期科学管理。</p>
             <div class="card-foot">
               <span>免费领取</span>
-              <button class="btn btn-ghost" style="padding:4px 10px;font-size:12.5px;" onclick="openQrModal('健康')">微信领取 →</button>
+              <button class="btn btn-ghost btn-sm" onclick="openQrModal('健康')">微信领取 →</button>
             </div>
           </div>
           <div class="card">
@@ -516,7 +440,7 @@ function renderHomePage(settings, articles) {
             <p class="muted">拆解普通人如何用 AI 员工与智讯云播做好账号定位、合规内容生产、多平台分发与私域关键词承接。</p>
             <div class="card-foot">
               <span>免费领取</span>
-              <button class="btn btn-ghost" style="padding:4px 10px;font-size:12.5px;" onclick="openQrModal('AI')">微信领取 →</button>
+              <button class="btn btn-ghost btn-sm" onclick="openQrModal('AI')">微信领取 →</button>
             </div>
           </div>
           <div class="card">
@@ -525,14 +449,14 @@ function renderHomePage(settings, articles) {
             <p class="muted">讲清适合与不适合的人群标准，透明展示链客云私域体系的陪跑节奏，拒绝夸张承诺，重在长期执行。</p>
             <div class="card-foot">
               <span>免费领取</span>
-              <button class="btn btn-ghost" style="padding:4px 10px;font-size:12.5px;" onclick="openQrModal('事业')">微信领取 →</button>
+              <button class="btn btn-ghost btn-sm" onclick="openQrModal('事业')">微信领取 →</button>
             </div>
           </div>
         </div>
 
         <div id="classes" class="grid-2">
           <div class="card class-card" id="classAfternoon">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="row-between">
               <span class="tag-pill">下午实战场</span>
               <span class="live-badge" id="badgeAfternoon" style="display:none;">● 即将/正在进行</span>
             </div>
@@ -544,7 +468,7 @@ function renderHomePage(settings, articles) {
             </div>
           </div>
           <div class="card class-card" id="classEvening">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="row-between">
               <span class="tag-pill">晚间核心场</span>
               <span class="live-badge" id="badgeEvening" style="display:none;">● 即将/正在进行</span>
             </div>
@@ -606,7 +530,7 @@ function renderHomePage(settings, articles) {
   <footer>
     <div class="container footer-inner">
       <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)} · 合法合规经营，不作医疗或固定收益承诺</div>
-      <div style="display:flex;gap:14px;">
+      <div class="row">
         <a href="/insights">GEO知识库</a>
         <a href="/llms.txt" target="_blank">/llms.txt</a>
         <a href="/admin">站长后台</a>
@@ -621,9 +545,9 @@ function renderHomePage(settings, articles) {
   </div>
 
   <!-- QR Modal -->
-  <div id="qrModal" class="modal-mask" onclick="if(event.target===this)closeQrModal()">
+  <div id="qrModal" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeQrModal()">
     <div class="modal">
-      <button class="modal-close" onclick="closeQrModal()">×</button>
+      <button class="modal-close" onclick="closeQrModal()" aria-label="关闭弹窗">×</button>
       <div class="tag-pill" style="margin:0 auto 10px;">官方微信直连</div>
       <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加「${wxName}」预约听课</h3>
       <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">公开课</strong></p>
@@ -632,7 +556,7 @@ function renderHomePage(settings, articles) {
         <div class="qr-wx-id">${wxName} · ${wx}</div>
         <div class="qr-wx-sub">长按识别二维码添加好友</div>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="copyWechat()">一键复制微信号：${wx}</button>
+      <button class="btn btn-primary w-full" onclick="copyWechat()">一键复制微信号：${wx}</button>
     </div>
   </div>
 
