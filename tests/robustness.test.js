@@ -15,14 +15,25 @@ const { server } = require('../server');
 
 const arts = [{ id: 'a1', slug: 'hello-world', title: '旧文', status: 'published' }];
 
-test('文章校验：标题必填、slug 格式与查重、编辑不存在 id 报错', () => {
-  assert.ok(store.validateArticleInput({ title: '  ' }, arts).error);
-  assert.ok(store.validateArticleInput({ title: 'x', slug: 'Bad Slug!' }, arts).error);
-  assert.ok(store.validateArticleInput({ title: 'x', slug: 'hello-world' }, arts).error.includes('占用'));
-  assert.ok(store.validateArticleInput({ id: 'nope', title: 'x' }, arts).error.includes('不存在'));
-  assert.strictEqual(store.validateArticleInput({ id: 'a1', title: '新题', slug: 'hello-world' }, arts).slug, 'hello-world');
-  assert.ok(store.validateArticleInput({ title: 'x', slug: 'new-slug' }, arts).slug === 'new-slug');
-  assert.ok(store.validateArticleInput({ title: 'x', faqs: [{ q: 1, a: 'y' }] }, arts).error);
+test('文章校验：必填字段、slug 格式与查重、CTA 选项及 FAQ 结构', () => {
+  const required = { summary: '核心结论摘要', content: '正文内容' };
+  assert.ok(store.validateArticleInput({ ...required, title: '  ' }, arts).error);
+  assert.ok(store.validateArticleInput({ title: 'x', content: '正文' }, arts).error.includes('摘要'));
+  assert.ok(store.validateArticleInput({ title: 'x', summary: '摘要', content: '  ' }, arts).error.includes('正文'));
+  assert.ok(store.validateArticleInput({ ...required, title: 'x', slug: 'Bad Slug!' }, arts).error);
+  assert.ok(store.validateArticleInput({ ...required, title: 'x', slug: 'hello-world' }, arts).error.includes('占用'));
+  assert.ok(store.validateArticleInput({ ...required, id: 'nope', title: 'x' }, arts).error.includes('不存在'));
+  assert.strictEqual(store.validateArticleInput({ ...required, id: 'a1', title: '新题', slug: 'hello-world' }, arts).slug, 'hello-world');
+  assert.strictEqual(store.validateArticleInput({ ...required, title: 'x', slug: 'new-slug' }, arts).slug, 'new-slug');
+  assert.ok(store.validateArticleInput({ ...required, title: 'x', faqs: [{ q: 1, a: 'y' }] }, arts).error);
+  assert.ok(store.validateArticleInput({ ...required, title: 'x', faqs: [{ q: '问题', a: '  ' }] }, arts).error);
+  assert.ok(store.validateArticleInput({ ...required, title: 'x', faqs: [{ q: ' ', a: '回答' }] }, arts).error);
+
+  for (const ctaType of ['ai', 'business', 'health', 'live']) {
+    const result = store.validateArticleInput({ ...required, title: 'x', ctaType }, arts);
+    assert.strictEqual(result.error, undefined, `${ctaType} CTA 应可保存`);
+  }
+  assert.ok(store.validateArticleInput({ ...required, title: 'x', ctaType: 'unknown' }, arts).error);
 });
 
 test('北京时间切分：UTC 16:30 已是次日', () => {
@@ -78,6 +89,19 @@ test('路由冒烟与非法 URL 编码不 500', async () => {
   assert.notStrictEqual(bad.status, 500);
   const nf = await fetch(base + '/no-such-page');
   assert.strictEqual(nf.status, 404);
+});
+
+test('静态文件路由阻止 public 前缀目录穿越', async () => {
+  const outsidePublic = fs.mkdtempSync(path.join(__dirname, '..', 'public-escape-'));
+  try {
+    fs.writeFileSync(path.join(outsidePublic, 'secret.txt'), 'must-not-be-public');
+    const escapedPath = `/public/%2e%2e%2f${encodeURIComponent(path.basename(outsidePublic))}%2fsecret.txt`;
+    const res = await fetch(base + escapedPath);
+    assert.strictEqual(res.status, 404);
+    assert.ok(!(await res.text()).includes('must-not-be-public'));
+  } finally {
+    fs.rmSync(outsidePublic, { recursive: true, force: true });
+  }
 });
 
 test('埋点接口可用且限流计数生效', async () => {
