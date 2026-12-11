@@ -58,6 +58,27 @@ function renderAdminPage(settings) {
       font-family:ui-monospace,Menlo,Consolas,monospace; color:#cbd5e1;
     }
     .toast { right:20px; border-radius:10px; }
+    .nav-group { font-size:11.5px; letter-spacing:.12em; color:var(--muted); padding:12px 14px 4px; text-transform:uppercase; }
+    .chart-wrap { overflow-x:auto; }
+    .chart-wrap svg { min-width:560px; width:100%; height:auto; display:block; }
+    .chart-legend { display:flex; gap:16px; font-size:12.5px; color:var(--muted); margin-bottom:8px; }
+    .legend-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+    .list-tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    .list-tools .input, .list-tools .select { width:auto; }
+    .list-tools .search { flex:1; min-width:200px; }
+    .pager { display:flex; align-items:center; gap:12px; justify-content:flex-end; margin-top:12px; font-size:13px; color:var(--muted); }
+    .editor-split { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+    .preview-pane { background:var(--input-bg); border:1px solid var(--border); border-radius:12px; padding:16px 20px; min-height:280px; max-height:560px; overflow:auto; line-height:1.8; }
+    .preview-pane h2 { font-size:19px; margin:14px 0 8px; } .preview-pane h3 { font-size:16px; margin:12px 0 6px; }
+    .preview-pane p { margin:8px 0; color:var(--text-2); } .preview-pane ul, .preview-pane ol { margin:8px 0 8px 20px; }
+    .preview-pane blockquote { border-left:3px solid var(--cyan); padding:4px 12px; color:var(--muted); margin:10px 0; }
+    .preview-pane table { width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; }
+    .preview-pane th, .preview-pane td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+    .preview-empty { color:var(--muted); font-size:13.5px; }
+    .save-state { font-size:12.5px; color:var(--muted); }
+    .faq-row { margin-bottom:10px; }
+    .faq-row .faq-del { align-self:center; }
+    @media (max-width:900px) { .editor-split { grid-template-columns:1fr; } }
     @media (max-width:860px) {
       .layout { grid-template-columns:1fr; }
       .sidebar { flex-direction:row; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border); }
@@ -92,9 +113,12 @@ function renderAdminPage(settings) {
     </header>
     <div class="layout">
       <nav class="sidebar" aria-label="后台功能导航">
+        <div class="nav-group">数据</div>
         <button class="nav-item active" onclick="switchTab('analytics', this)">${icon('chart')} 全端浏览数据</button>
+        <div class="nav-group">内容</div>
         <button class="nav-item" onclick="switchTab('articles', this)">${icon('pen')} GEO 文章管理</button>
         <button class="nav-item" onclick="switchTab('editor', this)">${icon('doc')} 新建 / 编辑文章</button>
+        <div class="nav-group">站点</div>
         <button class="nav-item" onclick="switchTab('settings', this)">${icon('gear')} 站点与二维码配置</button>
         <button class="nav-item" onclick="switchTab('geo', this)">${icon('bot')} GEO 抓取自检</button>
       </nav>
@@ -114,6 +138,14 @@ function renderAdminPage(settings) {
             <div class="kpi"><div class="kpi-label">今日独立访客 (UV)</div><div class="kpi-val" id="kTodayUv">0</div></div>
             <div class="kpi"><div class="kpi-label">累计总浏览量</div><div class="kpi-val" id="kTotalPv">0</div></div>
             <div class="kpi"><div class="kpi-label">扫码弹窗 / 复制微信</div><div class="kpi-val" id="kConv">0</div></div>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">近 14 天浏览趋势</h3>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:var(--cyan)"></span>浏览量 PV（折线）</span>
+              <span><span class="legend-dot" style="background:var(--indigo)"></span>独立访客 UV（柱状）</span>
+            </div>
+            <div class="chart-wrap" id="trendChart" role="img" aria-label="近14天浏览量与独立访客趋势图"></div>
           </div>
           <div class="grid-2">
             <div class="card">
@@ -143,11 +175,26 @@ function renderAdminPage(settings) {
             <h2>${icon('pen')} GEO 知识库文章列表</h2>
             <button class="btn btn-primary" onclick="newArticle()">+ 发布新 GEO 文章</button>
           </div>
+          <div class="list-tools">
+            <input id="artSearch" class="input search" placeholder="搜索标题 / 分类 / Slug…" aria-label="搜索文章" oninput="artPage=1;renderArticles()" />
+            <select id="artStatusFilter" class="select" aria-label="按状态筛选" onchange="artPage=1;renderArticles()">
+              <option value="">全部状态</option><option value="published">已发布</option><option value="draft">草稿</option>
+            </select>
+            <select id="artSort" class="select" aria-label="排序方式" onchange="renderArticles()">
+              <option value="updated-desc">更新时间 ↓</option><option value="updated-asc">更新时间 ↑</option>
+              <option value="title-asc">标题 A→Z</option><option value="title-desc">标题 Z→A</option>
+            </select>
+          </div>
           <div class="card scroll-x">
             <table id="articlesTable">
               <thead><tr><th>标题</th><th>分类</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
               <tbody></tbody>
             </table>
+            <div class="pager">
+              <span id="artPagerInfo"></span>
+              <button class="btn" id="artPrev" onclick="artPage--;renderArticles()">上一页</button>
+              <button class="btn" id="artNext" onclick="artPage++;renderArticles()">下一页</button>
+            </div>
           </div>
         </section>
 
@@ -197,17 +244,17 @@ function renderAdminPage(settings) {
               <button type="button" onclick="insMd('\\n> 核心金句或合规提醒\\n')">+ 引用框</button>
               <button type="button" onclick="insMd('\\n| 维度 | 传统方式 | 智讯AI系统 |\\n| :--- | :--- | :--- |\\n| 获客成本 | 高 | 极低 |\\n')">+ GEO对比表格</button>
             </div>
-            <textarea id="artContent" class="textarea" placeholder="在此粘贴或撰写正文（已过合规检测的干货）..."></textarea>
+            <div class="editor-split">
+              <textarea id="artContent" class="textarea" placeholder="在此粘贴或撰写正文（已过合规检测的干货）..." aria-label="正文 Markdown 编辑区"></textarea>
+              <div>
+                <div class="text-sm muted mb-2">实时预览</div>
+                <div id="artPreview" class="preview-pane"><p class="preview-empty">输入正文后这里实时预览排版效果。</p></div>
+              </div>
+            </div>
 
             <label>文末 GEO 问答（自动转为 FAQPage JSON-LD，大幅提升 AI 抓取权重）</label>
-            <div class="grid-2">
-              <input id="faq1q" class="input" placeholder="问题 1（可选）" />
-              <input id="faq1a" class="input" placeholder="回答 1（直白客观）" />
-            </div>
-            <div class="grid-2 mt-2">
-              <input id="faq2q" class="input" placeholder="问题 2（可选）" />
-              <input id="faq2a" class="input" placeholder="回答 2（直白客观）" />
-            </div>
+            <div id="faqList"></div>
+            <button type="button" class="btn" onclick="addFaqRow()">+ 添加一组问答</button>
 
             <div class="row mt-4">
               <select id="artStatus" class="select select-auto">
@@ -215,6 +262,7 @@ function renderAdminPage(settings) {
                 <option value="draft">存为草稿</option>
               </select>
               <button class="btn btn-primary" onclick="saveArticle()">${icon('save','icon icon-sm')} 保存并自动更新 GEO 索引</button>
+              <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
             </div>
           </div>
         </section>
@@ -299,6 +347,8 @@ function renderAdminPage(settings) {
 
   <script>
     let articlesCache = [];
+    let artPage = 1;
+    const ART_PAGE_SIZE = 10;
 
     function toast(msg) {
       const t = document.getElementById('toast');
@@ -378,6 +428,7 @@ function renderAdminPage(settings) {
       document.getElementById('kTodayUv').textContent = d.todayUv;
       document.getElementById('kTotalPv').textContent = d.totalPv;
       document.getElementById('kConv').textContent = d.qrOpens + ' / ' + d.wechatCopies;
+      renderTrend(d.daily || []);
       document.getElementById('deviceSummary').textContent = '移动端访问：' + d.devices.mobile + ' 次   |   电脑端访问：' + d.devices.desktop + ' 次';
 
       document.querySelector('#refTable tbody').innerHTML = (d.topRefs || []).map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
@@ -388,10 +439,58 @@ function renderAdminPage(settings) {
       ).join('') || '<tr><td colspan="5">暂无访客记录</td></tr>';
     }
 
+
+    // 近 14 天趋势：UV 柱状 + PV 折线，零依赖 SVG；数值均经 Number 净化
+    function renderTrend(daily) {
+      const box = document.getElementById('trendChart');
+      if (!daily.length) { box.innerHTML = '<p class="preview-empty">暂无趋势数据</p>'; return; }
+      const W = 720, H = 220, padL = 36, padR = 12, padT = 14, padB = 28;
+      const iw = W - padL - padR, ih = H - padT - padB;
+      const max = Math.max(1, ...daily.map(d => Math.max(Number(d.pv) || 0, Number(d.uv) || 0)));
+      const step = iw / daily.length, bw = Math.min(22, step * 0.5);
+      const y = v => padT + ih - (v / max) * ih;
+      let bars = '', labels = '', pts = [];
+      daily.forEach((d, i) => {
+        const cx = padL + step * i + step / 2;
+        const uv = Number(d.uv) || 0, pv = Number(d.pv) || 0;
+        bars += '<rect x="' + (cx - bw / 2) + '" y="' + y(uv) + '" width="' + bw + '" height="' + (padT + ih - y(uv)) + '" rx="3" fill="var(--indigo)" opacity="0.75"><title>' + esc(d.date) + ' UV ' + uv + '</title></rect>';
+        pts.push(cx + ',' + y(pv));
+        if (i % 2 === 0 || i === daily.length - 1) labels += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">' + esc(String(d.date).slice(5)) + '</text>';
+      });
+      const dots = daily.map((d, i) => {
+        const cx = padL + step * i + step / 2, pv = Number(d.pv) || 0;
+        return '<circle cx="' + cx + '" cy="' + y(pv) + '" r="3" fill="var(--cyan)"><title>' + esc(d.date) + ' PV ' + pv + '</title></circle>';
+      }).join('');
+      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">'
+        + '<line x1="' + padL + '" y1="' + (padT + ih) + '" x2="' + (W - padR) + '" y2="' + (padT + ih) + '" stroke="var(--border)" />'
+        + '<text x="4" y="' + (padT + 4) + '" font-size="10.5" fill="var(--muted)">' + max + '</text>'
+        + bars
+        + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--cyan)" stroke-width="2.5" stroke-linejoin="round" />'
+        + dots + labels + '</svg>';
+    }
+
     async function loadArticles() {
-      const list = await api('/api/admin/articles');
-      articlesCache = list;
-      document.querySelector('#articlesTable tbody').innerHTML = list.map(a => \`
+      articlesCache = await api('/api/admin/articles');
+      renderArticles();
+    }
+
+    function renderArticles() {
+      const q = (document.getElementById('artSearch').value || '').trim().toLowerCase();
+      const st = document.getElementById('artStatusFilter').value;
+      const sort = document.getElementById('artSort').value;
+      let list = articlesCache.filter(a =>
+        (!st || a.status === st) &&
+        (!q || [a.title, a.category, a.slug].join(' ').toLowerCase().includes(q)));
+      list.sort((a, b) => {
+        if (sort === 'title-asc') return String(a.title).localeCompare(String(b.title), 'zh');
+        if (sort === 'title-desc') return String(b.title).localeCompare(String(a.title), 'zh');
+        if (sort === 'updated-asc') return String(a.updatedAt || '').localeCompare(String(b.updatedAt || ''));
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      });
+      const pages = Math.max(1, Math.ceil(list.length / ART_PAGE_SIZE));
+      artPage = Math.min(Math.max(1, artPage), pages);
+      const pageItems = list.slice((artPage - 1) * ART_PAGE_SIZE, artPage * ART_PAGE_SIZE);
+      document.querySelector('#articlesTable tbody').innerHTML = pageItems.map(a => \`
         <tr>
           <td><a href="/insights/\${encodeURIComponent(a.slug)}" target="_blank" style="color:var(--cyan);font-weight:600;">\${esc(a.title)}</a></td>
           <td>\${esc(a.category || '-')}</td>
@@ -402,12 +501,18 @@ function renderAdminPage(settings) {
             <button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delArticle('\${esc(a.id)}')">删除</button>
           </td>
         </tr>
-      \`).join('');
+      \`).join('') || '<tr><td colspan="5">没有符合条件的文章</td></tr>';
+      document.getElementById('artPagerInfo').textContent = '共 ' + list.length + ' 篇 · 第 ' + artPage + ' / ' + pages + ' 页';
+      document.getElementById('artPrev').disabled = artPage <= 1;
+      document.getElementById('artNext').disabled = artPage >= pages;
     }
 
     function newArticle() {
       document.getElementById('editorHeading').textContent = '发布新 GEO 文章';
-      ['artId','artTitle','artSlug','artSummary','artContent','faq1q','faq1a','faq2q','faq2a'].forEach(id => document.getElementById(id).value = '');
+      ['artId','artTitle','artSlug','artSummary','artContent'].forEach(id => document.getElementById(id).value = '');
+      setFaqs([]); setSaveState('');
+      if (!restoreDraft()) setSaveState('');
+      updatePreview();
       document.getElementById('artCat').value = '链客云私域 · GEO洞察';
       document.getElementById('artStatus').value = 'published';
       switchTab('editor', document.querySelectorAll('.nav-item')[2]);
@@ -425,12 +530,102 @@ function renderAdminPage(settings) {
       document.getElementById('artSummary').value = a.summary || '';
       document.getElementById('artContent').value = a.content || '';
       document.getElementById('artStatus').value = a.status || 'published';
-      const f = a.faqs || [];
-      document.getElementById('faq1q').value = (f[0] && f[0].q) || '';
-      document.getElementById('faq1a').value = (f[0] && f[0].a) || '';
-      document.getElementById('faq2q').value = (f[1] && f[1].q) || '';
-      document.getElementById('faq2a').value = (f[1] && f[1].a) || '';
+      setFaqs(a.faqs || []);
+      setSaveState('');
+      restoreDraft();
+      updatePreview();
       switchTab('editor', document.querySelectorAll('.nav-item')[2]);
+    }
+
+
+    function addFaqRow(q = '', a = '') {
+      const row = document.createElement('div');
+      row.className = 'grid-2 faq-row';
+      row.innerHTML = '<input class="input faq-q" placeholder="问题（可选）" aria-label="FAQ 问题" />'
+        + '<div class="row"><input class="input faq-a" placeholder="回答（直白客观）" aria-label="FAQ 回答" />'
+        + '<button type="button" class="btn btn-danger faq-del" aria-label="删除这组问答">删除</button></div>';
+      row.querySelector('.faq-q').value = q;
+      row.querySelector('.faq-a').value = a;
+      row.querySelector('.faq-del').onclick = () => { row.remove(); markDirty(); };
+      document.getElementById('faqList').appendChild(row);
+    }
+    function setFaqs(faqs) {
+      document.getElementById('faqList').innerHTML = '';
+      (faqs && faqs.length ? faqs : [{}, {}]).forEach(f => addFaqRow(f.q || '', f.a || ''));
+    }
+    function collectFaqs() {
+      return [...document.querySelectorAll('#faqList .faq-row')]
+        .map(r => ({ q: r.querySelector('.faq-q').value.trim(), a: r.querySelector('.faq-a').value.trim() }))
+        .filter(f => f.q);
+    }
+
+    // 实时预览：先转义再做轻量 Markdown，与服务端渲染口径接近
+    function mdPreview(md) {
+      const lines = String(md || '').replace(/\\r\\n/g, '\\n').split('\\n');
+      let html = '', inList = false, table = [];
+      const flushTable = () => {
+        if (!table.length) return;
+        const rows = table.filter(r => !/^\\|[\\s:|-]+\\|$/.test(r.trim()));
+        html += '<table>' + rows.map((r, i) => '<tr>' + r.trim().replace(/^\\||\\|$/g, '').split('|')
+          .map(c => '<' + (i === 0 ? 'th' : 'td') + '>' + inline(c.trim()) + '</' + (i === 0 ? 'th' : 'td') + '>').join('') + '</tr>').join('') + '</table>';
+        table = [];
+      };
+      const inline = t => esc(t).replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>').replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
+      for (const line of lines) {
+        const t = line.trim();
+        if (t.startsWith('|')) { table.push(t); continue; }
+        flushTable();
+        if (/^#{1,4}\\s/.test(t)) { if (inList) { html += '</ul>'; inList = false; } const lv = Math.min(t.match(/^#+/)[0].length + 1, 4); html += '<h' + lv + '>' + inline(t.replace(/^#+\\s*/, '')) + '</h' + lv + '>'; }
+        else if (/^[-*]\\s/.test(t)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inline(t.replace(/^[-*]\\s*/, '')) + '</li>'; }
+        else if (/^\\d+\\.\\s/.test(t)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inline(t.replace(/^\\d+\\.\\s*/, '')) + '</li>'; }
+        else if (t.startsWith('>')) { if (inList) { html += '</ul>'; inList = false; } html += '<blockquote>' + inline(t.replace(/^>\\s*/, '')) + '</blockquote>'; }
+        else if (t) { if (inList) { html += '</ul>'; inList = false; } html += '<p>' + inline(t) + '</p>'; }
+      }
+      flushTable();
+      if (inList) html += '</ul>';
+      return html || '<p class="preview-empty">输入正文后这里实时预览排版效果。</p>';
+    }
+    function updatePreview() {
+      document.getElementById('artPreview').innerHTML = mdPreview(document.getElementById('artContent').value);
+    }
+
+    // 本地草稿自动保存（localStorage，按文章 id 分开；保存成功后清除）
+    let autosaveTimer = null;
+    function draftKey() { return 'lky-draft-' + (document.getElementById('artId').value || 'new'); }
+    function setSaveState(text) { document.getElementById('saveState').textContent = text; }
+    function markDirty() {
+      setSaveState('有未保存修改…');
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(draftKey(), JSON.stringify({
+            title: document.getElementById('artTitle').value,
+            slug: document.getElementById('artSlug').value,
+            category: document.getElementById('artCat').value,
+            summary: document.getElementById('artSummary').value,
+            content: document.getElementById('artContent').value,
+            faqs: collectFaqs(),
+            savedAt: Date.now()
+          }));
+          setSaveState('草稿已自动保存到本地 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+        } catch (e) { setSaveState('本地草稿保存失败'); }
+      }, 800);
+    }
+    function restoreDraft() {
+      try {
+        const raw = localStorage.getItem(draftKey());
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d || (!d.title && !d.content)) return false;
+        document.getElementById('artTitle').value = d.title || '';
+        document.getElementById('artSlug').value = d.slug || '';
+        document.getElementById('artCat').value = d.category || '';
+        document.getElementById('artSummary').value = d.summary || '';
+        document.getElementById('artContent').value = d.content || '';
+        setFaqs(d.faqs);
+        setSaveState('已恢复本地草稿（' + new Date(d.savedAt).toLocaleString('zh-CN', { hour12: false }) + '）');
+        return true;
+      } catch (e) { return false; }
     }
 
     function insMd(snippet) {
@@ -438,6 +633,7 @@ function renderAdminPage(settings) {
       const start = ta.selectionStart || ta.value.length;
       ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(start);
       ta.focus();
+      updatePreview(); markDirty();
     }
 
     async function saveArticle() {
@@ -446,9 +642,7 @@ function renderAdminPage(settings) {
       const summary = document.getElementById('artSummary').value.trim();
       const content = document.getElementById('artContent').value.trim();
       if (!title || !content) return alert('请填写文章标题和正文内容');
-      const faqs = [];
-      if (document.getElementById('faq1q').value.trim()) faqs.push({ q: document.getElementById('faq1q').value.trim(), a: document.getElementById('faq1a').value.trim() });
-      if (document.getElementById('faq2q').value.trim()) faqs.push({ q: document.getElementById('faq2q').value.trim(), a: document.getElementById('faq2a').value.trim() });
+      const faqs = collectFaqs();
       const payload = {
         id: id || undefined,
         title,
@@ -462,6 +656,8 @@ function renderAdminPage(settings) {
       };
       const res = await api('/api/admin/articles', { method: 'POST', body: JSON.stringify(payload) });
       if (res.ok) {
+        try { localStorage.removeItem(draftKey()); } catch (e) {}
+        setSaveState('已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
         toast('文章已保存！/llms.txt 与 sitemap.xml 已自动更新');
         switchTab('articles', document.querySelectorAll('.nav-item')[1]);
       }
@@ -549,6 +745,12 @@ function renderAdminPage(settings) {
       document.getElementById('llmsPreview').textContent = l;
       document.getElementById('sitemapPreview').textContent = s;
     }
+
+    // 编辑器输入：实时预览 + 草稿自动保存
+    ['artTitle','artSlug','artCat','artSummary','artContent'].forEach(id =>
+      document.getElementById(id).addEventListener('input', () => { updatePreview(); markDirty(); }));
+    document.getElementById('faqList').addEventListener('input', markDirty);
+    setFaqs([]);
 
     // Check existing session on load
     (async function checkAuth() {
