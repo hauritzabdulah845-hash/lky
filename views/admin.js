@@ -517,11 +517,12 @@ function renderAdminPage(settings) {
     function newArticle() {
       document.getElementById('editorHeading').textContent = '发布新 GEO 文章';
       ['artId','artTitle','artSlug','artSummary','artContent'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('artCat').value = '链客云私域 · GEO洞察';
+      document.getElementById('artCta').value = 'ai';
+      document.getElementById('artStatus').value = 'published';
       setFaqs([]); setSaveState('');
       if (!restoreDraft()) setSaveState('');
       updatePreview();
-      document.getElementById('artCat').value = '链客云私域 · GEO洞察';
-      document.getElementById('artStatus').value = 'published';
       switchTab('editor', document.querySelectorAll('.nav-item')[2]);
     }
 
@@ -611,6 +612,8 @@ function renderAdminPage(settings) {
             category: document.getElementById('artCat').value,
             summary: document.getElementById('artSummary').value,
             content: document.getElementById('artContent').value,
+            ctaType: document.getElementById('artCta').value,
+            status: document.getElementById('artStatus').value,
             faqs: collectFaqs(),
             savedAt: Date.now()
           }));
@@ -623,12 +626,14 @@ function renderAdminPage(settings) {
         const raw = localStorage.getItem(draftKey());
         if (!raw) return false;
         const d = JSON.parse(raw);
-        if (!d || (!d.title && !d.content)) return false;
+        if (!d || (!d.title && !d.summary && !d.content)) return false;
         document.getElementById('artTitle').value = d.title || '';
         document.getElementById('artSlug').value = d.slug || '';
         document.getElementById('artCat').value = d.category || '';
         document.getElementById('artSummary').value = d.summary || '';
         document.getElementById('artContent').value = d.content || '';
+        if (['ai', 'business', 'health', 'live'].includes(d.ctaType)) document.getElementById('artCta').value = d.ctaType;
+        if (['draft', 'published'].includes(d.status)) document.getElementById('artStatus').value = d.status;
         setFaqs(d.faqs);
         setSaveState('已恢复本地草稿（' + new Date(d.savedAt).toLocaleString('zh-CN', { hour12: false }) + '）');
         return true;
@@ -648,7 +653,7 @@ function renderAdminPage(settings) {
       const title = document.getElementById('artTitle').value.trim();
       const summary = document.getElementById('artSummary').value.trim();
       const content = document.getElementById('artContent').value.trim();
-      if (!title || !content) return alert('请填写文章标题和正文内容');
+      if (!title || !summary || !content) return alert('请填写文章标题、GEO 摘要和正文内容');
       const faqs = collectFaqs();
       const payload = {
         id: id || undefined,
@@ -662,12 +667,11 @@ function renderAdminPage(settings) {
         status: document.getElementById('artStatus').value
       };
       const res = await api('/api/admin/articles', { method: 'POST', body: JSON.stringify(payload) });
-      if (res.ok) {
-        try { localStorage.removeItem(draftKey()); } catch (e) {}
-        setSaveState('已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
-        toast('文章已保存！/llms.txt 与 sitemap.xml 已自动更新');
-        switchTab('articles', document.querySelectorAll('.nav-item')[1]);
-      }
+      if (!res.ok) return alert(res.error || '文章保存失败，请稍后重试');
+      try { localStorage.removeItem(draftKey()); } catch (e) {}
+      setSaveState('已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+      toast('文章已保存！/llms.txt 与 sitemap.xml 已自动更新');
+      switchTab('articles', document.querySelectorAll('.nav-item')[1]);
     }
 
     async function delArticle(id) {
@@ -756,6 +760,7 @@ function renderAdminPage(settings) {
     // 编辑器输入：实时预览 + 草稿自动保存
     ['artTitle','artSlug','artCat','artSummary','artContent'].forEach(id =>
       document.getElementById(id).addEventListener('input', () => { updatePreview(); markDirty(); }));
+    ['artCta','artStatus'].forEach(id => document.getElementById(id).addEventListener('change', markDirty));
     document.getElementById('faqList').addEventListener('input', markDirty);
     setFaqs([]);
 

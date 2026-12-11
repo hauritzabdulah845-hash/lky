@@ -165,6 +165,22 @@ function makeSlug(input) {
   return cleaned || ('geo-' + Date.now().toString(36));
 }
 
+// Resolve only real files contained by PUBLIC_DIR. Checking a string prefix is
+// insufficient: `/app/public-extra/file` also starts with `/app/public`.
+// realpath additionally prevents a symlink inside public/ from exposing files
+// elsewhere on the host.
+function resolvePublicFile(rel) {
+  try {
+    const root = fs.realpathSync(PUBLIC_DIR);
+    const file = fs.realpathSync(path.resolve(root, rel));
+    const relative = path.relative(root, file);
+    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
+    return file;
+  } catch {
+    return null;
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -173,8 +189,10 @@ const server = http.createServer(async (req, res) => {
     // 1. Static files (/public/*)
     if (pathname.startsWith('/public/')) {
       const rel = pathname.replace(/^\/public\//, '');
-      const full = path.normalize(path.join(PUBLIC_DIR, rel));
-      if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+      const full = resolvePublicFile(rel);
+      let stat;
+      try { if (full) stat = fs.statSync(full); } catch {}
+      if (!full || !stat || !stat.isFile()) {
         return send(req, res, 404, 'text/plain; charset=utf-8', 'Not Found');
       }
       const ext = path.extname(full).toLowerCase();

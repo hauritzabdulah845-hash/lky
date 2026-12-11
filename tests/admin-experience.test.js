@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { renderAdminPage } = require('../views/admin');
-const { summarizeEvents } = require('../lib/store');
+const { summarizeEvents, validateArticleInput } = require('../lib/store');
 
 const html = renderAdminPage({ siteTitle: '测试站' });
 
@@ -34,6 +34,20 @@ test('FAQ 动态增删，旧固定两组已移除', () => {
   assert.ok(html.includes('function addFaqRow'));
   assert.ok(html.includes('function collectFaqs'));
   assert.ok(!html.includes('faq1q'));
+});
+
+test('四种 CTA 都能从编辑器提交并通过服务端校验', () => {
+  for (const ctaType of ['ai', 'business', 'health', 'live']) {
+    assert.ok(html.includes(`<option value="${ctaType}">`), `${ctaType} 编辑器选项`);
+    const result = validateArticleInput({ title: '标题', summary: '摘要', content: '正文', ctaType }, []);
+    assert.strictEqual(result.error, undefined, `${ctaType} 应可保存`);
+  }
+});
+
+test('本地草稿保存 CTA/状态，文章保存失败会显示服务端错误', () => {
+  assert.ok(html.includes("ctaType: document.getElementById('artCta').value"));
+  assert.ok(html.includes("status: document.getElementById('artStatus').value"));
+  assert.ok(html.includes("alert(res.error || '文章保存失败，请稍后重试')"));
 });
 
 test('summarizeEvents 输出近14天 daily 趋势', () => {
