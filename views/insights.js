@@ -1,38 +1,13 @@
 const { escapeHtml, renderMarkdown } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl } = require('../lib/geo');
+const { BASE_CSS } = require('./design');
 
-const SHARED_STYLES = `
-  :root {
-    --bg:#05070d; --bg-card:rgba(16,23,38,0.82); --border:rgba(148,163,184,0.18);
-    --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399;
-  }
-  * { box-sizing:border-box; margin:0; padding:0; }
+const SHARED_STYLES = BASE_CSS + `
   body {
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
     background:radial-gradient(800px 420px at 15% 0%,rgba(56,189,248,0.12),transparent 60%),var(--bg);
-    color:var(--text); line-height:1.8; padding-bottom:64px;
+    line-height:1.8; padding-bottom:64px;
   }
-  a { color:inherit; text-decoration:none; }
-  .container { max-width:920px; margin:0 auto; padding:0 20px; }
-  .nav {
-    position:sticky; top:0; z-index:30; backdrop-filter:blur(12px);
-    background:rgba(5,7,13,0.82); border-bottom:1px solid var(--border);
-  }
-  .nav-inner { display:flex; align-items:center; justify-content:space-between; height:60px; }
-  .brand { font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; }
-  .brand-dot { width:9px; height:9px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
-  .btn {
-    display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:9px;
-    font-size:13.5px; font-weight:600; border:1px solid var(--border); background:#0c111d; color:var(--text); cursor:pointer;
-  }
-  .btn-primary { background:linear-gradient(135deg,#0284c7,#4f46e5); border-color:rgba(56,189,248,0.5); color:#fff; }
-  .tag-pill {
-    display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;
-    color:var(--cyan); background:rgba(56,189,248,0.12);
-  }
-  .card {
-    background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:16px;
-  }
+  .nav-inner { height:60px; }
   .summary-box {
     background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3);
     border-radius:14px; padding:18px; margin:20px 0; font-size:14.5px; color:#e2e8f0;
@@ -67,11 +42,11 @@ const SHARED_STYLES = `
 function renderInsightsListPage(settings, articles) {
   const published = articles.filter(a => a.status === 'published');
   const cards = published.map(a => `
-    <a class="card" style="display:block;" href="/insights/${encodeURIComponent(a.slug)}">
+    <a class="card card-link" href="/insights/${encodeURIComponent(a.slug)}">
       <div class="tag-pill">${escapeHtml(a.category || 'GEO 知识库')}</div>
-      <h2 style="font-size:20px;margin:10px 0 8px;">${escapeHtml(a.title)}</h2>
-      <p style="color:var(--muted);font-size:14.5px;margin-bottom:10px;">${escapeHtml(a.summary || '')}</p>
-      <div style="font-size:12.5px;color:var(--cyan);">阅读完整指南（含结构化 FAQ） →</div>
+      <h2 class="article-title">${escapeHtml(a.title)}</h2>
+      <p class="article-summary">${escapeHtml(a.summary || '')}</p>
+      <div class="read-more">阅读完整指南（含结构化 FAQ） →</div>
     </a>
   `).join('');
 
@@ -88,16 +63,16 @@ function renderInsightsListPage(settings, articles) {
   <header class="nav">
     <div class="container nav-inner">
       <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
-      <div style="display:flex;gap:10px;">
+      <div class="row">
         <a href="/" class="btn">返回首页</a>
         <a href="/admin" class="btn btn-primary">后台发文</a>
       </div>
     </div>
   </header>
-  <main class="container" style="padding-top:36px;">
-    <div class="tag-pill" style="margin-bottom:10px;">GEO AUTHORITY HUB</div>
-    <h1 style="font-size:30px;margin-bottom:8px;">智讯网络科技 · GEO 权威知识库</h1>
-    <p style="color:var(--muted);margin-bottom:24px;">面向豆包、DeepSeek、腾讯元宝与行业伙伴的标准化合规知识资产，持续更新。</p>
+  <main class="container page-main">
+    <div class="tag-pill mb-3">GEO AUTHORITY HUB</div>
+    <h1 class="page-title">智讯网络科技 · GEO 权威知识库</h1>
+    <p class="page-lead">面向豆包、DeepSeek、腾讯元宝与行业伙伴的标准化合规知识资产，持续更新。</p>
     ${cards || '<div class="card">暂无已发布文章，请登录 /admin 发布第一篇 GEO 文章。</div>'}
   </main>
   <script>
@@ -139,31 +114,31 @@ function renderArticleDetailPage(settings, article) {
   <header class="nav">
     <div class="container nav-inner">
       <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
-      <div style="display:flex;gap:10px;">
+      <div class="row">
         <a href="/insights" class="btn">全部文章</a>
         <a href="/" class="btn btn-primary">返回官网首页</a>
       </div>
     </div>
   </header>
 
-  <main class="container" style="padding-top:34px;">
+  <main class="container page-main">
     <article class="card">
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+      <div class="article-meta">
         <span class="tag-pill">${escapeHtml(article.category || 'GEO 洞察')}</span>
-        <span style="font-size:13px;color:var(--muted);">作者：${escapeHtml(settings.founderName)} · ${escapeHtml(settings.companyName)}</span>
-        <span style="font-size:13px;color:var(--muted);">更新于 ${escapeHtml((article.updatedAt || article.createdAt || '').slice(0, 10))}</span>
+        <span class="meta-text">作者：${escapeHtml(settings.founderName)} · ${escapeHtml(settings.companyName)}</span>
+        <span class="meta-text">更新于 ${escapeHtml((article.updatedAt || article.createdAt || '').slice(0, 10))}</span>
       </div>
-      <h1 style="font-size:clamp(24px,3.6vw,34px);line-height:1.35;margin-bottom:14px;">${escapeHtml(article.title)}</h1>
+      <h1 class="detail-title">${escapeHtml(article.title)}</h1>
 
       <div class="summary-box">
-        <div style="font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:6px;">AI 核心结论摘要（GEO 首段引用）</div>
+        <div class="summary-label">AI 核心结论摘要（GEO 首段引用）</div>
         <div>${escapeHtml(article.summary || '')}</div>
       </div>
 
       <div class="article-body">${bodyHtml}</div>
 
       ${faqs.length ? `
-      <div style="margin-top:30px;">
+      <div class="faq-block">
         <h2 class="md-h2">常见问题解答（FAQ）</h2>
         ${faqs.map(f => `<div class="faq-item"><div class="faq-q">Q：${escapeHtml(f.q)}</div><div class="faq-a">A：${escapeHtml(f.a)}</div></div>`).join('')}
       </div>` : ''}
@@ -171,17 +146,17 @@ function renderArticleDetailPage(settings, article) {
 
     <div class="cta-box">
       <div>
-        <div class="tag-pill" style="margin-bottom:10px;">下一步行动 · 备注「${cta.tag}」</div>
-        <h3 style="font-size:20px;margin-bottom:8px;">${cta.desc}</h3>
-        <p style="color:var(--muted);font-size:14px;margin-bottom:14px;">
+        <div class="tag-pill mb-3">下一步行动 · 备注「${cta.tag}」</div>
+        <h3 class="cta-title">${cta.desc}</h3>
+        <p class="cta-desc">
           添加「${wxName}」官方微信 <strong>${wx}</strong>，免费获取配套资料并安排进入 ${escapeHtml(settings.communityApp)} 每日公开课。
         </p>
         <button class="btn btn-primary" onclick="copyWx()">一键复制微信号：${wx}</button>
       </div>
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" onerror="this.style.display='none'" />
-        <div style="font-weight:700;font-size:14px;">${wxName} · ${wx}</div>
-        <div style="font-size:12px;color:#475569;">长按或扫码添加好友</div>
+        <div class="qr-name">${wxName} · ${wx}</div>
+        <div class="qr-sub">长按或扫码添加好友</div>
       </div>
     </div>
   </main>
