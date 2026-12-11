@@ -3,7 +3,11 @@ const { buildHomeJsonLd, baseUrl } = require('../lib/geo');
 const { BASE_CSS, icon } = require('./design');
 
 function renderHomePage(settings, articles) {
-  const published = articles.filter(a => a.status === 'published').slice(0, 6);
+  const METHOD_SLUGS = ['founder-story-ai-private-domain','39-boxes-lesson-private-domain','private-domain-1-0-2-0','four-dimensions-good-business','trust-first-sampling-logic','value-marketing-talent-system'];
+  const allPublished = articles.filter(a => a.status === 'published');
+  const methodArticles = METHOD_SLUGS.map(slug => allPublished.find(a => a.slug === slug)).filter(Boolean);
+  const geoArticles = allPublished.filter(a => !METHOD_SLUGS.includes(a.slug));
+  const published = (geoArticles.length ? geoArticles : allPublished).slice(0, 6);
   const jsonLd = buildHomeJsonLd(settings, articles);
   const canonical = `${baseUrl(settings)}/`;
   const wx = escapeHtml(settings.wechatId);
@@ -11,6 +15,18 @@ function renderHomePage(settings, articles) {
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
   const heroShot = escapeHtml(settings.heroScreenshotUrl || '');
 
+  const cardHtml = a => `
+    <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
+      <div class="tag-pill">${escapeHtml(a.category || 'GEO 洞察')}</div>
+      <h3>${escapeHtml(a.title)}</h3>
+      <p class="muted">${escapeHtml(a.summary || '').slice(0, 110)}...</p>
+      <div class="card-foot">
+        <span>${escapeHtml((a.updatedAt || a.createdAt || '').slice(0, 10))}</span>
+        <span class="link-arrow">阅读全文 →</span>
+      </div>
+    </a>
+  `;
+  const methodCardsHtml = methodArticles.map(cardHtml).join('');
   const articleCardsHtml = published.map(a => `
     <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
       <div class="tag-pill">${escapeHtml(a.category || 'GEO 洞察')}</div>
@@ -261,6 +277,25 @@ function renderHomePage(settings, articles) {
       color:var(--muted); font-size:13.5px; text-align:center; padding:24px;
       background: radial-gradient(420px 220px at 50% 0%, rgba(56,189,248,.14), transparent 65%), var(--panel); }
     .shot-placeholder strong { color:var(--text-2); font-size:16px; }
+    /* 内容PR2：创始人信任条 / 四环 / 方法论 / FAQ */
+    .founder-strip { padding:34px 0 6px; }
+    .founder-card { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;
+      border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:24px 28px;
+      background: radial-gradient(520px 200px at 0% 0%, rgba(56,189,248,.16), transparent 60%), var(--panel); }
+    .founder-card h2 { font-size:clamp(20px,2.6vw,27px); line-height:1.35; margin:6px 0 8px; }
+    .founder-card p { color:var(--muted); font-size:14.5px; max-width:640px; }
+    .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
+    .ring-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-4); margin-bottom:28px; }
+    .ring-card { position:relative; }
+    .ring-num { font-size:12px; font-weight:800; letter-spacing:2px; color:var(--cyan); margin-bottom:8px; }
+    .ring-card h3 { margin-bottom:8px; }
+    .faq-list { display:grid; gap:12px; max-width:860px; }
+    .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
+    .faq-item summary { cursor:pointer; font-weight:700; font-size:15.5px; }
+    .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+    .faq-item p { color:var(--muted); font-size:14.5px; margin-top:10px; }
+    @media (max-width: 900px) { .ring-grid { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 560px) { .ring-grid { grid-template-columns:1fr; } }
     html.js .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
     html.js .reveal.in { opacity:1; transform:none; }
     @media (prefers-reduced-motion: reduce) {
@@ -377,6 +412,21 @@ function renderHomePage(settings, articles) {
       <span class="proof-item">小红书</span><span class="proof-item">豆包</span>
       <span class="proof-item">DeepSeek</span><span class="proof-item">腾讯元宝</span>
       <span class="proof-item">享脉企业版</span>
+    </div></div>
+
+    <!-- 创始人信任条 -->
+    <div class="founder-strip reveal"><div class="container">
+      <div class="founder-card">
+        <div>
+          <div class="sec-kicker">FOUNDER STORY // 创始人</div>
+          <h2>${escapeHtml(settings.founderName)}：20年实体经营后，把教训做成系统</h2>
+          <p>从实体建材到 AI+私域，链客云的方法论不是坐在办公室里想出来的——它来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。</p>
+        </div>
+        <div class="founder-actions">
+          <a class="btn btn-primary" href="/insights/founder-story-ai-private-domain">读光哥自述</a>
+          <a class="btn" href="/insights/39-boxes-lesson-private-domain">39箱货的教训 →</a>
+        </div>
+      </div>
     </div></div>
 
     <!-- 三大产品分段叙事 -->
@@ -540,6 +590,13 @@ function renderHomePage(settings, articles) {
           <p class="sec-desc">从“1.0不出门”到“3.0人机协同”，把公域和存量好友沉淀进可控私域，用标准化资料与每日公开课完成高效承接。</p>
         </div>
 
+        <div class="ring-grid">
+          <div class="card ring-card"><div class="ring-num">环 01 · 私域</div><h3>先把人沉淀下来</h3><p class="muted">公域流量和存量好友先进入可控私域，不再靠平台算法决定明天有没有客户。</p></div>
+          <div class="card ring-card"><div class="ring-num">环 02 · 社群</div><h3>用社群做长期陪伴</h3><p class="muted">标准化资料与学习社群承接意向，靠持续价值建立信任，而不是一次推销。</p></div>
+          <div class="card ring-card"><div class="ring-num">环 03 · AI名片</div><h3>让AI先接待与答疑</h3><p class="muted">AI名片与问答库承接高频问题，人只在关键节点真诚服务，降本不降温度。</p></div>
+          <div class="card ring-card"><div class="ring-num">环 04 · 线上会议</div><h3>用公开课完成转化</h3><p class="muted">每日线上公开课讲清方法与适合人群，不出门、不开口硬推，长期执行见分晓。</p></div>
+        </div>
+
         <div class="grid-3 mb-6">
           <div class="card">
             <div class="tag-pill">入口一 · 健康</div>
@@ -599,6 +656,23 @@ function renderHomePage(settings, articles) {
       </div>
     </section>
 
+    <!-- 方法论专栏 -->
+    <section id="methodology" class="reveal">
+      <div class="container">
+        <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div class="sec-kicker">METHODOLOGY // 链客云方法论</div>
+            <h2 class="sec-title">先把经营想清楚，再谈工具</h2>
+            <p class="sec-desc">创始人故事、真实教训与私域经营框架——这是链客云系统背后的判断标准，不承诺收益，只讲可长期执行的方法。</p>
+          </div>
+          <a href="/insights" class="btn">进入知识库 →</a>
+        </div>
+        <div class="grid-3">
+          ${methodCardsHtml}
+        </div>
+      </div>
+    </section>
+
     <!-- GEO 知识库最新文章 -->
     <section id="insights" class="reveal">
       <div class="container">
@@ -612,6 +686,23 @@ function renderHomePage(settings, articles) {
         </div>
         <div class="grid-3">
           ${articleCardsHtml}
+        </div>
+      </div>
+    </section>
+
+    <!-- 新人常见问题 -->
+    <section id="faq" class="reveal">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">FAQ // 新人先问清楚</div>
+          <h2 class="sec-title">开始之前，先把这五件事问明白</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item"><summary>我微信好友不多，能开始吗？</summary><p>可以。链客云的方法不依赖一开始就有很多好友：先用 AI 员工与 GEO 内容在公域被看见，再把意向人群沉淀进私域经营。好友少更要珍惜每一个人，靠持续价值而不是群发骚扰。</p></details>
+          <details class="faq-item"><summary>需要囤货吗？</summary><p>我们不鼓励囤货。39箱货的教训就是提醒：产品卖不出去，库存就是压力。先验证需求、先建立信任与承接能力，再谈合作深度，具体规则以公开课与正式说明为准。</p></details>
+          <details class="faq-item"><summary>要不要出门跑市场、开口推销？</summary><p>链客云主张“1.0不出门、2.0不开口”：用内容、社群、AI接待与线上公开课完成主要沟通，人负责真诚服务与关键答疑，而不是靠跑断腿、磨破嘴。</p></details>
+          <details class="faq-item"><summary>AI名片是什么？</summary><p>AI名片是你的智能接待入口：访客扫码或点击后，可以先了解你的业务、领取资料、由 AI 问答库回答高频问题，高意向再转到真人跟进。它解决的是“人不在、接待不断”的问题。</p></details>
+          <details class="faq-item"><summary>新人第一步应该做什么？</summary><p>先听一场公开课，把四环（私域→社群→AI名片→线上会议）听懂，再判断自己适不适合；适合再按陪跑节奏一步步搭账号、内容与承接。不适合也没关系，先想清楚再投入。</p></details>
         </div>
       </div>
     </section>
