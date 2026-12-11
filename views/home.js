@@ -1,5 +1,5 @@
 const { escapeHtml } = require('../lib/markdown');
-const { buildHomeJsonLd, baseUrl } = require('../lib/geo');
+const { buildHomeJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS, icon } = require('./design');
 
 function renderHomePage(settings, articles) {
@@ -45,12 +45,15 @@ function renderHomePage(settings, articles) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>${escapeHtml(settings.siteTitle)} — AI助播 · AI员工 · GEO获客全链路官网</title>
-  <meta name="description" content="${escapeHtml(settings.companyName)}打造智讯云播AI助播系统、AI员工矩阵与链客云私域增长系统，帮实体老板与大健康轻创业者合规落地公域获客、直播破局与私域转化闭环。" />
+  <meta name="description" content="智讯网络科技有限公司打造链客云私域增长系统：AI+私域四环（私域、社群、AI名片、线上会议），主张1.0不出门、2.0不开口，配合智讯云播AI助播与AI员工矩阵，帮助普通人私域创业与实体商家合规增长。" />
+  <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:title" content="${escapeHtml(settings.siteTitle)}" />
   <meta property="og:description" content="AI员工+GEO公域获客 × 智讯云播AI助播 × AI智脑知识库 × 链客云私域增长系统" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
+  <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
+  <meta property="og:locale" content="zh_CN" />
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">${jsonLd}</script>
   <style>${BASE_CSS}

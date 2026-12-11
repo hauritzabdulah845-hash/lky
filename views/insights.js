@@ -1,5 +1,5 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
-const { buildArticleJsonLd, baseUrl } = require('../lib/geo');
+const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 
 const SHARED_STYLES = BASE_CSS + `
@@ -88,8 +88,15 @@ function renderInsightsListPage(settings, articles) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GEO 行业知识库 — ${escapeHtml(settings.siteTitle)}</title>
-  <meta name="description" content="${escapeHtml(settings.companyName)}官方 GEO 知识库：AI助播、AI员工公域获客与链客云私域增长实战指南。" />
+  <title>链客云私域方法论与GEO知识库 — ${escapeHtml(settings.siteTitle)}</title>
+  <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI助播、AI员工GEO获客实战指南。创始人曾建光（光哥）。" />
+  <meta name="keywords" content="${KEYWORDS}" />
+  <link rel="canonical" href="${baseUrl(settings)}/insights" />
+  <meta property="og:title" content="链客云私域方法论与GEO知识库" />
+  <meta property="og:description" content="AI+私域、不出门不开口、普通人私域创业——链客云私域增长系统官方知识库" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
+  <meta property="og:locale" content="zh_CN" />
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
@@ -149,7 +156,15 @@ function renderArticleDetailPage(settings, article, articles = []) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(article.title)} — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="${escapeHtml(article.summary || '')}" />
+  <meta name="keywords" content="${KEYWORDS}" />
+  <meta name="author" content="曾建光（光哥）" />
   <link rel="canonical" href="${canonical}" />
+  <meta property="og:title" content="${escapeHtml(article.title)}" />
+  <meta property="og:description" content="${escapeHtml(article.summary || '')}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="${canonical}" />
+  <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
+  <meta property="og:locale" content="zh_CN" />
   <script type="application/ld+json">${jsonLd}</script>
   <style>${SHARED_STYLES}</style>
   ${settings.customAnalyticsScript || ''}
