@@ -45,3 +45,14 @@
   - 登录连续失败 5 次将锁定该 IP 15 分钟；后台 Cookie 默认带 `Secure`（需 HTTPS，本地局域网 HTTP 调试可设环境变量 `COOKIE_SECURE=0`）。
   - **日常发文**：点击「新建 / 编辑文章」，填写标题、GEO 摘要、正文和文末 FAQ，点保存即自动生成独立网页并刷新 `/llms.txt` 与 `sitemap.xml`。
   - **查看浏览数据**：在「全端浏览数据」中实时查看电脑/手机端访问量、来源渠道、扫码转化次数，支持一键导出 CSV。
+
+---
+
+## 四、数据备份与升级（重要，防覆盖丢数据）
+
+运行时数据都在 `data/`（`settings.json` 含密码哈希、`articles.json` 文章、`analytics.json` 统计）和 `public/uploads/`（微信二维码）。代码仓库不保存 `settings.json`，**升级/覆盖部署前必须先备份**：
+
+1. **备份**：宝塔「文件」里把整个 `data/` 目录和 `public/uploads/` 复制一份到站点目录外（如 `/www/backup/lky-日期/`），或打包下载。建议宝塔「计划任务」每天自动备份站点目录。
+2. **升级**：只覆盖代码文件（`server.js`、`lib/`、`views/`、`DEPLOY.md` 等），**不要删除或覆盖服务器上的 `data/` 和 `public/uploads/`**。用压缩包解压覆盖时，若提示同名文件，`data/articles.json`、`data/analytics.json` 选择保留服务器版本。
+3. **恢复**：若误覆盖，把备份的 `data/`、`public/uploads/` 拷回原位后重启 Node 项目即可，密码与文章不丢失。
+4. **换服务器迁移**：新服务器先部署代码，再把旧服务器的 `data/`、`public/uploads/` 整体拷过去，启动即沿用原配置与密码。
