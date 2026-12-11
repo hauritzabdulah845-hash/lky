@@ -86,11 +86,15 @@ function parseBody(req, maxBytes = 6 * 1024 * 1024) {
   });
 }
 
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
 function getCookie(req, name) {
   const header = req.headers.cookie || '';
   const parts = header.split(';').map(v => v.trim());
   for (const p of parts) {
-    if (p.startsWith(name + '=')) return decodeURIComponent(p.slice(name.length + 1));
+    if (p.startsWith(name + '=')) return safeDecode(p.slice(name.length + 1));
   }
   return null;
 }
@@ -141,6 +145,18 @@ function recordLoginFail(ip) {
   LOGIN_FAILS.set(ip, rec);
 }
 
+// 埋点限流：同一 IP 每分钟最多 120 次，防刷爆 analytics
+const TRACK_HITS = new Map(); // ip -> { count, windowStart }
+function trackAllowed(ip) {
+  const now = Date.now();
+  let rec = TRACK_HITS.get(ip);
+  if (!rec || now - rec.windowStart > 60000) rec = { count: 0, windowStart: now };
+  rec.count += 1;
+  TRACK_HITS.set(ip, rec);
+  if (TRACK_HITS.size > 10000) TRACK_HITS.clear();
+  return rec.count <= 120;
+}
+
 function makeSlug(input) {
   const cleaned = String(input || '')
     .toLowerCase()
@@ -152,7 +168,7 @@ function makeSlug(input) {
 const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const pathname = decodeURIComponent(parsedUrl.pathname);
+    const pathname = safeDecode(parsedUrl.pathname);
 
     // 1. Static files (/public/*)
     if (pathname.startsWith('/public/')) {
@@ -196,6 +212,9 @@ const server = http.createServer(async (req, res) => {
 
     // 4. Public Analytics Beacon
     if (pathname === '/api/track' && req.method === 'POST') {
+      if (!trackAllowed(clientIp(req))) {
+        return sendJson(req, res, 429, { ok: false, error: 'Too Many Requests' });
+      }
       const body = await parseBody(req, 64 * 1024);
       store.recordAnalyticsEvent(body);
       return sendJson(req, res, 200, { ok: true });
@@ -251,7 +270,7 @@ const server = http.createServer(async (req, res) => {
         const header = '时间,访客ID,设备,动作,页面,详情,来源\n';
         const rows = events.map(e =>
           [e.ts, e.sid, e.device, e.type, e.path, e.label, e.ref]
-            .map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')
+            .map(v => store.csvCell(v)).join(',')
         ).join('\n');
         res.writeHead(200, {
           ...securityHeaders(req),
@@ -266,44 +285,35 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/api/admin/articles' && req.method === 'POST') {
         const body = await parseBody(req);
+        const check = store.validateArticleInput(body, articles);
+        if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
         const now = new Date().toISOString();
+        const fields = {
+          title: check.title,
+          slug: check.slug,
+          category: String(body.category || 'GEO 洞察').slice(0, 60),
+          ctaType: body.ctaType || 'ai',
+          summary: body.summary || '',
+          content: body.content || '',
+          faqs: Array.isArray(body.faqs) ? body.faqs : [],
+          status: body.status === 'draft' ? 'draft' : 'published',
+          updatedAt: now
+        };
         let list = [...articles];
         if (body.id) {
           const idx = list.findIndex(x => x.id === body.id);
-          if (idx >= 0) {
-            list[idx] = {
-              ...list[idx],
-              title: body.title,
-              slug: makeSlug(body.slug || list[idx].slug),
-              category: body.category || 'GEO 洞察',
-              ctaType: body.ctaType || 'ai',
-              summary: body.summary || '',
-              content: body.content || '',
-              faqs: Array.isArray(body.faqs) ? body.faqs : [],
-              status: body.status === 'draft' ? 'draft' : 'published',
-              updatedAt: now
-            };
-          }
+          list[idx] = { ...list[idx], ...fields };
         } else {
-          list.unshift({
-            id: 'art-' + Date.now().toString(36),
-            slug: makeSlug(body.slug),
-            title: body.title,
-            category: body.category || 'GEO 洞察',
-            ctaType: body.ctaType || 'ai',
-            summary: body.summary || '',
-            content: body.content || '',
-            faqs: Array.isArray(body.faqs) ? body.faqs : [],
-            status: body.status === 'draft' ? 'draft' : 'published',
-            createdAt: now,
-            updatedAt: now
-          });
+          list.unshift({ id: 'art-' + Date.now().toString(36), ...fields, createdAt: now });
         }
         store.saveArticles(list);
-        return sendJson(req, res, 200, { ok: true });
+        return sendJson(req, res, 200, { ok: true, slug: check.slug });
       }
       if (pathname === '/api/admin/articles' && req.method === 'DELETE') {
         const id = parsedUrl.searchParams.get('id');
+        if (!articles.some(a => a.id === id)) {
+          return sendJson(req, res, 404, { ok: false, error: '文章不存在' });
+        }
         const list = articles.filter(a => a.id !== id);
         store.saveArticles(list);
         return sendJson(req, res, 200, { ok: true });
@@ -361,10 +371,14 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req, 5 * 1024 * 1024);
         const match = String(body.dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
         if (!match) return sendJson(req, res, 400, { ok: false, error: '无效的图片格式' });
-        const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+        const buf = Buffer.from(match[2], 'base64');
+        // 验文件头，不信任声明的 MIME；扩展名以真实类型为准
+        const ext = store.detectImageType(buf);
+        if (!ext) return sendJson(req, res, 400, { ok: false, error: '图片内容不合法，请上传 PNG/JPG/WebP 图片' });
         const filename = `wechat-qr.${ext}`;
         const outPath = path.join(PUBLIC_DIR, 'uploads', filename);
-        fs.writeFileSync(outPath, Buffer.from(match[2], 'base64'));
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, buf);
         const qrUrl = `/public/uploads/${filename}`;
         store.saveSettings({ qrUrl });
         return sendJson(req, res, 200, { ok: true, qrUrl });
@@ -379,6 +393,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  // 退出前把防抖中的埋点刷盘，避免丢最近 2 秒数据
+  for (const sig of ['SIGTERM', 'SIGINT']) {
+    process.on(sig, () => { try { store.flushAnalytics(); } catch {} process.exit(0); });
+  }
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`✅ 智讯网络科技｜链客云 GEO 官网与后台已启动: http://0.0.0.0:${PORT}`);
     console.log(`👉 后台管理地址: http://0.0.0.0:${PORT}/admin`);
