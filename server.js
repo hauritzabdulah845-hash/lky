@@ -191,7 +191,7 @@ const server = http.createServer(async (req, res) => {
       const slug = pathname.replace(/^\/insights\//, '').replace(/\/$/, '');
       const art = articles.find(a => a.slug === slug && (a.status === 'published' || isAuthed(req)));
       if (!art) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('文章不存在'));
-      return send(req, res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(settings, art));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(settings, art, articles));
     }
 
     // 4. Public Analytics Beacon
@@ -347,6 +347,7 @@ const server = http.createServer(async (req, res) => {
           communityApp: body.communityApp || settings.communityApp,
           afternoonClass: body.afternoonClass || settings.afternoonClass,
           eveningClass: body.eveningClass || settings.eveningClass,
+          heroScreenshotUrl: typeof body.heroScreenshotUrl === 'string' ? body.heroScreenshotUrl.trim() : (settings.heroScreenshotUrl || ''),
           customAnalyticsScript: body.customAnalyticsScript || ''
         };
         if (body.newPassword) {
