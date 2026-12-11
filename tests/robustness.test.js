@@ -80,6 +80,20 @@ before(async () => {
 });
 after(() => server.close());
 
+test('首页展示 AI 员工与智讯云播截图且静态图片可访问', async () => {
+  const settings = store.getSettings();
+  assert.strictEqual(settings.heroScreenshotUrl, '/public/uploads/ai-employee-cover.png');
+  const home = await fetch(base + '/');
+  const html = await home.text();
+  const screenshots = [settings.heroScreenshotUrl, '/public/uploads/zhixun-cloud-live-h5.png'];
+  for (const src of screenshots) {
+    assert.ok(html.includes(src), `首页应展示 ${src}`);
+    const res = await fetch(base + src);
+    assert.strictEqual(res.status, 200, src);
+    assert.strictEqual(res.headers.get('content-type'), 'image/png', src);
+  }
+});
+
 test('路由冒烟与非法 URL 编码不 500', async () => {
   for (const p of ['/', '/insights', '/llms.txt', '/sitemap.xml', '/robots.txt', '/admin']) {
     const res = await fetch(base + p);

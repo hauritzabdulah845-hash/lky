@@ -394,13 +394,13 @@ function renderHomePage(settings, articles) {
           <a class="btn" href="#ai-staff">看 AI 员工工作台</a>
         </div>
         <div class="shot-frame">
-          <div class="shot-bar"><i></i><i></i><i></i><span>智讯云播 · 产品界面</span></div>
-          ${heroShot ? `<img src="${heroShot}" alt="产品界面截图" loading="lazy" />` : `<div class="shot-placeholder"><strong>产品界面截图位</strong><span>在后台「站点设置 → 首页产品截图 URL」填入真实截图后自动展示</span></div>`}
+          <div class="shot-bar"><i></i><i></i><i></i><span>智讯超级员工 · AI 工作台</span></div>
+          ${heroShot ? `<img src="${heroShot}" alt="智讯超级员工 AI员工工作台封面" loading="lazy" />` : `<div class="shot-placeholder"><strong>产品界面截图位</strong><span>在后台「站点设置 → 首页产品截图 URL」填入真实截图后自动展示</span></div>`}
         </div>
       </div>
       <div class="story-row reveal">
-        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>AI 助播 · 实时场控</span></div>
-          <div class="shot-placeholder"><strong>直播间不再冷场</strong><span>弹幕自动回复 · 防封合规提词 · 语音搭档控场</span></div></div>
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>智讯云播 · H5 直播语音</span></div>
+          <img src="/public/uploads/zhixun-cloud-live-h5.png" alt="智讯云播 H5 直播语音 APP 界面截图" loading="lazy" /></div>
         <div>
           <div class="story-num">STEP 02 · 直播破局</div>
           <h3>智讯云播把开播门槛降到普通人能上手</h3>

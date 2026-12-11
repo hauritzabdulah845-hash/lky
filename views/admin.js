@@ -280,7 +280,7 @@ function renderAdminPage(settings) {
               <label>绑定二级域名（不含 https://）</label><input id="setDomain" class="input" placeholder="lky.zhixunsys.cn" />
               <label>官方微信号</label><input id="setWx" class="input" />
               <label>微信昵称</label><input id="setWxName" class="input" />
-              <label>首页产品截图 URL（留空显示占位框）</label><input id="setHeroShot" class="input" placeholder="/public/uploads/product.png" />
+              <label>首页产品截图 URL（默认展示智讯超级员工封面；留空显示占位框）</label><input id="setHeroShot" class="input" placeholder="/public/uploads/ai-employee-cover.png" />
               <label>社群工具名称</label><input id="setApp" class="input" />
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
