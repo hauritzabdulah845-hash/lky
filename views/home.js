@@ -261,14 +261,14 @@ function renderHomePage(settings, articles) {
       .phone-frame { transform:none; }
     }
     /* 内容PR2：创始人信任条 / 四环 / 方法论 / FAQ */
-    .founder-strip { padding:clamp(64px,9vw,110px) 0; }
-    .founder-card { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;
-      border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:24px 28px;
+    .founder-strip { padding:clamp(40px,6vw,64px) 0; }
+    .founder-card { display:flex; flex-wrap:wrap; gap:24px 36px; align-items:center; justify-content:space-between;
+      border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:32px 36px;
       background: radial-gradient(520px 200px at 0% 0%, rgba(56,189,248,.16), transparent 60%), var(--panel); }
-    .founder-card h2 { font-size:clamp(24px,3vw,28px); line-height:1.35; margin:6px 0 8px; }
-    .founder-card p { color:var(--muted); font-size:16px; max-width:640px; }
+    .founder-card h2 { font-size:clamp(28px,3.4vw,34px); line-height:1.3; margin:6px 0 10px; }
+    .founder-card p { color:var(--muted); font-size:16.5px; line-height:1.75; max-width:720px; }
     .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
-    .founder-photo { width:150px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
+    .founder-photo { width:190px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
     .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
     .founder-main { flex:1 1 320px; }
     .product-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--sp-4); }
@@ -278,7 +278,7 @@ function renderHomePage(settings, articles) {
     .case-steps li::before { content:''; position:absolute; left:0; top:8px; width:12px; height:7px;
       border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
     .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
-    @media (max-width: 760px) { .product-grid, .case-grid { grid-template-columns:1fr; } .founder-photo { width:120px; } }
+    @media (max-width: 760px) { .product-grid, .case-grid { grid-template-columns:1fr; } .founder-card { padding:24px; } .founder-photo { width:140px; } }
     .ring-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-4); margin-bottom:28px; }
     .ring-card { position:relative; }
     .ring-num { font-size:12px; font-weight:800; letter-spacing:2px; color:var(--cyan); margin-bottom:8px; }
@@ -293,6 +293,9 @@ function renderHomePage(settings, articles) {
 
     /* 明暗交替：创始人/方法论浅色段，浅色中控与长文阅读更舒服 */
     .section-light { background:linear-gradient(180deg,#f6faf8,#eef5f2); color:#0f172a; }
+    /* 浅色段与相邻深色段叠加时不再双倍留白，节奏与全站一致 */
+    section.section-light, .founder-strip.section-light { padding:clamp(40px,6vw,64px) 0; }
+    .section-light .sec-head { margin-bottom:28px; }
     .section-light .sec-kicker { color:#0369a1; }
     .section-light .sec-desc, .section-light .muted, .section-light .card-foot { color:#475569; }
     .section-light .card { background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
