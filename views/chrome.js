@@ -68,6 +68,65 @@ const SITE_CHROME_SCRIPT = `<script>
     }));
   </script>`;
 
+// 全站统一转化统计：随机会话标识 + UTM/ref 来源（非个人标识），关键按钮用 data-track 声明。
+const SITE_ANALYTICS_SCRIPT = `<script>
+  (function () {
+    var SID_KEY = 'zhixun_sid_v1';
+    var SOURCE_KEY = 'zhixun_source_v1';
+    function storageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function storageSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+    var sid = storageGet(SID_KEY);
+    if (!sid) {
+      sid = 's_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      storageSet(SID_KEY, sid);
+    }
+    function cleanSource(value) { return String(value || '').trim().slice(0, 120); }
+    var params = new URLSearchParams(location.search);
+    var source = {
+      source: cleanSource(params.get('utm_source') || params.get('ref') || params.get('from') || params.get('channel')),
+      medium: cleanSource(params.get('utm_medium')),
+      campaign: cleanSource(params.get('utm_campaign'))
+    };
+    if (source.source || source.medium || source.campaign) {
+      storageSet(SOURCE_KEY, JSON.stringify(source));
+    } else {
+      try { source = JSON.parse(storageGet(SOURCE_KEY) || '{}') || {}; } catch (e) { source = {}; }
+    }
+    if (!source.source) {
+      var refHost = '';
+      try { refHost = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      source.source = refHost || (navigator.userAgent.includes('MicroMessenger') ? '微信内打开' : '直接访问');
+    }
+    var isMobile = /Android|iPhone|iPad|Mobile|MicroMessenger/i.test(navigator.userAgent);
+    window.lkyTrack = function (type, label) {
+      try {
+        var payload = JSON.stringify({
+          sid: sid,
+          type: type,
+          path: location.pathname,
+          label: label || '',
+          ref: source.source || '直接访问',
+          source: source.source || '直接访问',
+          medium: source.medium || '',
+          campaign: source.campaign || '',
+          device: isMobile ? 'mobile' : 'desktop'
+        });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
+        } else {
+          fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+        }
+      } catch (e) {}
+    };
+    window.lkyPageview = function (label) { window.lkyTrack('pageview', label || document.title); };
+    document.addEventListener('click', function (event) {
+      var el = event.target && event.target.closest ? event.target.closest('[data-track]') : null;
+      if (!el) return;
+      window.lkyTrack(el.getAttribute('data-track'), el.getAttribute('data-track-label') || (el.textContent || '').trim().slice(0, 80));
+    });
+  })();
+</script>`;
+
 function renderSiteFooter(settings, options = {}) {
   const current = options.current || '';
   const companyAddress = clean(settings.companyAddress);
@@ -143,8 +202,8 @@ function renderPrivacyPage(settings) {
     <p class="privacy-lead">运营主体：${escapeHtml(settings.companyName)}。本页按本站当前实际功能说明，不把没有发生的数据处理写进来。</p>
     <article class="card privacy-card">
       <h2>1. 浏览统计与本地会话标识</h2>
-      <p>你浏览首页、知识库和文章时，本站会在浏览器 localStorage 中保存一个随机生成的会话标识（键名为 <code>zhixun_sid_v1</code>），用于区分同一浏览器的一次访问会话；知识库和文章页会读取这个标识，如不存在则以匿名标识上报。</p>
-      <p>本站记录的统计事件包括访问时间、会话标识、事件类型、页面路径、页面或动作标签、来源标记、设备类型（手机/电脑），以及首页可能上报的滚动和停留信息。点击打开微信二维码、复制微信号等动作也可能被记录，用于了解哪些内容和入口真正被使用。</p>
+      <p>你浏览首页、知识库和文章时，本站会在浏览器 localStorage 中保存一个随机生成的会话标识（键名为 <code>zhixun_sid_v1</code>），用于区分同一浏览器的一次访问会话。</p>
+      <p>本站记录的统计事件包括访问时间、会话标识、事件类型、页面路径、页面或动作标签、设备类型（手机/电脑），以及链接中的 UTM 来源参数（utm_source、utm_medium、utm_campaign）或 ref/from/channel 来源标记；来源标记会保存在浏览器 localStorage（键名为 <code>zhixun_source_v1</code>），用于把后续页面浏览和按钮点击归到同一次推广来源。点击免费学习、申请产品体验、联系光哥免费试用、下载安卓版、文章入口、打开微信二维码和复制微信号等动作也会被记录，用于了解哪些内容和入口真正被使用。我们不通过这些统计收集姓名、手机号等个人信息。</p>
       <p>你可以在浏览器设置中清除本站的本地存储；清除后，下次访问会生成新的会话标识。</p>
 
       <h2>2. 你主动联系我们时</h2>
@@ -167,9 +226,10 @@ function renderPrivacyPage(settings) {
     </article>
   </main>
   ${renderSiteFooter(settings, { current: 'privacy' })}
+  ${SITE_ANALYTICS_SCRIPT}
   ${SITE_CHROME_SCRIPT}
 </body>
 </html>`;
 }
 
-module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, SITE_CHROME_SCRIPT, NAV_ITEMS };
+module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };

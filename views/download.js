@@ -3,7 +3,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { baseUrl, KEYWORDS, safeJsonLd, BRAND } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
 
 const SHOTS = [
   { src: '/public/shots/live-control.svg', alt: '智讯云播新版直播中控界面', label: '直播中控 · 声波提词' },
@@ -206,7 +206,7 @@ function renderDownloadPage(settings, version) {
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  ${renderSiteHeader(settings, { current: 'download', actionHtml: '<a class="btn btn-primary" href="#trial">联系光哥免费试用</a>' })}
+  ${renderSiteHeader(settings, { current: 'download', actionHtml: '<a class="btn btn-primary" data-track="trial_click" data-track-label="下载页顶栏" href="#trial">联系光哥免费试用</a>' })}
 
   <main>
     <section>
@@ -220,8 +220,8 @@ function renderDownloadPage(settings, version) {
           <h1>一个人，也能<span class="grad">稳稳开播</span></h1>
           <p class="hero-lead">话术按排期播报、录 10–15 秒申请克隆自己的音色、弹幕按规则辅助回复、话术逐段改写。先下载装好，再联系链客云光哥开通 <strong>14 天免费试用</strong>，试明白了再决定。</p>
           <div class="cta-row">
-            <a class="btn btn-primary btn-lg" href="${apkUrl}">下载安卓版</a>
-            <a class="btn btn-lg" href="#trial">联系光哥免费试用</a>
+            <a class="btn btn-primary btn-lg" data-track="download_click" data-track-label="下载安卓版" href="${apkUrl}">下载安卓版</a>
+            <a class="btn btn-lg" data-track="trial_click" data-track-label="下载页首屏" href="#trial">联系光哥免费试用</a>
           </div>
           <p class="version-line">${versionText} · <a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a> · iPhone 请用<a class="text-link" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">网页版</a></p>
           ${packageInfoHtml}
@@ -269,7 +269,7 @@ function renderDownloadPage(settings, version) {
             <h3>下载 APP</h3>
             <p>${versionText}${packageInfo.length ? ` · ${packageInfo.join(' · ')}` : ''}。微信内打开请先用浏览器打开本页再下载。</p>
             <p>官方下载域名：live.bfjzs.com · <a class="text-link" href="/privacy">隐私政策</a></p>
-            <a class="btn btn-primary btn-lg" href="${apkUrl}">下载安卓版</a>
+            <a class="btn btn-primary btn-lg" data-track="download_click" data-track-label="下载安卓版" href="${apkUrl}">下载安卓版</a>
             <div class="dl-qr"><img src="/public/download-qr.svg" alt="扫码打开智讯云播官方下载页" width="168" height="168" loading="lazy" /></div>
             <p>电脑上看本页时，手机扫码下载</p>
           </article>
@@ -277,13 +277,13 @@ function renderDownloadPage(settings, version) {
             <div class="tag-pill">iPhone</div>
             <h3>用网页版</h3>
             <p>iOS 暂无安装包，用 Safari 或任意浏览器打开网页版即可使用，功能与 APP 一致。</p>
-            <a class="btn btn-lg" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">打开网页版</a>
+            <a class="btn btn-lg" data-track="download_click" data-track-label="打开网页版" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">打开网页版</a>
           </article>
           <article class="card dl-card">
             <div class="tag-pill">电脑</div>
             <h3>PC 管理端</h3>
             <p>在电脑上管理话术、音色、直播位与数据，适合开播前集中准备。</p>
-            <a class="btn btn-lg" href="https://live.bfjzs.com/" target="_blank" rel="noopener">打开 PC 管理端</a>
+            <a class="btn btn-lg" data-track="download_click" data-track-label="打开PC管理端" href="https://live.bfjzs.com/" target="_blank" rel="noopener">打开 PC 管理端</a>
             <p style="margin-top:14px;">备用：<a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a></p>
           </article>
         </div>
@@ -315,7 +315,7 @@ function renderDownloadPage(settings, version) {
           </ul>
           <div class="cta-row">
             <button class="btn btn-primary btn-lg" type="button" onclick="copyWechat()">复制微信号：${wx}</button>
-            <a class="btn btn-lg" href="${apkUrl}">先下载安卓版</a>
+            <a class="btn btn-lg" data-track="download_click" data-track-label="先下载安卓版" href="${apkUrl}">先下载安卓版</a>
           </div>
         </div>
         <div class="qr-card-white">
@@ -338,19 +338,14 @@ function renderDownloadPage(settings, version) {
 
   ${renderSiteFooter(settings, { current: 'download', disclaimer: '说明：智讯云播为 AI 直播辅助工具，用于话术播报、音色克隆申请、弹幕辅助回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以平台规则、产品说明与实测为准；未配置大模型时话术改写走本地规则。免费试用的期限与额度以开通时说明为准。' })}
 
+  ${SITE_ANALYTICS_SCRIPT}
+  ${SITE_CHROME_SCRIPT}
   <script>
+    lkyPageview('智讯云播下载页');
     const WECHAT_ID = ${JSON.stringify(settings.wechatId)};
-    function toggleMenu() {
-      const nav = document.getElementById('mobileNav');
-      const btn = document.getElementById('menuBtn');
-      const open = nav.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-    document.querySelectorAll('#mobileNav a').forEach(a => a.addEventListener('click', () => {
-      document.getElementById('mobileNav').classList.remove('open');
-      document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
-    }));
     async function copyWechat() {
+      lkyTrack('trial_click', '复制微信号开通试用');
+      lkyTrack('copy_wechat', '下载页复制微信');
       try { await navigator.clipboard.writeText(WECHAT_ID); alert('微信号已复制：' + WECHAT_ID + '，添加时备注「免费试用」'); }
       catch { prompt('复制微信号，添加时备注「免费试用」', WECHAT_ID); }
     }

@@ -1,7 +1,8 @@
 const { escapeHtml } = require('../lib/markdown');
 const { buildHomeJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { canonicalCategory, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 function renderHomePage(settings, articles) {
   const HOME_ARTICLE_SLUGS = ['39-boxes-lesson-private-domain','private-domain-1-0-2-0','product-usage-faq'];
@@ -25,8 +26,9 @@ function renderHomePage(settings, articles) {
   };
 
   const cardHtml = a => `
-    <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
-      <div class="tag-pill">${escapeHtml(a.category || 'GEO 洞察')}</div>
+    <a class="card insight-card reveal" data-track="article_click" data-track-label="${escapeHtml(a.slug)}" href="/insights/${encodeURIComponent(a.slug)}">
+      ${renderArticleCover(a, settings)}
+      <div class="tag-pill">${escapeHtml(canonicalCategory(a))}</div>
       <h3>${escapeHtml(a.title)}</h3>
       <p class="muted">${escapeHtml(a.summary || '').slice(0, 110)}...</p>
       <div class="card-foot">
@@ -53,7 +55,7 @@ function renderHomePage(settings, articles) {
   <meta property="og:locale" content="zh_CN" />
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">${jsonLd}</script>
-  <style>${BASE_CSS}
+  <style>${BASE_CSS}${ARTICLE_COVER_CSS}
     body {
       background:
         radial-gradient(900px 520px at 15% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
@@ -450,7 +452,7 @@ function renderHomePage(settings, articles) {
           <h3>让直播答疑更有准备</h3>
           <p class="muted">提前整理常见问题和产品资料，直播时按标准流程回应；涉及个人健康或具体效果的问题，不替代专业诊疗，转由合适人员处理。</p>
           <ul class="story-points"><li>话术按排期播报，常见问题提前准备</li><li>抖音填直播链接、B站贴链接、快手用电脑伴侣；实际能力以平台规则和实测为准</li><li>未配置大模型时，话术改写走本地规则；敏感问题转人工确认</li></ul>
-          <p style="margin-top:16px;"><a class="btn btn-primary" href="/download">下载智讯云播</a> <a class="text-link" href="/download#trial">联系光哥免费试用 →</a></p>
+          <p style="margin-top:16px;"><a class="btn btn-primary" data-track="download_page_click" data-track-label="首页工具区" href="/download">下载智讯云播</a> <a class="text-link" data-track="trial_click" data-track-label="首页工具区" href="/download#trial">联系光哥免费试用 →</a></p>
         </div>
       </div>
       <div class="grid-2">
@@ -548,33 +550,10 @@ function renderHomePage(settings, articles) {
     </div>
   </div>
 
+  ${SITE_ANALYTICS_SCRIPT}
   <script>
     const WECHAT_ID = ${JSON.stringify(settings.wechatId)};
-    const SID_KEY = 'zhixun_sid_v1';
-    let sid = localStorage.getItem(SID_KEY);
-    if (!sid) {
-      sid = 's_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      localStorage.setItem(SID_KEY, sid);
-    }
-    const isMobile = /Android|iPhone|iPad|Mobile|MicroMessenger/i.test(navigator.userAgent);
-
-    function track(type, label) {
-      try {
-        const payload = JSON.stringify({
-          sid,
-          type,
-          path: location.pathname,
-          label: label || '',
-          ref: document.referrer ? new URL(document.referrer).hostname : (navigator.userAgent.includes('MicroMessenger') ? '微信内打开' : '直接访问'),
-          device: isMobile ? 'mobile' : 'desktop'
-        });
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
-        } else {
-          fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
-        }
-      } catch (e) {}
-    }
+    const track = window.lkyTrack;
     track('pageview', '首页访问');
 
     function showToast(msg) {
@@ -594,6 +573,7 @@ function renderHomePage(settings, articles) {
       document.body.style.overflow = 'hidden';
       const first = document.querySelector('#qrModal .modal-close');
       if (first) first.focus();
+      track('cta_click', topic);
       track('open_qr', '弹窗:' + topic);
     }
     function closeQrModal() {
