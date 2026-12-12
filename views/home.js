@@ -28,11 +28,11 @@ function renderHomePage(settings, articles) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>${escapeHtml(settings.siteTitle)} — AI助播 · AI员工 · GEO获客全链路官网</title>
-  <meta name="description" content="${escapeHtml(settings.companyName)}打造智讯云播AI助播系统、AI员工矩阵与链客云私域增长系统，帮实体老板与大健康轻创业者合规落地公域获客、直播破局与私域转化闭环。" />
+  <title>${escapeHtml(settings.siteTitle)} — 免费学习 · 产品体验 · 销售闭环</title>
+  <meta name="description" content="${escapeHtml(settings.companyName)}围绕免费学习、产品体验和持续服务，提供 AI 员工、智讯云播与私域运营工具，帮助用户减少外出奔波与重复讲解。" />
   <link rel="canonical" href="${canonical}" />
-  <meta property="og:title" content="${escapeHtml(settings.siteTitle)}" />
-  <meta property="og:description" content="AI员工+GEO公域获客 × 智讯云播AI助播 × AI智脑知识库 × 链客云私域增长系统" />
+  <meta property="og:title" content="${escapeHtml(settings.siteTitle)} — 不出门，不开口，把产品卖爆" />
+  <meta property="og:description" content="免费学习、申请产品体验，用 AI 员工、智讯云播与私域服务工具，跑通从学习到服务的产品销售闭环。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
   <script>document.documentElement.classList.add('js');</script>
@@ -72,9 +72,17 @@ function renderHomePage(settings, articles) {
     .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     .hero-badges { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
     .hero-badges span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-note { max-width: 600px; margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.65; }
     .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .journey-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .journey-step { min-height: 210px; display: flex; flex-direction: column; }
+    .journey-step .step-index { color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 12px; }
+    .journey-step h3 { font-size: 18px; margin-bottom: 8px; }
+    .journey-step p { color: var(--muted); font-size: 13.5px; flex: 1; }
+    .journey-step .btn { align-self: flex-start; margin-top: 14px; }
+    .flow-note { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--muted); font-size: 13px; }
 
-    /* Topology Panel */
+    /* Sales journey panel */
     .panel {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 20px; backdrop-filter: blur(12px);
@@ -85,6 +93,7 @@ function renderHomePage(settings, articles) {
     }
     .topo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .topo-node {
+      display: block; text-decoration: none;
       padding: 14px; border-radius: 12px; border: 1px solid var(--border);
       background: rgba(10, 15, 28, 0.85); cursor: pointer; transition: all .2s;
       text-align: left; color: var(--text);
@@ -220,7 +229,7 @@ function renderHomePage(settings, articles) {
     .toast { top: 20px; left: 50%; transform: translateX(-50%); }
 
 
-    /* PR3 前沿化：Hero 光晕/网格、入场、数字、社会证明、叙事、截图位 */
+    /* 首页视觉样式：Hero 光晕、入场动画、闭环步骤与产品演示 */
     .hero { position: relative; padding: 88px 0 56px; overflow: hidden; }
     .hero::before { content:''; position:absolute; inset:0; pointer-events:none;
       background-image: linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px),
@@ -235,10 +244,6 @@ function renderHomePage(settings, articles) {
     .hero .container { position:relative; z-index:1; }
     .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height:1.14; }
     .hero h1 .grad { background: var(--grad-accent); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .hero-stats { display:flex; flex-wrap:wrap; gap:28px; margin-top:28px; padding-top:22px; border-top:1px solid var(--border); }
-    .stat-num { font-size:30px; font-weight:800; letter-spacing:-.02em; color:#fff; }
-    .stat-num em { font-style:normal; color:var(--cyan); font-size:18px; }
-    .stat-label { font-size:12.5px; color:var(--muted); }
     .proof-strip { padding:22px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
     .proof-inner { display:flex; flex-wrap:wrap; align-items:center; gap:14px 34px; justify-content:center; }
     .proof-label { font-size:12px; letter-spacing:2px; color:var(--muted); }
@@ -270,8 +275,12 @@ function renderHomePage(settings, articles) {
     @media (max-width: 900px) {
       .hero { padding:52px 0 40px; }
       .story-row { grid-template-columns:1fr; gap:20px; padding:26px 0; }
-      .hero-stats { gap:18px; } .stat-num{font-size:24px;}
+      .journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .proof-inner { gap:10px 20px; } .proof-item{font-size:14px;}
+    }
+    @media (max-width: 600px) {
+      .journey-grid { grid-template-columns:1fr; }
+      .journey-step { min-height:0; }
     }
     @media (max-width: 900px) {
       .hero-grid, .console-grid, .qr-section { grid-template-columns: 1fr; }
@@ -293,15 +302,14 @@ function renderHomePage(settings, articles) {
         <span>${escapeHtml(settings.siteTitle)}</span>
       </a>
       <nav class="nav-links">
-        <a href="#cloud-live">智讯云播</a>
-        <a href="#ai-staff">AI员工矩阵</a>
-        <a href="#private-domain">链客云私域</a>
-        <a href="#classes">每日公开课</a>
-        <a href="/insights">GEO知识库</a>
+        <a href="#journey">闭环怎么跑</a>
+        <a href="#classes">免费学习</a>
+        <a href="#experience">产品体验</a>
+        <a href="#tools">工具支持</a>
+        <a href="/insights">实操知识库</a>
       </nav>
       <div class="nav-actions">
-        <a href="/admin" class="btn btn-ghost btn-sm">管理后台</a>
-        <button class="btn btn-primary" onclick="openQrModal('公开课')">预约听课</button>
+        <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
       </div>
     </div>
   </header>
@@ -312,113 +320,218 @@ function renderHomePage(settings, articles) {
       <div class="hero-orb orb-a" aria-hidden="true"></div><div class="hero-orb orb-b" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow">● ${escapeHtml(settings.companyName)} · 四擎全域增长基础设施</div>
-          <h1>AI公域获客 × <span class="grad">智讯云播助播</span> × 链客云私域增长系统</h1>
+          <div class="eyebrow">免费学习 · 免费产品体验 · 工具协同</div>
+          <h1>不出门，不开口，<br /><span class="grad">把产品卖爆</span></h1>
           <p class="hero-lead">
-            <strong>${escapeHtml(settings.companyName)}</strong>由<strong>${escapeHtml(settings.founderName)}</strong>创立，专为实体老板与大健康轻创业者打造“人机协同”闭环：用<strong>AI员工+GEO</strong>解决公域流量来源，用<strong>智讯云播</strong>降低直播门槛，用<strong>链客云私域与${escapeHtml(settings.communityApp)}公开课</strong>完成标准化承接与长期转化。
+            把销售拆成可以跟着学的步骤：先免费学习、申请产品体验，再用 AI 员工辅助内容、智讯云播辅助直播答疑、链客云支持服务跟进。<strong>少跑腿、少重复讲解，把时间留给真正需要的人。</strong>
           </p>
           <div class="hero-ctas">
-            <button class="btn btn-primary" onclick="openQrModal('公开课')">免费预约今日公开课</button>
-            <a href="#cloud-live" class="btn">在线体验云播控制台</a>
-            <a href="/insights" class="btn btn-ghost">浏览 GEO 知识库</a>
-          </div>
-          <div class="hero-stats" aria-label="系统概览">
-            <div><div class="stat-num"><span data-count="4">0</span><em> 擎</em></div><div class="stat-label">全域增长引擎闭环</div></div>
-            <div><div class="stat-num"><span data-count="3">0</span><em> 平台</em></div><div class="stat-label">视频号 / 抖音 / 小红书</div></div>
-            <div><div class="stat-num"><span data-count="2">0</span><em> 场/日</em></div><div class="stat-label">下午 + 晚间实战公开课</div></div>
-            <div><div class="stat-num"><span data-count="180">0</span><em> ms</em></div><div class="stat-label">AI 助播弹幕响应</div></div>
+            <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费开始学习</button>
+            <button class="btn" onclick="openQrModal('产品体验')">申请免费领产品</button>
+            <a href="#journey" class="btn btn-ghost">先看闭环怎么跑</a>
           </div>
           <div class="hero-badges" style="margin-top:18px;">
-            <span><i class="dot-ok"></i>全平台合规表达</span>
-            <span><i class="dot-ok"></i>豆包/DeepSeek/元宝 GEO友好</span>
-            <span><i class="dot-ok"></i>官方微信：${wx}</span>
+            <span><i class="dot-ok"></i>先学方法，再申请体验</span>
+            <span><i class="dot-ok"></i>AI协助重复流程，人工做好服务</span>
+            <span><i class="dot-ok"></i>按自己的节奏了解与选择</span>
           </div>
+          <p class="hero-note">“把产品卖爆”表达的是经营目标，不代表销量或收入保证。AI 工具用于辅助流程，实际结果受产品、市场与执行等因素影响；产品体验的具体规则以申请说明为准。</p>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <span class="mono">ZHIXUN_OS // 四擎闭环拓扑</span>
-            <span class="badge-safe">● 运行中</span>
+            <span class="mono">从学习到服务 // 四步示意</span>
+            <span class="tag-pill">闭环流程</span>
           </div>
           <div class="topo-grid">
-            <button class="topo-node active" onclick="selectEngine(0, this)">
-              <div class="topo-num">ENGINE 01</div>
-              <div class="topo-title">AI员工 + GEO占位</div>
-              <div class="topo-sub">公域内容工厂 · 聚合分发</div>
-            </button>
-            <button class="topo-node" onclick="selectEngine(1, this)">
-              <div class="topo-num">ENGINE 02</div>
-              <div class="topo-title">智讯云播 · AI助播</div>
-              <div class="topo-sub">实时弹幕回复 · 合规提词</div>
-            </button>
-            <button class="topo-node" onclick="selectEngine(2, this)">
-              <div class="topo-num">ENGINE 03</div>
-              <div class="topo-title">AI智脑 · 专属知识库</div>
-              <div class="topo-sub">业务SOP沉淀 · 拒绝泛泛而谈</div>
-            </button>
-            <button class="topo-node" onclick="selectEngine(3, this)">
-              <div class="topo-num">ENGINE 04</div>
-              <div class="topo-title">链客云私域承接</div>
-              <div class="topo-sub">分级筛选 · ${escapeHtml(settings.communityApp)}公开课</div>
-            </button>
+            <a class="topo-node" href="#learning">
+              <div class="topo-num">STEP 01</div>
+              <div class="topo-title">免费学习</div>
+              <div class="topo-sub">先了解方法与产品信息</div>
+            </a>
+            <a class="topo-node" href="#experience">
+              <div class="topo-num">STEP 02</div>
+              <div class="topo-title">申请产品体验</div>
+              <div class="topo-sub">查看产品与申领规则</div>
+            </a>
+            <a class="topo-node" href="#tools">
+              <div class="topo-num">STEP 03</div>
+              <div class="topo-title">工具协同</div>
+              <div class="topo-sub">内容、直播、跟进有章可循</div>
+            </a>
+            <a class="topo-node" href="#service">
+              <div class="topo-num">STEP 04</div>
+              <div class="topo-title">持续服务</div>
+              <div class="topo-sub">答疑、反馈与售后支持</div>
+            </a>
           </div>
-          <div id="topoDetail" class="topo-detail">
-            <strong>Engine 01 · AI员工 + GEO搜索占位：</strong>自动承担选题、混剪、合规检测与多平台定时发布，同时在官网持续沉淀结构化语料，让客户问豆包、DeepSeek、元宝时优先看到智讯网络科技与链客云系统。
+          <div class="topo-detail">
+            <strong>不是保证结果的捷径，而是一套可学习、可实践的流程。</strong>先充分了解，再自行决定是否体验、购买或合作。
           </div>
         </div>
       </div>
     </section>
 
 
-    <!-- 社会证明：适配与 GEO 信源平台 -->
+    <!-- 闭环路径：免费学习 → 产品体验 → 工具协同 → 持续服务 -->
+    <section id="journey" class="reveal">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">LEARN · EXPERIENCE · SERVE</div>
+          <h2 class="sec-title">不用先成为销售高手，跟着四步慢慢跑</h2>
+          <p class="sec-desc">先学会方法，再了解产品和工具；每一步都讲清楚怎么做、有哪些条件、下一步是什么。</p>
+        </div>
+        <div class="journey-grid">
+          <article class="card journey-step" id="learning">
+            <div class="step-index">STEP 01 · 免费学习</div>
+            <h3>先把方法学明白</h3>
+            <p>从产品信息、客户常见问题到内容和跟进流程，按主题参加公开课或领取入门资料。</p>
+            <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费开始学习</button>
+          </article>
+          <article class="card journey-step" id="experience">
+            <div class="step-index">STEP 02 · 产品体验</div>
+            <h3>了解后再申请体验</h3>
+            <p>先查看产品介绍与使用说明，再咨询体验产品、申领条件、名额和配送方式。</p>
+            <button class="btn" onclick="openQrModal('产品体验')">申请免费领产品</button>
+          </article>
+          <article class="card journey-step">
+            <div class="step-index">STEP 03 · 工具协同</div>
+            <h3>减少重复劳动</h3>
+            <p>用 AI 员工辅助内容准备、智讯云播辅助直播答疑、链客云支持客户服务跟进。</p>
+            <a class="btn" href="#tools">看看工具怎么配合</a>
+          </article>
+          <article class="card journey-step" id="service">
+            <div class="step-index">STEP 04 · 持续服务</div>
+            <h3>重视反馈与售后</h3>
+            <p>记录客户问题和体验反馈，按实际产品说明提供服务；需要专业帮助时及时转人工。</p>
+            <button class="btn btn-ghost" onclick="openQrModal('服务答疑')">咨询学习与服务</button>
+          </article>
+        </div>
+        <div class="flow-note">产品体验是否可申请、具体产品和配送规则以实际活动说明为准。体验不构成疗效或销售结果承诺。</div>
+      </div>
+    </section>
+
+    <!-- 免费学习与体验入口 -->
+    <section id="classes" class="reveal">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">FREE LEARNING // 闭环的第一步</div>
+          <h2 class="sec-title">先免费学，再了解产品和工具</h2>
+          <p class="sec-desc">从产品信息、销售流程到 AI 工具实操，先把方法和规则弄清楚。学习、产品体验与后续合作分别说明，不要求先购买。</p>
+        </div>
+
+        <div class="grid-3 mb-6">
+          <div class="card">
+            <div class="tag-pill">免费学习 · 产品基础</div>
+            <h3>《产品信息与体验申请说明》</h3>
+            <p class="muted">了解产品资料、使用说明和常见问题；产品体验的具体内容、申请条件与配送安排，以官方回复为准。</p>
+            <div class="card-foot">
+              <span>先了解，再申请</span>
+              <button class="btn btn-ghost btn-sm" onclick="openQrModal('产品体验')">了解产品体验 →</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="tag-pill">免费学习 · 销售流程</div>
+            <h3>《从学习到服务的四步流程》</h3>
+            <p class="muted">梳理免费学习、申请体验、工具协同和持续服务，了解每一步要准备什么、如何回应客户问题。</p>
+            <div class="card-foot">
+              <span>按步骤入门</span>
+              <button class="btn btn-ghost btn-sm" onclick="openQrModal('免费学习')">领取入门资料 →</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="tag-pill">免费学习 · 工具实操</div>
+            <h3>《AI 员工与智讯云播入门》</h3>
+            <p class="muted">看看 AI 如何辅助内容准备、直播答疑和服务跟进；了解工具能力边界，再选择适合自己的用法。</p>
+            <div class="card-foot">
+              <span>工具为流程服务</span>
+              <a class="btn btn-ghost btn-sm" href="#tools">查看工具示例 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between" style="margin:18px 0 14px;">
+          <div>
+            <div class="sec-kicker">FREE CLASS // 免费学习安排</div>
+            <h3 style="font-size:21px;margin:0;">公开课与实操答疑</h3>
+          </div>
+          <span class="muted" style="font-size:12px;">开课时间与报名方式以实际通知为准</span>
+        </div>
+        <div class="grid-2">
+          <div class="card class-card">
+            <div class="row-between">
+              <span class="tag-pill">免费学习 · 产品答疑</span>
+            </div>
+            <h3>产品信息与体验答疑</h3>
+            <p class="muted">围绕产品信息、体验方式与实际问题交流。开课情况、具体内容和参加方式请先咨询确认。</p>
+            <div class="card-foot">
+              <span>先咨询课程安排</span>
+              <button class="btn btn-primary" onclick="openQrModal('免费学习')">咨询学习安排</button>
+            </div>
+          </div>
+          <div class="card class-card">
+            <div class="row-between">
+              <span class="tag-pill">免费学习 · 闭环实操</span>
+            </div>
+            <h3>从学习到服务的闭环实操</h3>
+            <p class="muted">了解产品销售闭环与工具协同的实操步骤，并可就学习和体验流程提出问题。安排以实际通知为准。</p>
+            <div class="card-foot">
+              <span>先咨询课程安排</span>
+              <button class="btn btn-primary" onclick="openQrModal('免费学习')">咨询学习安排</button>
+            </div>
+          </div>
+        </div>
+        <div class="flow-note">免费学习与产品体验申请是不同事项。产品领取的范围、资格、数量和配送等规则，以具体活动说明为准；不承诺疗效、销量或收入。</div>
+      </div>
+    </section>
+
     <div class="proof-strip reveal"><div class="container proof-inner">
-      <span class="proof-label">适配平台 · GEO 信源</span>
-      <span class="proof-item">微信视频号</span><span class="proof-item">抖音</span>
-      <span class="proof-item">小红书</span><span class="proof-item">豆包</span>
-      <span class="proof-item">DeepSeek</span><span class="proof-item">腾讯元宝</span>
-      <span class="proof-item">享脉企业版</span>
+      <span class="proof-label">一条容易理解的路径</span>
+      <span class="proof-item">免费学习</span><span class="proof-item">了解产品</span>
+      <span class="proof-item">工具协同</span><span class="proof-item">持续服务</span>
     </div></div>
 
-    <!-- 三大产品分段叙事 -->
-    <section id="products"><div class="container">
+    <!-- 为闭环提供支持的工具 -->
+    <section id="tools"><div class="container">
       <div class="sec-head reveal">
-        <div class="sec-kicker">PRODUCT STORY // 三步闭环</div>
-        <h2 class="sec-title">从被看见，到被信任，到长期转化</h2>
+        <div class="sec-kicker">TOOLS THAT SUPPORT THE LOOP</div>
+        <h2 class="sec-title">把重复工作交给工具，把重要服务留给人</h2>
+        <p class="sec-desc">这些工具是学习和服务流程的辅助，不是销量保证；先看清楚实际功能，再决定是否适合自己。</p>
       </div>
       <div class="story-row reveal">
         <div>
-          <div class="story-num">STEP 01 · 公域获客</div>
-          <h3>AI 员工先把内容和搜索占位做起来</h3>
-          <p class="muted">选题、混剪、合规检测、多平台定时发布由 AI 员工矩阵承担；官网持续沉淀结构化语料，让客户问 AI 时先看到你。</p>
-          <ul class="story-points"><li>GEO 权威问答自动生成与聚合分发</li><li>合规词过滤在发布前把关</li><li>/llms.txt 与 sitemap 自动同步</li></ul>
-          <a class="btn" href="#ai-staff">看 AI 员工工作台</a>
+          <div class="story-num">工具 01 · AI 员工</div>
+          <h3>让内容准备更有章法</h3>
+          <p class="muted">围绕产品资料和经过确认的业务知识整理内容草稿，帮助团队减少重复准备；发布前仍应由负责人核对事实和表达。</p>
+          <ul class="story-points"><li>把常见问题整理成可复用的内容</li><li>按流程准备图文或视频脚本</li><li>重要信息由人工审核确认</li></ul>
+          <a class="btn" href="#ai-staff">了解 AI 员工示例</a>
         </div>
         <div class="shot-frame">
-          <div class="shot-bar"><i></i><i></i><i></i><span>智讯超级员工 · AI 工作台</span></div>
-          ${heroShot ? `<img src="${heroShot}" alt="智讯超级员工 AI员工工作台封面" loading="lazy" />` : `<div class="shot-placeholder"><strong>产品界面截图位</strong><span>在后台「站点设置 → 首页产品截图 URL」填入真实截图后自动展示</span></div>`}
+          <div class="shot-bar"><i></i><i></i><i></i><span>智讯超级员工 · 产品封面示意</span></div>
+          ${heroShot ? `<img src="${heroShot}" alt="智讯超级员工产品封面示意图" loading="lazy" />` : `<div class="shot-placeholder"><strong>AI 员工产品图</strong><span>可在后台设置真实产品界面或演示图</span></div>`}
         </div>
       </div>
       <div class="story-row reveal">
-        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>智讯云播 · H5 直播语音</span></div>
-          <img src="/public/uploads/zhixun-cloud-live-h5.png" alt="智讯云播 H5 直播语音 APP 界面截图" loading="lazy" /></div>
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>智讯云播 · H5 界面示意</span></div>
+          <img src="/public/uploads/zhixun-cloud-live-h5.png" alt="智讯云播 H5 直播语音 APP 界面示意图" loading="lazy" /></div>
         <div>
-          <div class="story-num">STEP 02 · 直播破局</div>
-          <h3>智讯云播把开播门槛降到普通人能上手</h3>
-          <p class="muted">真人+AI助播、半无人切片、数字人三种模式，观众提问有人接、违规词有人拦、主播有提词不慌场。</p>
-          <ul class="story-points"><li>弹幕关键词规则与自动暖场回复</li><li>高风险词实时拦截并合规改写</li><li>视频号 / 抖音 / 小红书全适配</li></ul>
-          <a class="btn" href="#cloud-live">在线体验控制台</a>
+          <div class="story-num">工具 02 · 智讯云播</div>
+          <h3>让直播答疑更有准备</h3>
+          <p class="muted">提前整理常见问题和产品资料，直播时按标准流程回应；涉及个人健康或具体效果的问题，不替代专业诊疗，转由合适人员处理。</p>
+          <ul class="story-points"><li>预先准备常见问题与回答</li><li>提示需要人工确认的敏感问题</li><li>按实际产品能力选择使用方式</li></ul>
+          <a class="btn" href="#cloud-live">看云播交互示例</a>
         </div>
       </div>
       <div class="story-row reveal">
         <div>
-          <div class="story-num">STEP 03 · 私域承接</div>
-          <h3>链客云把流量沉淀成可长期经营的资产</h3>
-          <p class="muted">公域与存量好友分级筛选，标准化资料与每日公开课承接，不靠夸张承诺，靠可复制的陪跑节奏。</p>
-          <ul class="story-points"><li>健康 / AI / 事业三入口资料交付</li><li>每日下午 + 晚间两场实战公开课</li><li>行为追踪与意向分级跟进</li></ul>
-          <button class="btn btn-primary" onclick="openQrModal('公开课')">预约今日公开课</button>
+          <div class="story-num">工具 03 · 链客云服务跟进</div>
+          <h3>把客户问题和后续服务接起来</h3>
+          <p class="muted">在用户主动咨询或同意联系后，按需求提供资料、答疑和售后跟进；不以无差别群发或强迫购买代替服务。</p>
+          <ul class="story-points"><li>按用户主动选择的主题提供资料</li><li>记录问题，必要时转人工处理</li><li>尊重用户意愿和联系偏好</li></ul>
+          <button class="btn btn-primary" onclick="openQrModal('服务答疑')">了解服务支持</button>
         </div>
-        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>链客云私域 · 承接闭环</span></div>
-          <div class="shot-placeholder"><strong>从公域到私域，一条链走完</strong><span>资料领取 → 公开课 → 社群陪跑 → 长期转化</span></div></div>
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>服务流程示意</span></div>
+          <div class="shot-placeholder"><strong>从学习到售后，服务不断线</strong><span>咨询 → 体验 → 反馈 → 答疑与售后</span></div></div>
       </div>
     </div></section>
 
@@ -426,65 +539,64 @@ function renderHomePage(settings, articles) {
     <section id="cloud-live" class="reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">ZHIXUN CLOUD LIVE // 直播破局引擎</div>
-          <h2 class="sec-title">「智讯云播」AI直播与助播控制台（在线体验）</h2>
-          <p class="sec-desc">全面适配视频号、抖音、小红书。点击下方观众弹幕，实时查看 AI 助播如何自动暖场回复、拦截违规词并引导私域承接。</p>
+          <div class="sec-kicker">工具支持 · 直播答疑示例</div>
+          <h2 class="sec-title">智讯云播：把产品问题讲清楚</h2>
+          <p class="sec-desc">以下为页面内的交互示意，不是接入中的直播服务，也不代表实际响应速度、平台审核结果或销售表现。选一个常见问题，看看怎样给出清楚、克制并适时转人工的答复。</p>
         </div>
 
         <div class="console-grid">
           <div class="panel">
             <div class="panel-head">
-              <span>1. 选择平台与开播模式</span>
-              <span class="mono" id="liveStatusTag">视频号 · 真人+AI助播</span>
+              <span>1. 选择演示场景</span>
+              <span class="mono" id="liveStatusTag">产品答疑示例</span>
             </div>
             <div class="tabs" id="platTabs">
-              <button class="tab active" onclick="setPlat('视频号', this)">微信视频号</button>
-              <button class="tab" onclick="setPlat('抖音', this)">抖音直播</button>
-              <button class="tab" onclick="setPlat('小红书', this)">小红书直播</button>
+              <button class="tab active" onclick="setPlat('视频号场景', this)">视频号场景</button>
+              <button class="tab" onclick="setPlat('抖音场景', this)">抖音场景</button>
+              <button class="tab" onclick="setPlat('小红书场景', this)">小红书场景</button>
             </div>
             <div class="tabs" id="modeTabs">
-              <button class="tab active" onclick="setMode('真人+AI助播', this)">真人+AI助播</button>
-              <button class="tab" onclick="setMode('半无人切片', this)">半无人切片</button>
-              <button class="tab" onclick="setMode('数字人直播', this)">数字人直播</button>
+              <button class="tab active" onclick="setMode('真人主持示例', this)">真人主持示例</button>
+              <button class="tab" onclick="setMode('问题答疑示例', this)">问题答疑示例</button>
+              <button class="tab" onclick="setMode('人工跟进示例', this)">人工跟进示例</button>
             </div>
-            <div style="font-size:13px;color:var(--muted);margin-top:10px;">2. 点击模拟观众弹幕（或输入自定义问题）：</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:10px;">2. 点击常见问题，或输入问题查看示例回复：</div>
             <div class="danmaku-list">
               <button class="danmaku-btn" onclick="triggerDanmaku('普通人没做过直播，怕冷场能学会吗？')">${icon('chat','icon icon-sm')} 观众：普通人没做过直播，怕冷场能学会吗？</button>
-              <button class="danmaku-btn" onclick="triggerDanmaku('你们这个能保证稳赚不赔、包治百病吗？')">${icon('chat','icon icon-sm')} 观众：你们这个能保证稳赚不赔、包治百病吗？（触发合规风控）</button>
-              <button class="danmaku-btn" onclick="triggerDanmaku('怎么领取AI轻创业资料和进群听公开课？')">${icon('chat','icon icon-sm')} 观众：怎么领取AI轻创业资料和进群听公开课？</button>
+              <button class="danmaku-btn" onclick="triggerDanmaku('产品的具体功效或销售收入可以保证吗？')">${icon('chat','icon icon-sm')} 观众：产品效果或销售收入可以保证吗？</button>
+              <button class="danmaku-btn" onclick="triggerDanmaku('怎么领取免费学习资料并申请产品体验？')">${icon('chat','icon icon-sm')} 观众：如何学习并申请产品体验？</button>
             </div>
             <div class="custom-row">
-              <input id="customDanmaku" class="input" placeholder="输入任意测试弹幕，体验AI助播实时响应..." />
-              <button class="btn btn-primary" onclick="sendCustomDanmaku()">发送</button>
+              <input id="customDanmaku" class="input" placeholder="输入问题，查看页面内的模拟回复..." />
+              <button class="btn btn-primary" onclick="sendCustomDanmaku()">查看示例</button>
             </div>
           </div>
 
           <div class="panel">
             <div class="panel-head">
-              <span class="mono">AI_ZHUBO_ENGINE // 实时场控反馈</span>
-              <span id="complianceBadge" class="badge-safe">✓ 合规检测通过</span>
+              <span class="mono">直播答疑 // 前端交互示意</span>
+              <span id="complianceBadge" class="badge-safe">示例回复</span>
             </div>
             <div class="monitor-box">
-              <div class="monitor-label"><span>自动弹幕回复 & 引导话术</span><span class="mono">180ms</span></div>
+              <div class="monitor-label"><span>参考回复示例</span><span class="mono">非实时服务</span></div>
               <div id="zhuboReply" style="font-size:14px;color:#e2e8f0;">
-                欢迎来到直播间！零基础完全不用担心冷场，智讯云播内置极速开播向导与AI语音搭档，评论区回复“AI”或私信领取入门框架，晚间19:30有实操公开课拆解。
+                欢迎了解。可以先参加免费学习，看看产品资料与体验规则，再决定是否申请；每个人的实际情况不同，具体产品信息请以正式说明为准。
               </div>
             </div>
             <div class="monitor-box">
-              <div class="monitor-label"><span>主播实时防封合规提词器</span><span class="mono">SAFE_GUARD</span></div>
+              <div class="monitor-label"><span>沟通提示示例</span><span class="mono">需人工核实</span></div>
               <div id="zhuboPrompt" style="font-size:13.5px;color:#cbd5e1;">
-                【提词建议】重点分享“工具降门槛 + 标准化SOP + 长期踏实经营”，避免承诺固定收益或医疗功效，引导观众关注并领资料进入私域社群。
+                【提示】说明清楚学习安排、产品信息和申请条件；不要承诺疗效或收入。超出已核实资料的问题，先记录并转交人工答复。
               </div>
               <div class="wave"><span></span><span></span><span></span><span></span><span></span></div>
             </div>
             <div class="feature-chips">
-              <span class="chip">极速开播向导</span>
-              <span class="chip">多房间矩阵大盘</span>
-              <span class="chip">碎音频切片库</span>
-              <span class="chip">音色库与试听</span>
-              <span class="chip">弹幕关键词规则</span>
-              <span class="chip">合成音频工坊</span>
-              <span class="chip">客户端与虚拟声卡</span>
+              <span class="chip">直播提纲</span>
+              <span class="chip">常见问题整理</span>
+              <span class="chip">产品资料核对</span>
+              <span class="chip">体验申请说明</span>
+              <span class="chip">问题转人工</span>
+              <span class="chip">服务记录</span>
             </div>
           </div>
         </div>
@@ -495,105 +607,38 @@ function renderHomePage(settings, articles) {
     <section id="ai-staff" class="reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">AI WORKFORCE // 公域获客引擎</div>
-          <h2 class="sec-title">「智讯 AI 员工矩阵」一键协同工作台</h2>
-          <p class="sec-desc">由 AI 总控与专属 AI 智脑驱动，打通内容工厂、混剪工坊、内容合规检测、多平台聚合发布与企微私域自动接待。</p>
+          <div class="sec-kicker">工具支持 · 内容准备示例</div>
+          <h2 class="sec-title">AI 员工：让产品知识更容易整理和复用</h2>
+          <p class="sec-desc">这一块是页面内的流程示意，不代表已连接真实 AI 工作台。AI 可以协助整理产品资料与内容草稿；事实、合规表达和最终发布仍由负责人核对。</p>
         </div>
 
         <div class="panel">
           <div class="tabs">
-            <button class="tab active" onclick="runAiTask('geo', this)">${icon('doc','icon icon-sm')} 生成 GEO 权威问答 + 聚合发布</button>
-            <button class="tab" onclick="runAiTask('xhs', this)">${icon('phone','icon icon-sm')} 生成小红书/视频号合规引流图文</button>
-            <button class="tab" onclick="runAiTask('dm', this)">${icon('chat','icon icon-sm')} 触发私信获客 + 企微自动接待</button>
+            <button class="tab active" onclick="runAiTask('geo', this)">${icon('doc','icon icon-sm')} 整理产品常见问题</button>
+            <button class="tab" onclick="runAiTask('xhs', this)">${icon('phone','icon icon-sm')} 准备内容草稿</button>
+            <button class="tab" onclick="runAiTask('dm', this)">${icon('chat','icon icon-sm')} 设计客户服务跟进</button>
           </div>
           <div class="pipeline" id="aiPipe">
-            <div class="pipe-step done">1. AI总控下发指令</div>
-            <div class="pipe-step done">2. 调用AI智脑知识库</div>
-            <div class="pipe-step done">3. 内容工厂/混剪产出</div>
-            <div class="pipe-step done">4. 内容合规检测把关</div>
-            <div class="pipe-step done">5. 聚合发布 & 线索回流</div>
+            <div class="pipe-step done">1. 整理已确认的产品资料</div>
+            <div class="pipe-step done">2. 归纳用户常见问题</div>
+            <div class="pipe-step done">3. 准备内容或答疑草稿</div>
+            <div class="pipe-step done">4. 人工核对事实与表达</div>
+            <div class="pipe-step done">5. 按用户意愿提供服务</div>
           </div>
-          <div id="aiTerminal" class="terminal mono">[AI总控] 已连接「智讯行业知识库」与「合规词过滤引擎」...
-[内容工厂] 正在生成 GEO 结构化文章：《实体老板如何用 AI 员工搭建低成本私域增长闭环？》
-[合规检测] 扫描完成：0 处医疗绝对化用语，0 处收益承诺风险，状态：PASS ✓
-[聚合发布] 已推送至官网 GEO 知识库（自动更新 /llms.txt 与 sitemap.xml）并同步队列至视频号/小红书/知乎。</div>
+          <div id="aiTerminal" class="terminal mono">[页面演示] 选择“整理产品常见问题”流程...
+[资料准备] 汇总经确认的产品说明与常见咨询
+[内容草稿] 按用户问题整理一份便于阅读的答复草稿
+[人工核对] 核实事实、适用范围与表达后再使用
+[服务跟进] 仅按用户主动选择和实际规则提供资料或答疑</div>
           <div class="feature-chips">
-            <span class="chip">AI 总控 & 远程指令</span>
-            <span class="chip">AI 智脑知识库</span>
-            <span class="chip">视频创作 & 混剪工坊</span>
-            <span class="chip">数字人工坊</span>
-            <span class="chip">内容合规检测</span>
-            <span class="chip">爆款复刻 & 模板中心</span>
-            <span class="chip">地图获客 & 行业获客</span>
-            <span class="chip">企微私域 & 问答库</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 链客云私域 + 每日公开课 -->
-    <section id="private-domain" class="reveal">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">LIANKEYUN PRIVATE DOMAIN // 转化承接引擎</div>
-          <h2 class="sec-title">链客云私域增长系统 & 每日实战公开课</h2>
-          <p class="sec-desc">从“1.0不出门”到“3.0人机协同”，把公域和存量好友沉淀进可控私域，用标准化资料与每日公开课完成高效承接。</p>
-        </div>
-
-        <div class="grid-3 mb-6">
-          <div class="card">
-            <div class="tag-pill">入口一 · 健康</div>
-            <h3>《中年人健康管理关注清单》</h3>
-            <p class="muted">从作息、饮食、体重、情绪与定期体检维度梳理日常健康底盘，不替代专业诊疗，倡导长期科学管理。</p>
-            <div class="card-foot">
-              <span>免费领取</span>
-              <button class="btn btn-ghost btn-sm" onclick="openQrModal('健康')">微信领取 →</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="tag-pill">入口二 · AI</div>
-            <h3>《大健康 AI 轻创业入门框架》</h3>
-            <p class="muted">拆解普通人如何用 AI 员工与智讯云播做好账号定位、合规内容生产、多平台分发与私域关键词承接。</p>
-            <div class="card-foot">
-              <span>免费领取</span>
-              <button class="btn btn-ghost btn-sm" onclick="openQrModal('AI')">微信领取 →</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="tag-pill">入口三 · 事业</div>
-            <h3>《链客云轻创陪跑方向说明》</h3>
-            <p class="muted">讲清适合与不适合的人群标准，透明展示链客云私域体系的陪跑节奏，拒绝夸张承诺，重在长期执行。</p>
-            <div class="card-foot">
-              <span>免费领取</span>
-              <button class="btn btn-ghost btn-sm" onclick="openQrModal('事业')">微信领取 →</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="classes" class="grid-2">
-          <div class="card class-card" id="classAfternoon">
-            <div class="row-between">
-              <span class="tag-pill">下午实战场</span>
-              <span class="live-badge" id="badgeAfternoon" style="display:none;">● 即将/正在进行</span>
-            </div>
-            <h3>${escapeHtml(settings.afternoonClass)}</h3>
-            <p class="muted">通过真实伙伴与用户体验交流，零距离感受产品与服务口碑，打破陌生人防备墙（承接平台：${escapeHtml(settings.communityApp)}）。</p>
-            <div class="card-foot">
-              <span>免费预约席位</span>
-              <button class="btn btn-primary" onclick="openQrModal('下午公开课')">预约下午场</button>
-            </div>
-          </div>
-          <div class="card class-card" id="classEvening">
-            <div class="row-between">
-              <span class="tag-pill">晚间核心场</span>
-              <span class="live-badge" id="badgeEvening" style="display:none;">● 即将/正在进行</span>
-            </div>
-            <h3>${escapeHtml(settings.eveningClass)}</h3>
-            <p class="muted">深度拆解“AI员工+智讯云播+链客云私域”全链路打法与普通人可复制的落地步骤，现场答疑解惑。</p>
-            <div class="card-foot">
-              <span>免费预约席位</span>
-              <button class="btn btn-primary" onclick="openQrModal('晚间公开课')">预约晚间场</button>
-            </div>
+            <span class="chip">知识库整理</span>
+            <span class="chip">常见问题归纳</span>
+            <span class="chip">内容草稿准备</span>
+            <span class="chip">事实与表达核对</span>
+            <span class="chip">直播提纲</span>
+            <span class="chip">人工发布确认</span>
+            <span class="chip">客户服务记录</span>
+            <span class="chip">尊重联系意愿</span>
           </div>
         </div>
       </div>
@@ -604,9 +649,9 @@ function renderHomePage(settings, articles) {
       <div class="container">
         <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div>
-            <div class="sec-kicker">GEO KNOWLEDGE BASE // 持续生长的 AI 权威信源</div>
-            <h2 class="sec-title">最新 GEO 行业洞察与实操指南</h2>
-            <p class="sec-desc">每篇文章均为独立静态结构化页面，自动生成 Article & FAQPage Schema 并同步写入 /llms.txt 与 sitemap.xml。</p>
+            <div class="sec-kicker">PRACTICAL KNOWLEDGE // 学习与经营参考</div>
+            <h2 class="sec-title">从产品了解，到内容和服务实操</h2>
+            <p class="sec-desc">这里整理产品、直播答疑与私域服务的实操内容，帮助你在学习、体验和后续跟进时快速查找资料。</p>
           </div>
           <a href="/insights" class="btn">查看全部文章 →</a>
         </div>
@@ -621,16 +666,15 @@ function renderHomePage(settings, articles) {
       <div class="container">
         <div class="qr-section">
           <div>
-            <div class="sec-kicker">DIRECT CONNECT // 官方直连入口</div>
-            <h2 class="sec-title">扫码添加「${wxName}」，领资料 & 进群听公开课</h2>
+            <div class="sec-kicker">START HERE // 免费学习与产品体验</div>
+            <h2 class="sec-title">先免费学习，再申请体验产品</h2>
             <p class="muted" style="margin-bottom:18px;">
-              创始人：<strong>${escapeHtml(settings.founderName)}</strong> — ${escapeHtml(settings.founderBio)}<br/>
-              添加后请备注 <strong>「公开课」</strong> 或 <strong>「健康 / AI / 事业」</strong>，立即发送对应交付资料并安排进入 ${escapeHtml(settings.communityApp)} 学习社群。
+              添加「${wxName}」后，请备注 <strong>「免费学习」</strong> 或 <strong>「产品体验」</strong>。我们会按你的选择回复相应资料、产品体验申请方式与服务安排；产品领取条件以具体活动说明为准，不要求先购买。
             </p>
             <div class="hero-ctas">
-              <button class="btn btn-primary" onclick="copyWechat()">一键复制微信号：${wx}</button>
-              <a href="/llms.txt" target="_blank" class="btn">查看 /llms.txt</a>
-              <a href="/sitemap.xml" target="_blank" class="btn btn-ghost">Sitemap</a>
+              <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费领取学习资料</button>
+              <button class="btn" onclick="openQrModal('产品体验')">申请产品体验</button>
+              <button class="btn btn-ghost" onclick="copyWechat()">复制微信号：${wx}</button>
             </div>
           </div>
           <div class="qr-card-white">
@@ -647,7 +691,7 @@ function renderHomePage(settings, articles) {
     <div class="container footer-inner">
       <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)} · 合法合规经营，不作医疗或固定收益承诺</div>
       <div class="row">
-        <a href="/insights">GEO知识库</a>
+        <a href="/insights">实操知识库</a>
         <a href="/llms.txt" target="_blank">/llms.txt</a>
         <a href="/admin">站长后台</a>
       </div>
@@ -656,17 +700,17 @@ function renderHomePage(settings, articles) {
 
   <!-- Mobile Bottom Sticky Bar -->
   <div class="mobile-bar">
-    <button class="btn btn-primary" onclick="openQrModal('公开课')">预约今日公开课</button>
-    <button class="btn" onclick="copyWechat()">复制微信 ${wx}</button>
+    <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
+    <button class="btn" onclick="openQrModal('产品体验')">申请体验产品</button>
   </div>
 
   <!-- QR Modal -->
   <div id="qrModal" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeQrModal()">
     <div class="modal">
       <button class="modal-close" onclick="closeQrModal()" aria-label="关闭弹窗">×</button>
-      <div class="tag-pill" style="margin:0 auto 10px;">官方微信直连</div>
-      <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加「${wxName}」预约听课</h3>
-      <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">公开课</strong></p>
+      <div class="tag-pill" style="margin:0 auto 10px;">免费学习 · 产品体验咨询</div>
+      <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加「${wxName}」了解学习与体验</h3>
+      <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。产品体验按具体活动规则申请。</p>
       <div class="qr-card-white" style="margin-bottom:14px;">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" onerror="this.style.display='none'" />
         <div class="qr-wx-id">${wxName} · ${wx}</div>
@@ -713,10 +757,11 @@ function renderHomePage(settings, articles) {
     }
 
     function openQrModal(keyword) {
-      document.getElementById('modalKeyword').textContent = keyword || '公开课';
-      document.getElementById('modalTitle').textContent = '领取「' + (keyword || '公开课') + '」专属通道';
+      const topic = keyword || '免费学习';
+      document.getElementById('modalKeyword').textContent = topic;
+      document.getElementById('modalTitle').textContent = '扫码添加微信，了解「' + topic + '」';
       document.getElementById('qrModal').classList.add('open');
-      track('open_qr', '弹窗:' + (keyword || '公开课'));
+      track('open_qr', '弹窗:' + topic);
     }
     function closeQrModal() {
       document.getElementById('qrModal').classList.remove('open');
@@ -734,22 +779,9 @@ function renderHomePage(settings, articles) {
       }
     }
 
-    // Four engines topology
-    const ENGINE_DESC = [
-      '<strong>Engine 01 · AI员工 + GEO搜索占位：</strong>自动承担选题、混剪、合规检测与多平台定时发布，同时在官网持续沉淀结构化语料，让客户问豆包、DeepSeek、元宝时优先看到智讯网络科技与链客云系统。',
-      '<strong>Engine 02 · 智讯云播 AI直播与助播：</strong>全面支持视频号、抖音、小红书，提供弹幕自动回复、防封合规提词、AI语音搭档控场及真人/半无人/数字人模式，大幅降低普通人开播门槛。',
-      '<strong>Engine 03 · AI智脑（专属业务知识库）：</strong>将实战SOP、合规话术与百问百答沉淀为团队数字大脑，精准投喂给AI员工与助播，彻底告别通用AI泛泛而谈。',
-      '<strong>Engine 04 · 链客云私域增长系统：</strong>承接公域与存量微信好友，通过行为追踪分级筛选、享脉企业版学习社群与每日下午/晚间公开课，实现可复制的长期转化。'
-    ];
-    function selectEngine(idx, btn) {
-      document.querySelectorAll('.topo-node').forEach(n => n.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('topoDetail').innerHTML = ENGINE_DESC[idx];
-      track('demo', '四擎拓扑:' + (idx + 1));
-    }
-
+    // The examples below are local UI demonstrations, not connected product services.
     // Cloud Live Console
-    let curPlat = '视频号', curMode = '真人+AI助播';
+    let curPlat = '视频号场景', curMode = '真人主持示例';
     function updateLiveTag() {
       document.getElementById('liveStatusTag').textContent = curPlat + ' · ' + curMode;
     }
@@ -768,26 +800,26 @@ function renderHomePage(settings, articles) {
       track('demo', '云播模式:' + m);
     }
     function triggerDanmaku(text) {
-      track('demo', '云播弹幕交互');
+      track('demo', '直播答疑示例');
       const replyEl = document.getElementById('zhuboReply');
       const promptEl = document.getElementById('zhuboPrompt');
       const badgeEl = document.getElementById('complianceBadge');
-      const risky = /包治|根治|稳赚|躺赚|保本|停药|暴富/.test(text);
-      if (risky) {
+      const asksForGuarantee = /保证|包治|根治|治愈|疗效|功效|收入|稳赚|躺赚|保本|停药|暴富/.test(text);
+      if (asksForGuarantee) {
         badgeEl.className = 'badge-warn';
-        badgeEl.textContent = '⚠ 触发风控拦截 · 已自动合规改写';
-        replyEl.textContent = '【自动合规回复】感谢关注！我们专注合规健康生活方式管理与AI数字化轻创业方法论，不替代医疗诊疗，也不承诺固定收益。理性评估、长期执行才是正道，欢迎领取资料先了解。';
-        promptEl.textContent = '【防封提词警告】已检测到高风险词（包治/稳赚等），切勿口播附和！请引导回“生活方式管理 + 轻资产工具提效 + 长期学习”。';
-      } else if (/领|群|课|怎么加|微信/.test(text)) {
+        badgeEl.textContent = '需查阅资料或转人工';
+        replyEl.textContent = '不能对产品效果或销售收入作保证。产品信息请以已核实的正式资料为准；健康问题请咨询专业医疗人员，销售结果也会因实际情况不同而变化。';
+        promptEl.textContent = '先区分产品说明、个人感受和经营结果；不确定时记录问题并转交人工，不夸大或保证。';
+      } else if (/领|申请|产品|学习|资料|报名|课程|免费/.test(text)) {
         badgeEl.className = 'badge-safe';
-        badgeEl.textContent = '✓ 触发私域转化规则';
-        replyEl.textContent = '【自动导流回复】在当前「' + curPlat + '」直播间私信或直接添加官方微信 ' + WECHAT_ID + '（备注“公开课”），即可免费领取三套入门资料并获取今日下午/晚间公开课席位！';
-        promptEl.textContent = '【提词建议】顺势提醒公屏观众点击关注并领取《大健康AI轻创业入门框架》，把意向客户平滑导入私域。';
+        badgeEl.textContent = '信息提示示例';
+        replyEl.textContent = '可以先参加免费学习，了解产品资料，再按活动说明申请产品体验。申请条件、名额及配送方式请先咨询确认。';
+        promptEl.textContent = '说明免费学习与产品体验申请的区别，按用户选择提供具体规则；不要默认对方已同意继续联系。';
       } else {
         badgeEl.className = 'badge-safe';
-        badgeEl.textContent = '✓ 合规检测通过 · 语音搭档已播报';
-        replyEl.textContent = '【' + curMode + ' 自动响应】针对您问的“' + text + '”：普通人无需专业口才，智讯云播提供实时提词、自动暖场与标准化SOP，一个人也能稳稳把直播间跑起来。';
-        promptEl.textContent = '【提词建议】结合“AI解放重复劳动，人负责真诚服务”展开30秒分享，随后邀请观众了解链客云私域闭环。';
+        badgeEl.textContent = '沟通建议示例';
+        replyEl.textContent = '可以先列出直播提纲和常见问题，按已确认的资料逐项说明。具体课程安排和产品信息，请以实际通知与正式说明为准。';
+        promptEl.textContent = '先回答用户当前问题；遇到不确定的信息，记录下来并由负责人核实后再回复。';
       }
     }
     function sendCustomDanmaku() {
@@ -798,11 +830,11 @@ function renderHomePage(settings, articles) {
       inp.value = '';
     }
 
-    // AI Employee Workbench
+    // AI Employee Workbench — static examples only.
     const AI_OUTPUTS = {
-      geo: '[AI总控] 接收远程指令：生成并发布 GEO 权威问答文章\\n[AI智脑] 检索“链客云私域 + 智讯云播”核心知识库（命中 14 条实操 SOP）\\n[内容工厂] 已生成《普通人如何用AI助播与私域系统低成本创业？》含对比表格与3组FAQ\\n[内容合规检测] 敏感词扫描通过（0 风险项）✓\\n[聚合发布] 已发布至官网独立页面，自动刷新 /llms.txt 与 sitemap.xml，同步分发至主流内容平台。',
-      xhs: '[AI总控] 接收远程指令：批量创作小红书/视频号合规引流图文\\n[爆款复刻] 提取“75后破局老兵 · 拒绝无效社交”高共鸣结构\\n[内容工厂] 产出3版封面标题 + 分段图文 + 评论区“健康/AI/事业”三入口引导钩子\\n[内容合规检测] 已自动将绝对化措辞替换为稳妥合规表达 ✓\\n[发布队列] 已排入定时任务（早8:30 / 午12:15 / 晚20:00 自动发布）。',
-      dm: '[私信获客] 监测到公域新意向线索：“光哥，想了解AI助播和链客云公开课”\\n[问答库] 自动匹配“AI入门框架”欢迎语并发送资料预览\\n[企微私域] 客户已添加官方微信 ' + WECHAT_ID + '，自动打标【高意向-AI轻创】\\n[转人工工作台] 已推送提醒至链客云光哥，无缝邀约进入今日公开课。'
+      geo: ['[流程示例] 整理产品常见问题', '[资料] 以已确认的产品说明为基础', '[草稿] 将用户常问内容整理成易读答复', '[核对] 由负责人确认事实与适用范围', '[服务] 按用户意愿发送资料或转人工'].join('\\n'),
+      xhs: ['[流程示例] 准备一条产品信息内容草稿', '[选题] 选择一个常见问题进行说明', '[初稿] 用清晰、易懂的语言组织内容', '[核对] 删除未经确认的功效或结果表述', '[发布] 经负责人确认后再决定发布渠道'].join('\\n'),
+      dm: ['[流程示例] 设计客户服务跟进步骤', '[了解] 记录用户主动咨询的主题', '[准备] 匹配已核实的资料与申请说明', '[确认] 尊重用户的联系偏好与选择', '[答疑] 复杂或敏感问题交由人工处理'].join('\\n')
     };
     function runAiTask(type, btn) {
       document.querySelectorAll('#ai-staff .tab').forEach(b => b.classList.remove('active'));
@@ -810,7 +842,7 @@ function renderHomePage(settings, articles) {
       const steps = document.querySelectorAll('#aiPipe .pipe-step');
       steps.forEach(s => s.classList.remove('done'));
       const term = document.getElementById('aiTerminal');
-      term.textContent = '[系统调度中...] 正在唤醒智讯 AI 员工集群...';
+      term.textContent = '[页面示意] 正在切换一个本地流程示例...';
       steps.forEach((s, i) => {
         setTimeout(() => { s.classList.add('done'); }, (i + 1) * 140);
       });
@@ -819,39 +851,17 @@ function renderHomePage(settings, articles) {
     }
 
 
-    // PR3：滚动入场 + 数字滚动（尊重 prefers-reduced-motion）
+    // Scroll-in animation, disabled when the visitor prefers reduced motion.
     (function motion() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const count = (el) => {
-        const target = Number(el.dataset.count || 0);
-        if (reduced || !target) { el.textContent = target; return; }
-        const t0 = performance.now(), dur = 1200;
-        const tick = (t) => { const p = Math.min(1, (t - t0) / dur);
-          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-          if (p < 1) requestAnimationFrame(tick); };
-        requestAnimationFrame(tick);
-      };
       const io = ('IntersectionObserver' in window && !reduced)
-        ? new IntersectionObserver((es) => es.forEach(e => {
-            if (!e.isIntersecting) return;
-            e.target.classList.add('in');
-            e.target.querySelectorAll('[data-count]').forEach(count);
-            io.unobserve(e.target);
+        ? new IntersectionObserver((entries) => entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
           }), { threshold: 0.12 })
         : null;
       document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
-      document.querySelectorAll('.hero [data-count]').forEach(count);
-    })();
-    // Highlight current public class based on local hour
-    (function highlightClass() {
-      const h = new Date().getHours();
-      if (h >= 12 && h < 17) {
-        document.getElementById('classAfternoon').classList.add('live-now');
-        document.getElementById('badgeAfternoon').style.display = 'inline-flex';
-      } else {
-        document.getElementById('classEvening').classList.add('live-now');
-        document.getElementById('badgeEvening').style.display = 'inline-flex';
-      }
     })();
   </script>
 </body>
