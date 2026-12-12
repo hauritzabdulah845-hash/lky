@@ -14,8 +14,8 @@ const SHARED_STYLES = BASE_CSS + `
   }
   .md-h2 { font-size:21px; margin:26px 0 12px; color:#fff; border-left:3px solid var(--cyan); padding-left:10px; }
   .md-h3 { font-size:17px; margin:20px 0 10px; color:#e2e8f0; }
-  .md-p { margin:12px 0; color:#cbd5e1; font-size:15.5px; }
-  .md-ul, .md-ol { margin:12px 0 12px 22px; color:#cbd5e1; font-size:15px; }
+  .md-p { margin:12px 0; color:#cbd5e1; font-size:16.5px; line-height:1.85; }
+  .md-ul, .md-ol { margin:12px 0 12px 22px; color:#cbd5e1; font-size:16px; line-height:1.8; }
   .md-ul li, .md-ol li { margin:6px 0; }
   .md-quote {
     margin:16px 0; padding:14px 18px; border-left:3px solid var(--emerald);
@@ -43,7 +43,7 @@ const SHARED_STYLES = BASE_CSS + `
   .card-link{display:block;margin-bottom:16px;transition:.2s}
   .card-link:hover{border-color:var(--border-hi);transform:translateY(-2px)}
   .article-title{font-size:20px;margin:10px 0 8px;line-height:1.4}
-  .article-summary{color:var(--muted);font-size:14.5px}
+  .article-summary{color:var(--muted);font-size:15.5px}
   .read-more{color:var(--cyan);font-weight:600;font-size:13.5px;margin-top:12px}
   .article-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
   .meta-text{color:var(--muted);font-size:13px}
@@ -58,7 +58,7 @@ const SHARED_STYLES = BASE_CSS + `
   .article-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
   .toc{position:sticky;top:84px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
   .toc h2{font-size:13px;letter-spacing:1px;color:var(--muted);margin-bottom:10px}
-  .toc a{display:block;padding:5px 8px;border-radius:8px;font-size:13.5px;color:var(--text-3)}
+  .toc a{display:flex;align-items:center;min-height:40px;padding:6px 8px;border-radius:8px;font-size:14.5px;color:var(--text-3)}
   .toc a:hover{background:rgba(56,189,248,.1);color:#fff}
   .toc a.lv3{padding-left:20px;font-size:13px;color:var(--muted)}
   .toc a.lv4{padding-left:32px;font-size:12.5px;color:var(--muted)}
@@ -218,7 +218,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
         <button class="btn btn-primary" onclick="copyWx()">一键复制微信号：${wx}</button>
       </div>
       <div class="qr-white">
-        <img src="${qrUrl}" alt="${wxName} 微信二维码" onerror="this.style.display='none'" />
+        <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
         <div class="qr-name">${wxName} · ${wx}</div>
         <div class="qr-sub">长按或扫码添加好友</div>
       </div>

@@ -77,10 +77,24 @@ function renderHomePage(settings, articles) {
     }
     .custom-row .input { flex: 1; width: auto; }
 
-    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 15px; color: var(--muted); }
+    .nav-links a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; }
     .nav-links a:hover { color: var(--text); }
     .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .menu-btn { display: none; }
+    .menu-btn { display:none; width:44px; height:44px; border:1px solid var(--border); border-radius:var(--radius-md);
+      background:transparent; color:var(--text); cursor:pointer; align-items:center; justify-content:center; }
+    .menu-btn svg { width:22px; height:22px; }
+    .mobile-nav { display:none; }
+    @media (max-width: 900px) {
+      .menu-btn { display:inline-flex; }
+      .nav-actions .btn { display:none; }
+      .mobile-nav { display:block; max-height:0; overflow:hidden; transition:max-height .25s ease;
+        border-top:1px solid transparent; background:rgba(5,7,13,.96); }
+      .mobile-nav.open { max-height:420px; border-top-color:var(--border); }
+      .mobile-nav a { display:flex; align-items:center; min-height:52px; padding:0 var(--sp-5);
+        font-size:16.5px; font-weight:600; color:var(--text-2); border-bottom:1px solid var(--border); }
+      .mobile-nav a:last-child { border-bottom:none; }
+    }
 
     /* Hero */
     .hero { padding: 64px 0 44px; }
@@ -97,7 +111,7 @@ function renderHomePage(settings, articles) {
       background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .hero-lead { color: var(--muted); font-size: 15.5px; margin-bottom: 24px; max-width: 560px; }
+    .hero-lead { color: var(--muted); font-size: 17px; margin-bottom: 24px; max-width: 560px; }
     .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     .hero-badges { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
     .hero-badges span { display: inline-flex; align-items: center; gap: 6px; }
@@ -106,12 +120,12 @@ function renderHomePage(settings, articles) {
     .journey-step { min-height: 210px; display: flex; flex-direction: column; }
     .journey-step .step-index { color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 12px; }
     .journey-step h3 { font-size: 18px; margin-bottom: 8px; }
-    .journey-step p { color: var(--muted); font-size: 13.5px; flex: 1; }
+    .journey-step p { color: var(--muted); font-size: 15px; flex: 1; }
     .journey-step .text-link { align-self: flex-start; margin-top: 14px; }
-    .text-link { background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--cyan); cursor:pointer; text-align:left; }
+    .text-link { background:none; border:0; padding:10px 2px; min-height:44px; display:inline-flex; align-items:center; font:inherit; font-weight:600; color:var(--cyan); cursor:pointer; text-align:left; }
     .text-link:hover { text-decoration:underline; }
     .hero-shot img { aspect-ratio:1360/900; object-fit:cover; }
-    .disclaimer { max-width:860px; margin:0 auto 18px; color:var(--muted); font-size:12px; line-height:1.7; text-align:center; }
+    .disclaimer { max-width:860px; margin:0 auto 18px; color:var(--muted); font-size:13px; line-height:1.7; text-align:center; }
     .story-row.single { grid-template-columns:minmax(0,720px); }
 
     /* Section */
@@ -119,7 +133,7 @@ function renderHomePage(settings, articles) {
     .sec-head { margin-bottom: 24px; }
     .sec-kicker { font-size: 12px; color: var(--cyan); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
     .sec-title { font-size: clamp(22px, 3vw, 32px); font-weight: 700; margin-bottom: 8px; }
-    .sec-desc { color: var(--muted); font-size: 15px; max-width: 720px; }
+    .sec-desc { color: var(--muted); font-size: 16px; max-width: 720px; }
 
     .card { transition: .2s; display: flex; flex-direction: column; }
     .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
@@ -156,7 +170,7 @@ function renderHomePage(settings, articles) {
     /* Modal */
     .modal-mask {
       position: fixed; inset: 0; z-index: 80; background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px;
+      display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-mask.open { display: flex; }
     .modal {
@@ -164,13 +178,13 @@ function renderHomePage(settings, articles) {
       max-width: 420px; width: 100%; padding: 24px; position: relative; text-align: center;
     }
     .modal-close {
-      position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+      position: absolute; top: 10px; right: 10px; width: 44px; height: 44px;
       border-radius: 50%; border: 1px solid var(--border); background: transparent;
       color: var(--muted); font-size: 18px; cursor: pointer;
     }
 
     /* Footer & Mobile Bar */
-    footer { border-top: 1px solid var(--border); padding: 28px 0; margin-top: 32px; font-size: 13px; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 28px 0; margin-top: 32px; font-size: 14px; color: var(--muted); }
     .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
     .mobile-bar {
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
@@ -188,10 +202,12 @@ function renderHomePage(settings, articles) {
       background-size: 44px 44px;
       -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 75%);
       mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 75%); }
-    .hero-orb { position:absolute; border-radius:50%; filter: blur(70px); pointer-events:none; opacity:.55; }
-    .orb-a { width:420px;height:420px; background:rgba(56,189,248,.35); top:-160px; left:-80px; animation: drift 14s ease-in-out infinite alternate; }
-    .orb-b { width:360px;height:360px; background:rgba(129,140,248,.32); top:-80px; right:-60px; animation: drift 18s ease-in-out infinite alternate-reverse; }
-    @keyframes drift { from{transform:translate(0,0)} to{transform:translate(50px,36px)} }
+    /* 光晕改为静态径向渐变：无大 blur、无持续动画，低端安卓不掉帧 */
+    .hero-orb { position:absolute; border-radius:50%; pointer-events:none; }
+    .orb-a { width:520px;height:520px; top:-220px; left:-120px;
+      background:radial-gradient(circle, rgba(56,189,248,.20), transparent 65%); }
+    .orb-b { width:460px;height:460px; top:-160px; right:-100px;
+      background:radial-gradient(circle, rgba(56,189,248,.14), transparent 65%); }
     .hero .container { position:relative; z-index:1; }
     .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height:1.14; }
     .hero h1 .grad { background: var(--grad-accent); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
@@ -200,7 +216,7 @@ function renderHomePage(settings, articles) {
     .story-num { font-size:13px; font-weight:800; color:var(--cyan); letter-spacing:2px; margin-bottom:10px; }
     .story-row h3 { font-size:clamp(22px,3vw,30px); line-height:1.3; margin-bottom:12px; }
     .story-points { list-style:none; margin:16px 0 20px; display:grid; gap:10px; }
-    .story-points li { padding-left:26px; position:relative; color:var(--text-3); font-size:14.5px; }
+    .story-points li { padding-left:26px; position:relative; color:var(--text-3); font-size:16px; }
     .story-points li::before { content:''; position:absolute; left:0; top:7px; width:14px; height:8px;
       border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
     .shot-frame { border:1px solid var(--border-hi); border-radius:var(--radius-lg); overflow:hidden;
@@ -215,14 +231,14 @@ function renderHomePage(settings, articles) {
       border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:24px 28px;
       background: radial-gradient(520px 200px at 0% 0%, rgba(56,189,248,.16), transparent 60%), var(--panel); }
     .founder-card h2 { font-size:clamp(20px,2.6vw,27px); line-height:1.35; margin:6px 0 8px; }
-    .founder-card p { color:var(--muted); font-size:14.5px; max-width:640px; }
+    .founder-card p { color:var(--muted); font-size:16px; max-width:640px; }
     .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
     .founder-photo { width:150px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
     .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; }
     .founder-main { flex:1 1 320px; }
     .product-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
     .case-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
-    .case-steps { list-style:none; margin:12px 0 0; display:grid; gap:8px; color:var(--muted); font-size:14px; }
+    .case-steps { list-style:none; margin:12px 0 0; display:grid; gap:8px; color:var(--muted); font-size:15.5px; }
     .case-steps li { padding-left:22px; position:relative; }
     .case-steps li::before { content:''; position:absolute; left:0; top:8px; width:12px; height:7px;
       border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
@@ -234,16 +250,15 @@ function renderHomePage(settings, articles) {
     .ring-card h3 { margin-bottom:8px; }
     .faq-list { display:grid; gap:12px; max-width:860px; }
     .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
-    .faq-item summary { cursor:pointer; font-weight:700; font-size:15.5px; }
+    .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
     .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
-    .faq-item p { color:var(--muted); font-size:14.5px; margin-top:10px; }
+    .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
     @media (max-width: 900px) { .ring-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width: 560px) { .ring-grid { grid-template-columns:1fr; } }
     html.js .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
     html.js .reveal.in { opacity:1; transform:none; }
     @media (prefers-reduced-motion: reduce) {
       html.js .reveal { opacity:1; transform:none; transition:none; }
-      .hero-orb { animation:none; }
     }
     @media (max-width: 900px) {
       .hero { padding:52px 0 40px; }
@@ -272,7 +287,7 @@ function renderHomePage(settings, articles) {
         <span class="brand-dot"></span>
         <span>${escapeHtml(settings.siteTitle)}</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="主导航">
         <a href="#journey">闭环怎么跑</a>
         <a href="#classes">免费学习</a>
         <a href="#experience">产品体验</a>
@@ -281,8 +296,19 @@ function renderHomePage(settings, articles) {
       </nav>
       <div class="nav-actions">
         <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" onclick="toggleMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        </button>
       </div>
     </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
+      <a href="#journey">闭环怎么跑</a>
+      <a href="#classes">免费学习</a>
+      <a href="#product">产品体验</a>
+      <a href="#tools">工具支持</a>
+      <a href="/insights">实操知识库</a>
+      <a href="#faq">常见问题</a>
+    </nav>
   </header>
 
   <main>
@@ -310,7 +336,7 @@ function renderHomePage(settings, articles) {
 
         <div class="shot-frame hero-shot">
           <div class="shot-bar"><i></i><i></i><i></i><span>智讯云播</span></div>
-          <img src="/public/uploads/zhixun-cloud-live-h5.png" alt="智讯云播直播语音界面" width="1360" height="900" fetchpriority="high" />
+          <img src="/public/uploads/zhixun-cloud-live-h5.png?v=1" alt="智讯云播直播语音界面" width="1360" height="900" fetchpriority="high" />
         </div>
       </div>
     </section>
@@ -509,7 +535,7 @@ function renderHomePage(settings, articles) {
       </div>
       <div class="story-row reveal">
         <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>智讯云播</span></div>
-          <img src="/public/uploads/zhixun-cloud-live-h5.png" alt="智讯云播直播语音界面" width="1360" height="900" loading="lazy" /></div>
+          <img src="/public/uploads/zhixun-cloud-live-h5.png?v=1" alt="智讯云播直播语音界面" width="1360" height="900" loading="lazy" /></div>
         <div>
           <div class="story-num">工具 02 · 智讯云播</div>
           <h3>让直播答疑更有准备</h3>
@@ -612,7 +638,7 @@ function renderHomePage(settings, articles) {
             </div>
           </div>
           <div class="qr-card-white">
-            <img src="${qrUrl}" alt="${wxName} 微信二维码" onerror="this.style.display='none'" />
+            <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
             <div class="qr-wx-id">${wxName} · ${wx}</div>
             <div class="qr-wx-sub">手机微信内长按识别 · 电脑端扫码添加</div>
           </div>
@@ -656,7 +682,7 @@ function renderHomePage(settings, articles) {
       <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加「${wxName}」了解学习与体验</h3>
       <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。</p>
       <div class="qr-card-white" style="margin-bottom:14px;">
-        <img src="${qrUrl}" alt="${wxName} 微信二维码" onerror="this.style.display='none'" />
+        <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
         <div class="qr-wx-id">${wxName} · ${wx}</div>
         <div class="qr-wx-sub">长按识别二维码添加好友</div>
       </div>
@@ -700,16 +726,53 @@ function renderHomePage(settings, articles) {
       setTimeout(() => { t.style.display = 'none'; }, 2400);
     }
 
+    let lastFocused = null;
     function openQrModal(keyword) {
       const topic = keyword || '免费学习';
       document.getElementById('modalKeyword').textContent = topic;
       document.getElementById('modalTitle').textContent = '扫码添加微信，了解「' + topic + '」';
+      lastFocused = document.activeElement;
       document.getElementById('qrModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const first = document.querySelector('#qrModal .modal-close');
+      if (first) first.focus();
       track('open_qr', '弹窗:' + topic);
     }
     function closeQrModal() {
       document.getElementById('qrModal').classList.remove('open');
+      document.body.style.overflow = '';
+      if (lastFocused && lastFocused.focus) lastFocused.focus();
     }
+    document.addEventListener('keydown', function (e) {
+      const mask = document.getElementById('qrModal');
+      if (!mask.classList.contains('open')) {
+        if (e.key === 'Escape') closeMenu();
+        return;
+      }
+      if (e.key === 'Escape') { closeQrModal(); return; }
+      if (e.key !== 'Tab') return;
+      const focusables = mask.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    function toggleMenu() {
+      const nav = document.getElementById('mobileNav');
+      const btn = document.getElementById('menuBtn');
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    }
+    function closeMenu() {
+      const nav = document.getElementById('mobileNav');
+      if (!nav || !nav.classList.contains('open')) return;
+      nav.classList.remove('open');
+      const btn = document.getElementById('menuBtn');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', '打开导航菜单');
+    }
+    document.querySelectorAll('#mobileNav a').forEach(a => a.addEventListener('click', closeMenu));
 
     function copyWechat() {
       track('copy_wechat', WECHAT_ID);
