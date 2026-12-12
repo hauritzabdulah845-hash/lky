@@ -130,15 +130,15 @@ function renderHomePage(settings, articles) {
     .story-row.single { grid-template-columns:minmax(0,720px); }
 
     /* Section */
-    section { padding: 48px 0; }
-    .sec-head { margin-bottom: 24px; }
-    .sec-kicker { font-size: 12px; color: var(--cyan); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
-    .sec-title { font-size: clamp(22px, 3vw, 32px); font-weight: 700; margin-bottom: 8px; }
+    section { padding: clamp(64px, 9vw, 110px) 0; }
+    .sec-head { margin-bottom: 36px; }
+    .sec-kicker { font-size: 13.5px; color: var(--cyan); font-weight: 700; letter-spacing: .5px; margin-bottom: 10px; }
+    .sec-title { font-size: clamp(28px, 4vw, 40px); line-height:1.25; letter-spacing:-0.01em; font-weight: 750; margin-bottom: 12px; }
     .sec-desc { color: var(--muted); font-size: 16px; max-width: 720px; }
 
     .card { transition: .2s; display: flex; flex-direction: column; }
     .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
-    .card h3 { font-size: 17px; margin: 10px 0 8px; line-height: 1.4; }
+    .card h3 { font-size: 20px; margin: 10px 0 8px; line-height: 1.4; }
     .card-foot {
       margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between;
       font-size: 12.5px; color: var(--muted);
@@ -215,7 +215,7 @@ function renderHomePage(settings, articles) {
     .story-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:center; padding:34px 0; }
     .story-row + .story-row { border-top:1px solid var(--border); }
     .story-num { font-size:13px; font-weight:800; color:var(--cyan); letter-spacing:2px; margin-bottom:10px; }
-    .story-row h3 { font-size:clamp(22px,3vw,30px); line-height:1.3; margin-bottom:12px; }
+    .story-row h3 { font-size:clamp(24px,3vw,28px); line-height:1.3; margin-bottom:12px; }
     .story-points { list-style:none; margin:16px 0 20px; display:grid; gap:10px; }
     .story-points li { padding-left:26px; position:relative; color:var(--text-3); font-size:16px; }
     .story-points li::before { content:''; position:absolute; left:0; top:7px; width:14px; height:8px;
@@ -261,11 +261,11 @@ function renderHomePage(settings, articles) {
       .phone-frame { transform:none; }
     }
     /* 内容PR2：创始人信任条 / 四环 / 方法论 / FAQ */
-    .founder-strip { padding:34px 0 6px; }
+    .founder-strip { padding:clamp(64px,9vw,110px) 0; }
     .founder-card { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;
       border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:24px 28px;
       background: radial-gradient(520px 200px at 0% 0%, rgba(56,189,248,.16), transparent 60%), var(--panel); }
-    .founder-card h2 { font-size:clamp(20px,2.6vw,27px); line-height:1.35; margin:6px 0 8px; }
+    .founder-card h2 { font-size:clamp(24px,3vw,28px); line-height:1.35; margin:6px 0 8px; }
     .founder-card p { color:var(--muted); font-size:16px; max-width:640px; }
     .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
     .founder-photo { width:150px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
@@ -290,10 +290,28 @@ function renderHomePage(settings, articles) {
     .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
     @media (max-width: 900px) { .ring-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
     @media (max-width: 560px) { .ring-grid { grid-template-columns:1fr; } }
+
+    /* 明暗交替：创始人/方法论浅色段，浅色中控与长文阅读更舒服 */
+    .section-light { background:linear-gradient(180deg,#f6faf8,#eef5f2); color:#0f172a; }
+    .section-light .sec-kicker { color:#0369a1; }
+    .section-light .sec-desc, .section-light .muted, .section-light .card-foot { color:#475569; }
+    .section-light .card { background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+      border-color:rgba(15,23,42,.10); box-shadow:inset 0 1px 0 #fff, 0 18px 40px rgba(15,23,42,.08); color:#0f172a; }
+    .section-light .card:hover { border-color:rgba(3,105,161,.35); }
+    .section-light .tag-pill { color:#0369a1; background:rgba(3,105,161,.10); }
+    .section-light .text-link, .section-light .link-arrow { color:#0369a1; }
+    .section-light .founder-card { background:linear-gradient(160deg,#ffffff,rgba(255,255,255,.78));
+      border-color:rgba(15,23,42,.10); box-shadow:inset 0 1px 0 #fff, 0 24px 50px rgba(15,23,42,.10); }
+    .section-light .founder-card p { color:#475569; }
+    .section-light .btn { background:#fff; color:#0f172a; border-color:rgba(15,23,42,.16); }
+    /* 克制视差：仅桌面、仅 transform，JS 用 rAF 节流，reduced-motion 关闭 */
+    [data-parallax] { will-change: transform; }
+    @media (max-width:900px) { [data-parallax] { transform:none !important; } }
     html.js .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
     html.js .reveal.in { opacity:1; transform:none; }
     @media (prefers-reduced-motion: reduce) {
-      html.js .reveal { opacity:1; transform:none; transition:none; }
+  
+    html.js .reveal { opacity:1; transform:none; transition:none; }
     }
     @media (max-width: 900px) {
       .hero { padding:52px 0 40px; }
@@ -369,7 +387,7 @@ function renderHomePage(settings, articles) {
           </div>
         </div>
 
-        <div class="hero-stage">
+        <div class="hero-stage" data-parallax="6">
           <div class="hero-aurora" aria-hidden="true"></div>
           <div class="stage-chip chip-wave" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span>AI 语音播报中</div>
           <div class="phone-frame phone-back" aria-hidden="true">
@@ -388,31 +406,31 @@ function renderHomePage(settings, articles) {
     <section id="journey" class="reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">LEARN · EXPERIENCE · SERVE</div>
+          <div class="sec-kicker">学习 · 体验 · 服务</div>
           <h2 class="sec-title">不用先成为销售高手，跟着四步慢慢跑</h2>
           <p class="sec-desc">先学会方法，再了解产品和工具；每一步都讲清楚怎么做、有哪些条件、下一步是什么。</p>
         </div>
         <div class="journey-grid">
           <article class="card journey-step" id="learning">
-            <div class="step-index">STEP 01 · 免费学习</div>
+            <div class="step-index">第 1 步 · 免费学习</div>
             <h3>先把方法学明白</h3>
             <p>从产品信息、客户常见问题到内容和跟进流程，按主题参加公开课或领取入门资料。</p>
             <button class="text-link" onclick="openQrModal('免费学习')">免费学习 →</button>
           </article>
           <article class="card journey-step" id="experience">
-            <div class="step-index">STEP 02 · 产品体验</div>
+            <div class="step-index">第 2 步 · 产品体验</div>
             <h3>了解后再申请体验</h3>
             <p>先查看产品介绍与使用说明，再咨询体验产品、申领条件、名额和配送方式。</p>
             <button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button>
           </article>
           <article class="card journey-step">
-            <div class="step-index">STEP 03 · 工具协同</div>
+            <div class="step-index">第 3 步 · 工具协同</div>
             <h3>减少重复劳动</h3>
             <p>用 AI 员工辅助内容准备、智讯云播辅助直播答疑、链客云支持客户服务跟进。</p>
             <a class="text-link" href="#tools">看看工具怎么配合 →</a>
           </article>
           <article class="card journey-step" id="service">
-            <div class="step-index">STEP 04 · 持续服务</div>
+            <div class="step-index">第 4 步 · 持续服务</div>
             <h3>重视反馈与售后</h3>
             <p>记录客户问题和体验反馈，按实际产品说明提供服务；需要专业帮助时及时转人工。</p>
             <a class="text-link" href="#faq">先看常见问题 →</a>
@@ -425,7 +443,7 @@ function renderHomePage(settings, articles) {
     <section id="classes" class="reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">FREE LEARNING // 闭环的第一步</div>
+          <div class="sec-kicker">免费学习 · 闭环的第一步</div>
           <h2 class="sec-title">先免费学，再了解产品和工具</h2>
           <p class="sec-desc">从产品信息、销售流程到 AI 工具实操，先把方法和规则弄清楚。学习、产品体验与后续合作分别说明，不要求先购买。</p>
         </div>
@@ -462,7 +480,7 @@ function renderHomePage(settings, articles) {
 
         <div class="row-between" style="margin:18px 0 14px;">
           <div>
-            <div class="sec-kicker">FREE CLASS // 免费学习安排</div>
+            <div class="sec-kicker">免费学习安排</div>
             <h3 style="font-size:21px;margin:0;">公开课与实操答疑</h3>
           </div>
         </div>
@@ -495,11 +513,11 @@ function renderHomePage(settings, articles) {
 
 
     <!-- 创始人信任条 -->
-    <div class="founder-strip reveal"><div class="container">
+    <div class="founder-strip section-light reveal"><div class="container">
       <div class="founder-card">
         <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
         <div class="founder-main">
-          <div class="sec-kicker">FOUNDER STORY // 创始人</div>
+          <div class="sec-kicker">创始人故事</div>
           <h2>链客云光哥：20年实体经营后，把教训做成系统</h2>
           <p>从实体建材到 AI+私域，链客云的方法论不是坐在办公室里想出来的——它来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。</p>
           <div class="founder-actions" style="margin-top:16px;">
@@ -513,7 +531,7 @@ function renderHomePage(settings, articles) {
     <!-- 产品板块：是什么 / 适合谁 / 体验规则 / 与工具的关系 -->
     <section id="product" class="reveal"><div class="container">
       <div class="sec-head">
-        <div class="sec-kicker">PRODUCT // 产品先讲清楚</div>
+        <div class="sec-kicker">产品先讲清楚</div>
         <h2 class="sec-title">${product.name}：先了解，再决定</h2>
         <p class="sec-desc">不绕弯子：产品是什么、适合谁、怎么体验、工具在其中做什么，一次说清。</p>
       </div>
@@ -528,7 +546,7 @@ function renderHomePage(settings, articles) {
     <!-- 信任信号：脱敏经历复盘，只写过程 -->
     <section id="trust" class="reveal"><div class="container">
       <div class="sec-head">
-        <div class="sec-kicker">TRUST // 经历复盘</div>
+        <div class="sec-kicker">经历复盘</div>
         <h2 class="sec-title">不讲神话，只讲走过的弯路</h2>
         <p class="sec-desc">以下为创始人经历的脱敏复盘，只记录过程与改法，不涉及他人隐私，也不代表任何人的经营结果。</p>
       </div>
@@ -559,7 +577,7 @@ function renderHomePage(settings, articles) {
     <!-- 为闭环提供支持的工具 -->
     <section id="tools"><div class="container">
       <div class="sec-head reveal">
-        <div class="sec-kicker">TOOLS THAT SUPPORT THE LOOP</div>
+        <div class="sec-kicker">工具支持</div>
         <h2 class="sec-title">把重复工作交给工具，把重要服务留给人</h2>
         <p class="sec-desc">先看清楚每个工具实际做什么，再决定是否适合自己。</p>
       </div>
@@ -599,7 +617,7 @@ function renderHomePage(settings, articles) {
     <section id="private-domain" class="reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">LIANKEYUN // 产品销售闭环的线上承接</div>
+          <div class="sec-kicker">链客云 · 线上承接</div>
           <h2 class="sec-title">从产品了解，到体验反馈与持续服务</h2>
           <p class="sec-desc">私域、社群、AI名片和线上会议都服务于同一件事：让用户自愿了解、申请体验、提问并获得后续支持。工具用于辅助流程，不替代人工判断。</p>
         </div>
@@ -613,11 +631,11 @@ function renderHomePage(settings, articles) {
     </section>
 
     <!-- 方法论专栏 -->
-    <section id="methodology" class="reveal">
+    <section id="methodology" class="section-light reveal">
       <div class="container">
         <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div>
-            <div class="sec-kicker">METHODOLOGY // 链客云方法论</div>
+            <div class="sec-kicker">链客云方法论</div>
             <h2 class="sec-title">先把经营想清楚，再谈工具</h2>
             <p class="sec-desc">创始人故事、真实教训与私域经营框架——这是链客云系统背后的判断标准，只讲可长期执行的方法。</p>
           </div>
@@ -634,7 +652,7 @@ function renderHomePage(settings, articles) {
       <div class="container">
         <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div>
-            <div class="sec-kicker">PRACTICAL KNOWLEDGE // 学习与经营参考</div>
+            <div class="sec-kicker">学习与经营参考</div>
             <h2 class="sec-title">从产品了解，到内容和服务实操</h2>
             <p class="sec-desc">这里整理产品、直播答疑与私域服务的实操内容，帮助你在学习、体验和后续跟进时快速查找资料。</p>
           </div>
@@ -650,7 +668,7 @@ function renderHomePage(settings, articles) {
     <section id="faq" class="reveal">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">FAQ // 新人先问清楚</div>
+          <div class="sec-kicker">新人先问清楚</div>
           <h2 class="sec-title">开始之前，先把这五件事问明白</h2>
         </div>
         <div class="faq-list">
@@ -668,7 +686,7 @@ function renderHomePage(settings, articles) {
       <div class="container">
         <div class="qr-section">
           <div>
-            <div class="sec-kicker">START HERE // 免费学习与产品体验</div>
+            <div class="sec-kicker">从这里开始</div>
             <h2 class="sec-title">先免费学习，再申请产品体验</h2>
             <p class="muted" style="margin-bottom:18px;">
               添加「${wxName}」后，请备注 <strong>「免费学习」</strong> 或 <strong>「产品体验」</strong>。我们会按你的选择回复相应资料、产品体验申请方式与服务安排；不要求先购买。
@@ -839,6 +857,23 @@ function renderHomePage(settings, articles) {
           }), { threshold: 0.12 })
         : null;
       document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+      // 克制滚动视差：桌面端小幅位移，rAF 节流；小屏/减动效直接跳过
+      if (reduced || window.innerWidth <= 900) return;
+      const layers = document.querySelectorAll('[data-parallax]');
+      if (!layers.length) return;
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const y = Math.min(window.scrollY, 720);
+        layers.forEach(el => {
+          const depth = parseFloat(el.getAttribute('data-parallax')) || 0;
+          el.style.transform = 'translateY(' + (y * depth / 720).toFixed(1) + 'px)';
+        });
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      update();
     })();
   </script>
 </body>

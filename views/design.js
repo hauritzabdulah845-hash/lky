@@ -134,9 +134,17 @@ const BASE_CSS = `
   .eye-btn[aria-pressed="true"] { opacity: 1; color: var(--cyan); }
 
   /* 卡片 / 徽章 / 表格 */
+  /* 玻璃卡片：渐变底 + 顶部内高光 + 细描边；小屏关 backdrop 滤镜保低端机流畅 */
   .card {
-    background: var(--bg-card); border: 1px solid var(--border);
+    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015) 42%, rgba(16,23,38,0.86));
+    border: 1px solid rgba(148,197,255,0.20);
     border-radius: var(--radius); padding: var(--sp-5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 18px 40px rgba(0,0,0,0.28);
+    backdrop-filter: blur(8px) saturate(140%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+  }
+  @media (max-width: 900px) {
+    .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
   }
   .tag-pill {
     display: inline-block; align-self: flex-start;

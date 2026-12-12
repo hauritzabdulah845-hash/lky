@@ -17,7 +17,7 @@ test('PR A 首页瘦身：删 STEP 面板、proof-strip、占位与示意控制�
     assert.ok(!h.includes(gone), gone);
   }
   // 四步只在 journey 出现一次
-  assert.equal((h.match(/STEP 01/g) || []).length, 1);
+  assert.equal((h.match(/第 1 步/g) || []).length, 1);
   assert.ok(h.includes('id="journey"'));
 });
 
