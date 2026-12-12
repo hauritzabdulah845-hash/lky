@@ -70,16 +70,40 @@ const SHARED_STYLES = BASE_CSS + `
   @media (max-width:900px){.article-layout{grid-template-columns:1fr}.toc{position:static;order:-1}}
   @media (max-width:720px){.prev-next{grid-template-columns:1fr}.prev-next .pn-next{text-align:left}.page-main{padding-top:26px}}
   @media (max-width:720px) { .cta-box { grid-template-columns:1fr; } }
+  /* PR D 文章区人话化 */
+  .article-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+  .filter-btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-3);font-size:15px;cursor:pointer}
+  .filter-btn[aria-pressed="true"]{background:var(--cyan);color:#082f3f;font-weight:700;border-color:var(--cyan)}
+  .related{margin-top:28px}.related h2{font-size:21px;margin-bottom:14px}
+  .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .toc summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+  @media (max-width:900px){.toc{order:0}}
 `;
+
+function readingMinutes(article) {
+  const text = String((article && article.content) || '').replace(/[#>*`\-\[\]()]/g, '');
+  return Math.max(1, Math.round(text.length / 400));
+}
+function truncateSummary(text, max = 90) {
+  const t = String(text || '').trim();
+  return t.length > max ? t.slice(0, max) + '…' : t;
+}
 
 function renderInsightsListPage(settings, articles) {
   const published = articles.filter(a => a.status === 'published');
+  const categories = [...new Set(published.map(a => a.category || '方法论'))];
+  const filterBar = categories.length > 1 ? `<div class="filter-bar" role="group" aria-label="按分类筛选文章">
+    <button type="button" class="filter-btn" data-filter="全部" aria-pressed="true">全部</button>
+    ${categories.map(c => `<button type="button" class="filter-btn" data-filter="${escapeHtml(c)}" aria-pressed="false">${escapeHtml(c)}</button>`).join('')}
+  </div>` : '';
   const cards = published.map(a => `
-    <a class="card card-link" href="/insights/${encodeURIComponent(a.slug)}">
-      <div class="tag-pill">${escapeHtml(a.category || 'GEO 知识库')}</div>
+    <a class="card card-link" data-category="${escapeHtml(a.category || '方法论')}" href="/insights/${encodeURIComponent(a.slug)}">
+      <div class="card-meta"><span class="tag-pill">${escapeHtml(a.category || '方法论')}</span><span class="meta-text">约 ${readingMinutes(a)} 分钟读完</span><span class="meta-text">链客云光哥</span></div>
       <h2 class="article-title">${escapeHtml(a.title)}</h2>
-      <p class="article-summary">${escapeHtml(a.summary || '')}</p>
-      <div class="read-more">阅读完整指南（含结构化 FAQ） →</div>
+      <p class="article-summary">${escapeHtml(truncateSummary(a.summary))}</p>
+      <div class="read-more">读这篇 →</div>
     </a>
   `).join('');
 
@@ -88,11 +112,11 @@ function renderInsightsListPage(settings, articles) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>链客云私域方法论与GEO知识库 — ${escapeHtml(settings.siteTitle)}</title>
+  <title>实操文章与方法论 — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI助播、AI员工GEO获客实战指南。创始人链客云光哥。" />
   <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${baseUrl(settings)}/insights" />
-  <meta property="og:title" content="链客云私域方法论与GEO知识库" />
+  <meta property="og:title" content="实操文章与方法论｜链客云光哥" />
   <meta property="og:description" content="AI+私域、不出门不开口、普通人私域创业——链客云私域增长系统官方知识库" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
@@ -105,18 +129,27 @@ function renderInsightsListPage(settings, articles) {
       <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
       <div class="row">
         <a href="/" class="btn">返回首页</a>
-        <a href="/admin" class="btn btn-primary">后台发文</a>
+        <a href="/#learning" class="btn btn-primary">免费学习</a>
       </div>
     </div>
   </header>
   <main class="container page-main">
-    <div class="tag-pill mb-3">GEO AUTHORITY HUB</div>
-    <h1 class="page-title">智讯网络科技 · GEO 权威知识库</h1>
-    <p class="page-lead">面向豆包、DeepSeek、腾讯元宝与行业伙伴的标准化合规知识资产，持续更新。</p>
-    ${cards || '<div class="card">暂无已发布文章，请登录 /admin 发布第一篇 GEO 文章。</div>'}
+    <div class="tag-pill mb-3">链客云光哥 · 实操分享</div>
+    <h1 class="page-title">把私域做成生意，靠的是方法</h1>
+    <p class="page-lead">这里都是我们自己踩过坑、跑通过的做法：怎么获客、怎么承接、怎么让普通人也能上手。挑一篇开始读。</p>
+    ${filterBar}
+    <div id="articleCards">${cards || '<div class="card">文章正在整理中，先去首页看看免费学习。</div>'}</div>
   </main>
   <script>
-    fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:localStorage.getItem('zhixun_sid_v1')||'anon',type:'pageview',path:'/insights',label:'知识库列表',device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
+    fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:localStorage.getItem('zhixun_sid_v1')||'anon',type:'pageview',path:'/insights',label:'文章列表',device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
+    document.querySelectorAll('.filter-btn').forEach(function(btn){btn.addEventListener('click',function(){
+      document.querySelectorAll('.filter-btn').forEach(function(b){b.setAttribute('aria-pressed','false')});
+      btn.setAttribute('aria-pressed','true');
+      var f=btn.getAttribute('data-filter');
+      document.querySelectorAll('#articleCards .card-link').forEach(function(card){
+        card.style.display=(f==='全部'||card.getAttribute('data-category')===f)?'':'none';
+      });
+    })});
   </script>
 </body>
 </html>`;
@@ -131,18 +164,28 @@ function renderArticleDetailPage(settings, article, articles = []) {
   const idx = published.findIndex(a => a.slug === article.slug);
   const prev = idx > 0 ? published[idx - 1] : null;
   const next = idx >= 0 && idx < published.length - 1 ? published[idx + 1] : null;
-  const tocHtml = toc.length ? `<nav class="toc" aria-label="文章目录"><h2>目录</h2>${toc.map(t =>
-    `<a class="lv${t.level}" href="#${encodeURIComponent(t.id)}">${escapeHtml(t.text)}</a>`).join('')}</nav>` : '';
+  const tocHtml = toc.length ? `<details class="toc" open><summary>本文目录</summary><nav aria-label="文章目录">${toc.map(t =>
+    `<a class="lv${t.level}" href="#${encodeURIComponent(t.id)}">${escapeHtml(t.text)}</a>`).join('')}</nav></details>
+  <script>if(innerWidth<=900){var d=document.querySelector('.toc');if(d)d.removeAttribute('open')}</script>` : '';
   const prevNextHtml = (prev || next) ? `<nav class="prev-next" aria-label="上一篇下一篇">
     ${prev ? `<a class="card" href="/insights/${encodeURIComponent(prev.slug)}"><div class="pn-label">← 上一篇</div><div class="pn-title">${escapeHtml(prev.title)}</div></a>` : '<span></span>'}
     ${next ? `<a class="card pn-next" href="/insights/${encodeURIComponent(next.slug)}"><div class="pn-label">下一篇 →</div><div class="pn-title">${escapeHtml(next.title)}</div></a>` : '<span></span>'}
   </nav>` : '';
+  const related = published.filter(a => a.slug !== article.slug)
+    .sort((x, y) => ((y.category === article.category) - (x.category === article.category)))
+    .slice(0, 3);
+  const relatedHtml = related.length ? `<section class="related" aria-label="相关文章"><h2>接着读</h2><div class="related-grid">
+    ${related.map(a => `<a class="card card-link" href="/insights/${encodeURIComponent(a.slug)}">
+      <div class="card-meta"><span class="tag-pill">${escapeHtml(a.category || '方法论')}</span><span class="meta-text">约 ${readingMinutes(a)} 分钟</span></div>
+      <h3 class="article-title">${escapeHtml(a.title)}</h3>
+      <p class="article-summary">${escapeHtml(truncateSummary(a.summary, 70))}</p></a>`).join('')}
+  </div></section>` : '';
   const faqs = Array.isArray(article.faqs) ? article.faqs.filter(f => f.q && f.a) : [];
   const ctaMap = {
-    health: { tag: '健康', desc: '领取《中年人健康管理关注清单》并预约今日公开课' },
-    ai: { tag: 'AI', desc: '领取《大健康 AI 轻创业入门框架》并体验智讯云播与AI员工' },
-    business: { tag: '事业', desc: '领取《链客云轻创陪跑方向说明》并进入享脉企业版学习社群' },
-    live: { tag: '公开课', desc: '免费预约下午（14:00-16:00）与晚间（19:30-22:00）实战公开课' }
+    health: { tag: '免费学习', desc: '先免费学习，再申请产品体验' },
+    ai: { tag: '免费学习', desc: '先免费学习，再申请产品体验' },
+    business: { tag: '免费学习', desc: '先免费学习，再申请产品体验' },
+    live: { tag: '免费学习', desc: '先免费学习，再申请产品体验' }
   };
   const cta = ctaMap[article.ctaType] || ctaMap.ai;
   const wx = escapeHtml(settings.wechatId);
@@ -185,14 +228,15 @@ function renderArticleDetailPage(settings, article, articles = []) {
     <div class="article-layout">
     <article class="card">
       <div class="article-meta">
-        <span class="tag-pill">${escapeHtml(article.category || 'GEO 洞察')}</span>
+        <span class="tag-pill">${escapeHtml(article.category || '方法论')}</span>
+        <span class="meta-text">约 ${readingMinutes(article)} 分钟读完</span>
         <span class="meta-text">作者：链客云光哥 · ${escapeHtml(settings.companyName)}</span>
         <span class="meta-text">更新于 ${escapeHtml((article.updatedAt || article.createdAt || '').slice(0, 10))}</span>
       </div>
       <h1 class="detail-title">${escapeHtml(article.title)}</h1>
 
       <div class="summary-box">
-        <div class="summary-label">AI 核心结论摘要（GEO 首段引用）</div>
+        <div class="summary-label">先说结论</div>
         <div>${escapeHtml(article.summary || '')}</div>
       </div>
 
@@ -200,22 +244,24 @@ function renderArticleDetailPage(settings, article, articles = []) {
 
       ${faqs.length ? `
       <div class="faq-block">
-        <h2 class="md-h2">常见问题解答（FAQ）</h2>
+        <h2 class="md-h2">大家常问的</h2>
         ${faqs.map(f => `<div class="faq-item"><div class="faq-q">Q：${escapeHtml(f.q)}</div><div class="faq-a">A：${escapeHtml(f.a)}</div></div>`).join('')}
       </div>` : ''}
     </article>
     ${tocHtml}
     </div>
     ${prevNextHtml}
+    ${relatedHtml}
 
     <div class="cta-box">
       <div>
         <div class="tag-pill mb-3">下一步行动 · 备注「${cta.tag}」</div>
         <h3 class="cta-title">${cta.desc}</h3>
         <p class="cta-desc">
-          添加「${wxName}」官方微信 <strong>${wx}</strong>，免费获取配套资料并安排进入 ${escapeHtml(settings.communityApp)} 每日公开课。
+          添加「${wxName}」微信 <strong>${wx}</strong>，备注「免费学习」，我们把学习安排和产品体验方式发给你。
         </p>
-        <button class="btn btn-primary" onclick="copyWx()">一键复制微信号：${wx}</button>
+        <button class="btn btn-primary" onclick="copyWx()">免费学习 · 复制微信号：${wx}</button>
+        <a class="btn" href="/#product">申请产品体验</a>
       </div>
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
