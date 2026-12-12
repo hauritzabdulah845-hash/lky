@@ -17,10 +17,10 @@ test('云播图后台可配置，自定义 URL 生效', () => {
   assert.ok(h.includes('/public/uploads/custom.png'));
 });
 
-test('四张新版界面图入仓且为浅色新版文案', () => {
-  for (const [file, kw] of [['live-control.svg','直播中控'],['script-rewrite.svg','话术改写'],['voice-clone.svg','克隆我的声音'],['danmaku.svg','弹幕采集']]) {
+test('四张界面图为智讯云播 H5 真实截图（内嵌 JPEG，非示意图）', () => {
+  for (const file of ['live-control.svg','script-rewrite.svg','voice-clone.svg','danmaku.svg']) {
     const s = fs.readFileSync(path.join(__dirname, '..', 'public', 'shots', file), 'utf8');
-    assert.ok(s.includes(kw), file);
-    assert.ok(!s.includes('demo') && !s.includes('admin'), file);
+    assert.ok(s.includes('智讯云播 H5 新版界面真实截图'), file);
+    assert.ok(s.includes('data:image/jpeg;base64,/9j/'), file);
   }
 });
