@@ -227,9 +227,9 @@ function renderAdminPage(settings) {
                 <label>文末转化钩子</label>
                 <select id="artCta" class="select">
                   <option value="ai">AI 入口：《大健康 AI 轻创业入门框架》</option>
-                  <option value="business">事业入口：《链客云轻创陪跑方向说明》</option>
-                  <option value="health">健康入口：《中年人健康管理关注清单》</option>
-                  <option value="live">公开课入口：预约下午/晚间实战公开课</option>
+                  <option value="business">事业类文章（文末统一免费学习/产品体验）</option>
+                  <option value="health">健康类文章（文末统一免费学习/产品体验）</option>
+                  <option value="live">学习类文章（文末统一免费学习/产品体验）</option>
                 </select>
               </div>
             </div>
