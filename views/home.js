@@ -3,11 +3,10 @@ const { buildHomeJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 
 function renderHomePage(settings, articles) {
-  const METHOD_SLUGS = ['founder-story-ai-private-domain','39-boxes-lesson-private-domain','private-domain-1-0-2-0','four-dimensions-good-business','trust-first-sampling-logic','value-marketing-talent-system'];
+  const HOME_ARTICLE_SLUGS = ['39-boxes-lesson-private-domain','private-domain-1-0-2-0','product-usage-faq'];
   const allPublished = articles.filter(a => a.status === 'published');
-  const methodArticles = METHOD_SLUGS.map(slug => allPublished.find(a => a.slug === slug)).filter(Boolean);
-  const geoArticles = allPublished.filter(a => !METHOD_SLUGS.includes(a.slug));
-  const published = (geoArticles.length ? geoArticles : allPublished).slice(0, 6);
+  const preferredArticles = HOME_ARTICLE_SLUGS.map(slug => allPublished.find(a => a.slug === slug)).filter(Boolean);
+  const homeArticles = [...preferredArticles, ...allPublished.filter(a => !HOME_ARTICLE_SLUGS.includes(a.slug))].slice(0, 3);
   const jsonLd = buildHomeJsonLd(settings, articles);
   const canonical = `${baseUrl(settings)}/`;
   const wx = escapeHtml(settings.wechatId);
@@ -37,19 +36,7 @@ function renderHomePage(settings, articles) {
       </div>
     </a>
   `;
-  const methodCardsHtml = methodArticles.map(cardHtml).join('');
-  const articleCardsHtml = published.map(a => `
-    <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
-      <div class="tag-pill">${escapeHtml(a.category || 'GEO 洞察')}</div>
-      <h3>${escapeHtml(a.title)}</h3>
-      <p class="muted">${escapeHtml(a.summary || '').slice(0, 110)}...</p>
-      <div class="card-foot">
-        <span>${escapeHtml((a.updatedAt || a.createdAt || '').slice(0, 10))}</span>
-        <span class="link-arrow">阅读全文 →</span>
-      </div>
-    </a>
-  `).join('');
-
+  const homeArticleCardsHtml = homeArticles.map(cardHtml).join('');
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -145,13 +132,13 @@ function renderHomePage(settings, articles) {
     }
     .link-arrow { color: var(--cyan); font-weight: 600; }
 
-    /* Public Class */
-    .class-card.live-now { border-color: var(--emerald); box-shadow: 0 0 24px rgba(52, 211, 153, 0.16); }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
-      border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(52, 211, 153, 0.15); color: var(--emerald);
-    }
+
+    .product-prices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
+    .product-price { border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; background:rgba(148,163,184,.06); }
+    .product-price strong { display:block; font-size:22px; color:var(--text); }
+    .product-price span { color:var(--muted); font-size:13px; }
+    .anchor-offset { display:block; height:0; scroll-margin-top:90px; }
+    @media (max-width:700px){ .product-prices{grid-template-columns:repeat(2,minmax(0,1fr));} }
 
     /* QR Bottom Box */
     .qr-section {
@@ -260,7 +247,7 @@ function renderHomePage(settings, articles) {
       .hero-aurora, .stage-chip, .chip-wave .bars i { animation:none !important; }
       .phone-frame { transform:none; }
     }
-    /* 内容PR2：创始人信任条 / 四环 / 方法论 / FAQ */
+    /* 创始人信任条 / 方法论 / FAQ */
     .founder-strip { padding:clamp(40px,6vw,64px) 0; }
     .founder-card { display:flex; flex-wrap:wrap; gap:24px 36px; align-items:center; justify-content:space-between;
       border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:32px 36px;
@@ -271,25 +258,13 @@ function renderHomePage(settings, articles) {
     .founder-photo { width:190px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
     .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
     .founder-main { flex:1 1 320px; }
-    .product-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--sp-4); }
-    .case-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--sp-4); }
-    .case-steps { list-style:none; margin:12px 0 0; display:grid; gap:8px; color:var(--muted); font-size:15.5px; }
-    .case-steps li { padding-left:22px; position:relative; }
-    .case-steps li::before { content:''; position:absolute; left:0; top:8px; width:12px; height:7px;
-      border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
     .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
-    @media (max-width: 760px) { .product-grid, .case-grid { grid-template-columns:1fr; } .founder-card { padding:24px; } .founder-photo { width:140px; } }
-    .ring-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-4); margin-bottom:28px; }
-    .ring-card { position:relative; }
-    .ring-num { font-size:12px; font-weight:800; letter-spacing:2px; color:var(--cyan); margin-bottom:8px; }
-    .ring-card h3 { margin-bottom:8px; }
+    @media (max-width: 760px) { .founder-card { padding:24px; } .founder-photo { width:140px; } }
     .faq-list { display:grid; gap:12px; max-width:860px; }
     .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
     .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
     .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
     .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
-    @media (max-width: 900px) { .ring-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
-    @media (max-width: 560px) { .ring-grid { grid-template-columns:1fr; } }
 
     /* 明暗交替：创始人/方法论浅色段，浅色中控与长文阅读更舒服 */
     .section-light { background:linear-gradient(180deg,#f6faf8,#eef5f2); color:#0f172a; }
@@ -346,7 +321,7 @@ function renderHomePage(settings, articles) {
       <nav class="nav-links" aria-label="主导航">
         <a href="#journey">闭环怎么跑</a>
         <a href="#classes">免费学习</a>
-        <a href="#experience">产品体验</a>
+        <a href="#product">产品体验</a>
         <a href="#tools">工具支持</a>
         <a href="/download">下载</a>
         <a href="/insights">实操知识库</a>
@@ -407,124 +382,82 @@ function renderHomePage(settings, articles) {
     </section>
 
 
-    <!-- 闭环路径：免费学习 → 产品体验 → 工具协同 → 持续服务 -->
+    <!-- 产品提前：先讲清卖什么，再讲怎么学、怎么卖 -->
+    <section id="product" class="reveal"><div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">产品先讲清楚 · ${product.name}</div>
+        <h2 class="sec-title">先认识产品：四籽油与极睡</h2>
+        <p class="sec-desc">链客云当前围绕四籽油、极睡做产品体验与服务跟进。先看清产品、价格和规则，再决定是否申请体验；不要求先购买，也不建议未验证需求前大量备货。</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="tag-pill">四籽油</div>
+          <h3>先体验，再按实际需求决定买多少</h3>
+          <div class="product-prices" aria-label="四籽油零售价">
+            <div class="product-price"><strong>286 元/瓶</strong><span>单瓶</span></div>
+            <div class="product-price"><strong>220 元/瓶</strong><span>3 瓶装</span></div>
+            <div class="product-price"><strong>190 元/瓶</strong><span>24 瓶装</span></div>
+            <div class="product-price"><strong>160 元/瓶</strong><span>48 瓶装</span></div>
+          </div>
+          <p class="muted">具体规格与活动以正式产品资料为准。用量、禁忌与储存以瓶身标签为准。</p>
+        </article>
+        <article class="card">
+          <div class="tag-pill">极睡</div>
+          <h3>成分与吃法，只按正式标签说明</h3>
+          <p class="muted">极睡与四籽油都是食品，食品不能代替药品。成分、建议用量、禁忌和注意事项以瓶身标签为准；身体不适持续或加重，请停用并及时就医，不要自行停药或改药。</p>
+          <p class="muted" style="margin-top:12px;">${product.intro}</p>
+        </article>
+      </div>
+      <div class="grid-3" style="margin-top:14px;">
+        <article class="card"><div class="tag-pill">适合谁</div><h3>先验证，再投入</h3><p class="muted">${product.audience}</p></article>
+        <article class="card"><div class="tag-pill">体验规则</div><h3>规则确认后再申请</h3><p class="muted">${product.rules}</p><div class="card-foot"><span>先咨询，再申请</span><button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button></div></article>
+        <article class="card"><div class="tag-pill">退货规则</div><h3>购买后一个月内可申请退货</h3><p class="muted">具体流程、产品状态要求与运费承担以实际售后政策为准。购买前请先确认规格、价格与售后规则。</p></article>
+      </div>
+    </div></section>
+
+    <!-- 闭环路径与免费学习合并：四步讲清，不再单独堆课程卡 -->
     <section id="journey" class="reveal">
+      <span id="classes" class="anchor-offset" aria-hidden="true"></span>
+      <span id="private-domain" class="anchor-offset" aria-hidden="true"></span>
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">学习 · 体验 · 服务</div>
           <h2 class="sec-title">不用先成为销售高手，跟着四步慢慢跑</h2>
-          <p class="sec-desc">先学会方法，再了解产品和工具；每一步都讲清楚怎么做、有哪些条件、下一步是什么。</p>
+          <p class="sec-desc">免费学习、产品体验、工具协同、持续服务，一条路径讲清。公开课与答疑安排在免费学习时确认，不在这里重复堆课程。</p>
         </div>
         <div class="journey-grid">
           <article class="card journey-step" id="learning">
             <div class="step-index">第 1 步 · 免费学习</div>
             <h3>先把方法学明白</h3>
-            <p>从产品信息、客户常见问题到内容和跟进流程，按主题参加公开课或领取入门资料。</p>
-            <button class="text-link" onclick="openQrModal('免费学习')">免费学习 →</button>
+            <p>按产品基础、销售流程、工具实操三个主题学习，公开课和实操答疑一起安排。</p>
           </article>
           <article class="card journey-step" id="experience">
             <div class="step-index">第 2 步 · 产品体验</div>
             <h3>了解后再申请体验</h3>
-            <p>先查看产品介绍与使用说明，再咨询体验产品、申领条件、名额和配送方式。</p>
-            <button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button>
+            <p>先看四籽油与极睡的资料、价格和规则，再咨询体验范围、资格、数量与配送。</p>
           </article>
           <article class="card journey-step">
             <div class="step-index">第 3 步 · 工具协同</div>
             <h3>减少重复劳动</h3>
-            <p>用 AI 员工辅助内容准备、智讯云播辅助直播答疑、链客云支持客户服务跟进。</p>
-            <a class="text-link" href="#tools">看看工具怎么配合 →</a>
+            <p>AI 员工辅助内容准备，智讯云播辅助直播答疑，重要信息仍由人工核实。</p>
           </article>
           <article class="card journey-step" id="service">
             <div class="step-index">第 4 步 · 持续服务</div>
-            <h3>重视反馈与售后</h3>
-            <p>记录客户问题和体验反馈，按实际产品说明提供服务；需要专业帮助时及时转人工。</p>
-            <a class="text-link" href="#faq">先看常见问题 →</a>
+            <h3>把问题和反馈接住</h3>
+            <p>私域、社群、AI名片和线上会议用于自愿了解、答疑与售后跟进；需要专业帮助时及时转人工。</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 免费学习与体验入口 -->
-    <section id="classes" class="reveal">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">免费学习 · 闭环的第一步</div>
-          <h2 class="sec-title">先免费学，再了解产品和工具</h2>
-          <p class="sec-desc">从产品信息、销售流程到 AI 工具实操，先把方法和规则弄清楚。学习、产品体验与后续合作分别说明，不要求先购买。</p>
-        </div>
-
-        <div class="grid-3 mb-6">
-          <div class="card">
-            <div class="tag-pill">免费学习 · 产品基础</div>
-            <h3>《产品信息与体验申请说明》</h3>
-            <p class="muted">了解产品资料、使用说明和常见问题；申请前确认具体内容、条件与配送安排。</p>
-            <div class="card-foot">
-              <span>先了解，再申请</span>
-              <button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="tag-pill">免费学习 · 销售流程</div>
-            <h3>《从学习到服务的四步流程》</h3>
-            <p class="muted">梳理免费学习、申请体验、工具协同和持续服务，了解每一步要准备什么、如何回应客户问题。</p>
-            <div class="card-foot">
-              <span>按步骤入门</span>
-              <button class="text-link" onclick="openQrModal('免费学习')">免费学习 →</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="tag-pill">免费学习 · 工具实操</div>
-            <h3>《AI 员工与智讯云播入门》</h3>
-            <p class="muted">看看 AI 如何辅助内容准备、直播答疑和服务跟进；了解工具能力边界，再选择适合自己的用法。</p>
-            <div class="card-foot">
-              <span>工具为流程服务</span>
-              <a class="text-link" href="#tools">查看工具 →</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="row-between" style="margin:18px 0 14px;">
-          <div>
-            <div class="sec-kicker">免费学习安排</div>
-            <h3 style="font-size:21px;margin:0;">公开课与实操答疑</h3>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card class-card">
-            <div class="row-between">
-              <span class="tag-pill">免费学习 · 产品答疑</span>
-            </div>
-            <h3>产品信息与体验答疑</h3>
-            <p class="muted">围绕产品信息、体验方式与实际问题交流。</p>
-            <div class="card-foot">
-              <span>先咨询课程安排</span>
-              <button class="text-link" onclick="openQrModal('免费学习')">免费学习 →</button>
-            </div>
-          </div>
-          <div class="card class-card">
-            <div class="row-between">
-              <span class="tag-pill">免费学习 · 闭环实操</span>
-            </div>
-            <h3>从学习到服务的闭环实操</h3>
-            <p class="muted">了解产品销售闭环与工具协同的实操步骤，并可就学习和体验流程提出问题。</p>
-            <div class="card-foot">
-              <span>先咨询课程安排</span>
-              <button class="text-link" onclick="openQrModal('免费学习')">免费学习 →</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
     <!-- 创始人信任条 -->
-    <div class="founder-strip section-light reveal"><div class="container">
+    <div class="founder-strip section-light reveal" id="trust"><div class="container">
       <div class="founder-card">
         <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
         <div class="founder-main">
           <div class="sec-kicker">创始人故事</div>
           <h2>链客云光哥：20年实体经营后，把教训做成系统</h2>
-          <p>从实体建材到 AI+私域，链客云的方法论不是坐在办公室里想出来的——它来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。</p>
+          <p>从实体建材到 AI+私域，链客云的方法论不是坐在办公室里想出来的——它来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。这是脱敏复盘，只记录过程与改法，不代表任何人的经营结果。</p>
           <div class="founder-actions" style="margin-top:16px;">
             <a class="btn" href="/insights/founder-story-ai-private-domain">读链客云光哥自述</a>
             <a class="text-link" href="/insights/39-boxes-lesson-private-domain">39箱货的教训 →</a>
@@ -533,143 +466,44 @@ function renderHomePage(settings, articles) {
       </div>
     </div></div>
 
-    <!-- 产品板块：是什么 / 适合谁 / 体验规则 / 与工具的关系 -->
-    <section id="product" class="reveal"><div class="container">
-      <div class="sec-head">
-        <div class="sec-kicker">产品先讲清楚</div>
-        <h2 class="sec-title">${product.name}：先了解，再决定</h2>
-        <p class="sec-desc">不绕弯子：产品是什么、适合谁、怎么体验、工具在其中做什么，一次说清。</p>
-      </div>
-      <div class="product-grid">
-        <article class="card"><div class="tag-pill">产品是什么</div><h3>学习、体验与服务跟进</h3><p class="muted">${product.intro}</p></article>
-        <article class="card"><div class="tag-pill">适合谁</div><h3>先验证，再投入</h3><p class="muted">${product.audience}</p></article>
-        <article class="card"><div class="tag-pill">体验规则</div><h3>规则确认后再申请</h3><p class="muted">${product.rules}</p><div class="card-foot"><span>先咨询，再申请</span><button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button></div></article>
-        <article class="card"><div class="tag-pill">与工具的关系</div><h3>产品是核心，工具是辅助</h3><p class="muted">${product.tools}</p><div class="card-foot"><span>工具为流程服务</span><a class="text-link" href="#tools">看看工具怎么配合 →</a></div></article>
-      </div>
-      <div class="faq-list" style="margin-top:18px;">
-        <details class="faq-item"><summary>四籽油多少钱一瓶？买多有优惠吗？</summary><p>零售价四档：单瓶 286 元/瓶，3 瓶装 220 元/瓶，24 瓶装 190 元/瓶，48 瓶装 160 元/瓶。先体验、再按实际需求决定买多少，不建议未验证需求前大量备货；具体规格与活动以正式产品资料为准。</p></details>
-        <details class="faq-item"><summary>买了能退货吗？</summary><p>购买后一个月内可申请退货，具体流程、产品状态要求与运费承担以实际售后政策为准。购买前请先确认规格、价格与售后规则，有疑问添加官方微信咨询链客云光哥。</p></details>
-      </div>
-    </div></section>
-
-    <!-- 信任信号：脱敏经历复盘，只写过程 -->
-    <section id="trust" class="reveal"><div class="container">
-      <div class="sec-head">
-        <div class="sec-kicker">经历复盘</div>
-        <h2 class="sec-title">不讲神话，只讲走过的弯路</h2>
-        <p class="sec-desc">以下为创始人经历的脱敏复盘，只记录过程与改法，不涉及他人隐私，也不代表任何人的经营结果。</p>
-      </div>
-      <div class="case-grid">
-        <article class="card">
-          <div class="tag-pill">复盘一 · 39箱货的教训</div>
-          <h3>先验证需求，再决定备多少货</h3>
-          <ul class="case-steps">
-            <li>冲动进货后销量跟不上，库存压在家里，团队信心也受影响。</li>
-            <li>复盘发现问题不在努力程度，而在没先验证真实需求就投入。</li>
-            <li>改法写进链客云流程：先学习、先小范围体验与记录反馈，再按实际需求决定。</li>
-          </ul>
-          <div class="card-foot"><span>过程复盘</span><a class="text-link" href="/insights/39-boxes-lesson-private-domain">读完整复盘 →</a></div>
-        </article>
-        <article class="card">
-          <div class="tag-pill">复盘二 · 从跑市场到线上承接</div>
-          <h3>把重复讲解，搬到线上流程里</h3>
-          <ul class="case-steps">
-            <li>多年实体经营靠线下奔波与反复口头介绍，时间被路途和重复沟通占满。</li>
-            <li>把产品资料、常见问题与答疑整理成内容和线上流程，先让用户自愿了解。</li>
-            <li>AI 工具辅助内容与答疑准备，人工负责核实信息与后续服务。</li>
-          </ul>
-          <div class="card-foot"><span>过程复盘</span><a class="text-link" href="/insights/founder-story-ai-private-domain">读创始人故事 →</a></div>
-        </article>
-      </div>
-    </div></section>
-
-    <!-- 为闭环提供支持的工具 -->
+    <!-- 工具只保留一个主展示：智讯云播真实界面 + 两个辅助能力 -->
     <section id="tools"><div class="container">
       <div class="sec-head reveal">
         <div class="sec-kicker">工具支持</div>
         <h2 class="sec-title">把重复工作交给工具，把重要服务留给人</h2>
-        <p class="sec-desc">先看清楚每个工具实际做什么，再决定是否适合自己。</p>
+        <p class="sec-desc">产品是核心，工具是辅助。先看清每个工具实际做什么，再决定是否适合自己。</p>
       </div>
       <div class="story-row reveal">
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>话术改写 · 逐段生成</span></div>
+          <div class="shot-phone"><img src="${heroShot}" alt="智讯云播话术改写界面" width="390" height="780" loading="lazy" /></div></div>
         <div>
-          <div class="story-num">工具 01 · AI 员工</div>
-          <h3>让内容准备更有章法</h3>
-          <p class="muted">围绕产品资料和经过确认的业务知识整理内容草稿，帮助团队减少重复准备；发布前仍应由负责人核对事实和表达。</p>
-          <ul class="story-points"><li>把常见问题整理成可复用的内容</li><li>按流程准备图文或视频脚本</li><li>重要信息由人工审核确认</li></ul>
-        </div>
-        <div class="shot-frame">
-          <div class="shot-bar"><i></i><i></i><i></i><span>话术改写 · 逐段生成</span></div>
-          <div class="shot-phone"><img src="${heroShot}" alt="智讯云播话术改写界面" width="390" height="780" loading="lazy" /></div>
-        </div>
-      </div>
-      <div class="story-row reveal">
-        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>弹幕采集 · 只填链接</span></div>
-          <div class="shot-phone"><img src="/public/shots/danmaku.svg" alt="智讯云播弹幕采集界面" width="390" height="780" loading="lazy" /></div></div>
-        <div>
-          <div class="story-num">工具 02 · 智讯云播</div>
+          <div class="story-num">智讯云播 · AI 直播助播</div>
           <h3>让直播答疑更有准备</h3>
           <p class="muted">提前整理常见问题和产品资料，直播时按标准流程回应；涉及个人健康或具体效果的问题，不替代专业诊疗，转由合适人员处理。</p>
           <ul class="story-points"><li>预先准备常见问题与回答</li><li>提示需要人工确认的敏感问题</li><li>按实际产品能力选择使用方式</li></ul>
           <p style="margin-top:16px;"><a class="btn btn-primary" href="/download">下载智讯云播</a> <a class="text-link" href="/download#trial">联系光哥免费试用 →</a></p>
         </div>
       </div>
-      <div class="story-row single reveal">
-        <div>
-          <div class="story-num">工具 03 · 链客云服务跟进</div>
-          <h3>把客户问题和后续服务接起来</h3>
-          <p class="muted">在用户主动咨询或同意联系后，按需求提供资料、答疑和售后跟进；不以无差别群发或强迫购买代替服务。</p>
-          <ul class="story-points"><li>按用户主动选择的主题提供资料</li><li>记录问题，必要时转人工处理</li><li>尊重用户意愿和联系偏好</li></ul>
-        </div>
+      <div class="grid-2">
+        <article class="card"><div class="tag-pill">AI 员工</div><h3>让内容准备更有章法</h3><p class="muted">围绕产品资料和经过确认的业务知识整理内容草稿，发布前由负责人核对事实和表达。</p></article>
+        <article class="card"><div class="tag-pill">链客云服务跟进</div><h3>把客户问题接起来</h3><p class="muted">在用户主动咨询或同意联系后提供资料、答疑和售后跟进，不以无差别群发或强迫购买代替服务。</p></article>
       </div>
     </div></section>
 
-    <!-- 私域承接：把体验、答疑与售后服务接起来 -->
-    <section id="private-domain" class="reveal">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">链客云 · 线上承接</div>
-          <h2 class="sec-title">从产品了解，到体验反馈与持续服务</h2>
-          <p class="sec-desc">私域、社群、AI名片和线上会议都服务于同一件事：让用户自愿了解、申请体验、提问并获得后续支持。工具用于辅助流程，不替代人工判断。</p>
-        </div>
-        <div class="ring-grid">
-          <div class="card ring-card"><div class="ring-num">环 01 · 私域</div><h3>让学习与产品信息有入口</h3><p class="muted">用户可以主动了解免费学习安排、产品资料和体验申请方式，减少线下逐一介绍。</p></div>
-          <div class="card ring-card"><div class="ring-num">环 02 · 社群</div><h3>用学习社群持续答疑</h3><p class="muted">按主题分享学习内容、产品说明与实际活动规则；不把进群或购买设为学习前提。</p></div>
-          <div class="card ring-card"><div class="ring-num">环 03 · AI名片</div><h3>让工具辅助接待与整理</h3><p class="muted">AI员工和知识库可辅助整理高频问题与内容草稿；重要产品信息由负责人核实后再回复。</p></div>
-          <div class="card ring-card"><div class="ring-num">环 04 · 线上会议</div><h3>用线上交流说明流程</h3><p class="muted">公开课或线上答疑用于讲清学习、产品体验和服务方式；场次与报名</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 方法论专栏 -->
+    <!-- 方法论与知识库合并：首页只放3篇，其余进知识库 -->
     <section id="methodology" class="section-light reveal">
+      <span id="insights" class="anchor-offset" aria-hidden="true"></span>
       <div class="container">
         <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div>
             <div class="sec-kicker">链客云方法论</div>
             <h2 class="sec-title">先把经营想清楚，再谈工具</h2>
-            <p class="sec-desc">创始人故事、真实教训与私域经营框架——这是链客云系统背后的判断标准，只讲可长期执行的方法。</p>
+            <p class="sec-desc">首页只放三篇代表作：真实教训、经营方法、产品使用问题。完整文章都在实操知识库。</p>
           </div>
           <a href="/insights" class="text-link">进入知识库 →</a>
         </div>
         <div class="grid-3">
-          ${methodCardsHtml}
-        </div>
-      </div>
-    </section>
-
-    <!-- GEO 知识库最新文章 -->
-    <section id="insights" class="reveal">
-      <div class="container">
-        <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
-          <div>
-            <div class="sec-kicker">学习与经营参考</div>
-            <h2 class="sec-title">从产品了解，到内容和服务实操</h2>
-            <p class="sec-desc">这里整理产品、直播答疑与私域服务的实操内容，帮助你在学习、体验和后续跟进时快速查找资料。</p>
-          </div>
-          <a href="/insights" class="text-link">查看全部文章 →</a>
-        </div>
-        <div class="grid-3">
-          ${articleCardsHtml}
+          ${homeArticleCardsHtml}
         </div>
       </div>
     </section>

@@ -38,23 +38,25 @@ test('PR B 署名统一链客云光哥，全站不出现全名', () => {
   assert.strictEqual(scrubFounderName(`${FULL_NAME}（光哥）`), '链客云光哥');
 });
 
-test('PR B 创始人信任条配照片（宽高防 CLS）', () => {
+test('PR1 创始人信任条用选定客厅站立照（4:5、宽高防 CLS、后台可覆盖）', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('src="/public/founder.svg"'));
   assert.ok(h.includes('alt="链客云光哥" width="640" height="800"'));
   const svg = fs.readFileSync(path.join(__dirname, '..', 'public', 'founder.svg'), 'utf8');
   assert.ok(svg.includes('width="640" height="800"'));
   assert.ok(svg.length < 120 * 1024, `创始人图体积 ${svg.length}`);
+  const custom = renderHomePage({ ...settings, founderPhotoUrl: '/custom-founder.jpg' }, []);
+  assert.ok(custom.includes('src="/custom-founder.jpg"'));
 });
 
-test('PR B 产品板块四问与信任复盘', () => {
+test('PR1 产品提前讲清四籽油/极睡与信任复盘', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('id="product"'));
-  for (const k of ['产品是什么', '适合谁', '体验规则', '与工具的关系']) assert.ok(h.includes(k), k);
+  for (const k of ['四籽油', '极睡', '286 元/瓶', '220 元/瓶', '190 元/瓶', '160 元/瓶', '适合谁', '体验规则', '购买后一个月内可申请退货', '食品不能代替药品']) assert.ok(h.includes(k), k);
+  assert.ok(h.indexOf('id="product"') < h.indexOf('id="journey"'), '产品应在四步路径之前');
   assert.ok(h.includes('id="trust"'));
   assert.ok(h.includes('39箱货的教训'));
   assert.ok(h.includes('脱敏复盘'));
-  // 后台可配置文案生效
   const custom = renderHomePage({ ...settings, productName: '示例产品', productIntro: '示例介绍' }, []);
   assert.ok(custom.includes('示例产品') && custom.includes('示例介绍'));
 });

@@ -19,21 +19,22 @@ test('首页创始人信任条：履历一句 + 自述/39箱入口', () => {
   assert.ok(h.includes('/insights/39-boxes-lesson-private-domain'));
 });
 
-test('私域四环叙事齐全', () => {
+test('私域四环合并进四步路径，不再单独堆卡', () => {
   const h = renderHomePage(settings, articles);
-  for (const k of ['环 01 · 私域', '环 02 · 社群', '环 03 · AI名片', '环 04 · 线上会议']) {
+  for (const k of ['私域、社群、AI名片和线上会议', 'id="private-domain"']) {
     assert.ok(h.includes(k), k);
   }
 });
 
-test('方法论区展示6篇且与GEO区区分', () => {
+test('方法论与知识库合并，首页最多展示3篇', () => {
   const h = renderHomePage(settings, articles);
   assert.ok(h.includes('id="methodology"') && h.includes('先把经营想清楚'));
-  for (const a of CONTENT_ARTICLES) assert.ok(h.includes(`/insights/${a.slug}`), a.slug);
-  const methodPart = h.split('id="methodology"')[1].split('id="insights"')[0];
-  assert.ok(!methodPart.includes('GEO系统文'));
-  const geoPart = h.split('id="insights"')[1].split('id="faq"')[0];
-  assert.ok(geoPart.includes('GEO系统文'));
+  assert.ok(h.includes('id="insights"'));
+  assert.equal((h.match(/insight-card/g) || []).length, 3);
+  for (const slug of ['39-boxes-lesson-private-domain', 'private-domain-1-0-2-0', 'product-usage-faq']) {
+    assert.ok(h.includes(`/insights/${slug}`), slug);
+  }
+  assert.ok(h.includes('href="/insights"'));
 });
 
 test('新人FAQ五问可见且同步FAQ Schema，口径合规', () => {
