@@ -77,7 +77,7 @@ test('种子幂等注入：已有站点补齐 6 篇，编辑/删除不被覆盖�
 });
 
 test('GEO 同步：llms.txt 与 sitemap 含新文章', () => {
-  const settings = { domain: 'lky.example.cn', protocol: 'https', companyName: '智讯网络科技有限公司', siteTitle: '链客云', founderName: '曾建光（光哥）', wechatId: 'LKYSYS001', wechatName: '链客云光哥', communityApp: '社群', afternoonClass: 'a', eveningClass: 'b' };
+  const settings = { domain: 'lky.example.cn', protocol: 'https', companyName: '智讯网络科技有限公司', siteTitle: '链客云', founderName: '链客云光哥', wechatId: 'LKYSYS001', wechatName: '链客云光哥', communityApp: '社群', afternoonClass: 'a', eveningClass: 'b' };
   const llms = geo.generateLlmsTxt(settings, CONTENT_ARTICLES);
   const sm = geo.generateSitemapXml(settings, CONTENT_ARTICLES);
   for (const slug of EXPECTED_SLUGS) {
