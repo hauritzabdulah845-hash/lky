@@ -546,6 +546,10 @@ function renderHomePage(settings, articles) {
         <article class="card"><div class="tag-pill">体验规则</div><h3>规则确认后再申请</h3><p class="muted">${product.rules}</p><div class="card-foot"><span>先咨询，再申请</span><button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button></div></article>
         <article class="card"><div class="tag-pill">与工具的关系</div><h3>产品是核心，工具是辅助</h3><p class="muted">${product.tools}</p><div class="card-foot"><span>工具为流程服务</span><a class="text-link" href="#tools">看看工具怎么配合 →</a></div></article>
       </div>
+      <div class="faq-list" style="margin-top:18px;">
+        <details class="faq-item"><summary>四籽油多少钱一瓶？买多有优惠吗？</summary><p>零售价四档：单瓶 286 元/瓶，3 瓶装 220 元/瓶，24 瓶装 190 元/瓶，48 瓶装 160 元/瓶。先体验、再按实际需求决定买多少，不建议未验证需求前大量备货；具体规格与活动以正式产品资料为准。</p></details>
+        <details class="faq-item"><summary>买了能退货吗？</summary><p>购买后一个月内可申请退货，具体流程、产品状态要求与运费承担以实际售后政策为准。购买前请先确认规格、价格与售后规则，有疑问添加官方微信咨询链客云光哥。</p></details>
+      </div>
     </div></section>
 
     <!-- 信任信号：脱敏经历复盘，只写过程 -->
@@ -675,7 +679,7 @@ function renderHomePage(settings, articles) {
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">新人先问清楚</div>
-          <h2 class="sec-title">开始之前，先把这五件事问明白</h2>
+          <h2 class="sec-title">开始之前，先把这九件事问明白</h2>
         </div>
         <div class="faq-list">
           <details class="faq-item"><summary>我微信好友不多，能开始吗？</summary><p>可以先从免费学习开始，了解产品资料、申请规则和工具流程。是否适合继续经营，可按自己的时间、预算和意愿评估。</p></details>
@@ -683,6 +687,10 @@ function renderHomePage(settings, articles) {
           <details class="faq-item"><summary>要不要出门跑市场、开口推销？</summary><p>经营方向是减少线下奔波和重复介绍：可用内容、社群、线上答疑与 AI 工具辅助流程。但这不代表完全不用沟通，产品说明、实际答疑和售后仍需要人工负责。</p></details>
           <details class="faq-item"><summary>AI名片是什么？</summary><p>AI名片是链客云四环中的线上介绍与咨询入口，可用于让用户了解资料或提交问题。具体功能和接待方式见产品说明。</p></details>
           <details class="faq-item"><summary>新人第一步应该做什么？</summary><p>先免费学习，了解产品信息、体验申请规则和服务流程；再结合自己的情况判断是否申请体验或继续合作。AI员工、智讯云播与链客云都是辅助环节。</p></details>
+          <details class="faq-item"><summary>我不会讲产品，能学吗？</summary><p>能。链客云不要求人人当讲师：先跟着公开课把产品资料和服务流程听懂，专业介绍由标准化素材、社群和线上会议承接，你负责真诚连接、陪听和跟进。学不会硬讲没关系，先把一套动作做熟。</p></details>
+          <details class="faq-item"><summary>每天具体做什么？</summary><p>日常动作很朴素：给好友打标签分类、用统一素材做有针对性的触达、邀请感兴趣的人参加线上会议、陪听答疑、跟进体验反馈。遵守微信规则，不无差别群发、不骚扰，客户自愿了解再往下走。</p></details>
+          <details class="faq-item"><summary>为什么要给好友打标签？</summary><p>打标签是为了精准分类、避免无差别打扰：不同的人关心的问题不一样，分好类才能把合适的资料发给合适的人。标签经营得越细，沟通越省力，客户也越不反感。</p></details>
+          <details class="faq-item"><summary>为什么先送体验、再谈合作？</summary><p>食品不能夸大宣传，讲得再好不如自己先体验。先按规则申请体验、了解产品资料和服务流程，再自主决定是否购买或合作；体验范围与申请条件以具体活动说明为准。</p></details>
         </div>
       </div>
     </section>
