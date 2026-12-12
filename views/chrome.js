@@ -1,0 +1,175 @@
+// 全站统一页眉/页脚：首页、下载、知识库、文章、隐私页共用，避免导航与主体信息各写一份。
+const { escapeHtml } = require('../lib/markdown');
+const { BASE_CSS } = require('./design');
+const { baseUrl } = require('../lib/geo');
+
+const NAV_ITEMS = [
+  { key: 'journey', label: '闭环怎么跑', anchor: '#journey' },
+  { key: 'classes', label: '免费学习', anchor: '#classes' },
+  { key: 'product', label: '产品体验', anchor: '#product' },
+  { key: 'tools', label: '工具支持', anchor: '#tools' },
+  { key: 'download', label: '下载', href: '/download' },
+  { key: 'insights', label: '实操知识库', href: '/insights' }
+];
+
+function clean(value) {
+  return String(value || '').trim();
+}
+
+function navHref(item, current) {
+  if (item.href) return item.href;
+  return current === 'home' ? item.anchor : `/${item.anchor}`;
+}
+
+function renderSiteHeader(settings, options = {}) {
+  const current = options.current || '';
+  const actionHtml = options.actionHtml || '<a class="btn btn-primary" href="/#classes">免费学习</a>';
+  const links = NAV_ITEMS.map(item => {
+    const currentAttr = item.key === current ? ' aria-current="page"' : '';
+    return `<a href="${navHref(item, current)}"${currentAttr}>${item.label}</a>`;
+  }).join('');
+  const mobileLinks = [
+    ...NAV_ITEMS.map(item => {
+      const label = item.key === 'download' ? '下载智讯云播' : item.label;
+      const currentAttr = item.key === current ? ' aria-current="page"' : '';
+      return `<a href="${navHref(item, current)}"${currentAttr}>${label}</a>`;
+    }),
+    `<a href="${current === 'home' ? '#faq' : '/#faq'}">常见问题</a>`
+  ].join('');
+
+  return `<header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand"><span class="brand-dot"></span><span>${escapeHtml(settings.siteTitle)}</span></a>
+      <nav class="nav-links" aria-label="主导航">${links}</nav>
+      <div class="nav-actions">
+        ${actionHtml}
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" onclick="toggleMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">${mobileLinks}</nav>
+  </header>`;
+}
+
+const SITE_CHROME_SCRIPT = `<script>
+    function toggleMenu() {
+      const nav = document.getElementById('mobileNav');
+      const btn = document.getElementById('menuBtn');
+      if (!nav || !btn) return;
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.querySelectorAll('#mobileNav a').forEach(a => a.addEventListener('click', () => {
+      const nav = document.getElementById('mobileNav');
+      const btn = document.getElementById('menuBtn');
+      if (nav) nav.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }));
+  </script>`;
+
+function renderSiteFooter(settings, options = {}) {
+  const current = options.current || '';
+  const companyAddress = clean(settings.companyAddress);
+  const icpNumber = clean(settings.icpNumber);
+  const publicSecurityNumber = clean(settings.publicSecurityNumber);
+  const contactPhone = clean(settings.contactPhone);
+  const contactEmail = clean(settings.contactEmail);
+  const phoneHref = contactPhone.replace(/[^\d+]/g, '');
+  const emailIsValid = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contactEmail);
+  const companyItems = [
+    `<span>运营主体：${escapeHtml(settings.companyName)}</span>`,
+    companyAddress ? `<span>地址：${escapeHtml(companyAddress)}</span>` : '',
+    icpNumber ? `<span>${escapeHtml(icpNumber)}</span>` : '',
+    publicSecurityNumber ? `<span>${escapeHtml(publicSecurityNumber)}</span>` : '',
+    contactPhone ? `<span>联系电话：${phoneHref ? `<a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(contactPhone)}</a>` : escapeHtml(contactPhone)}</span>` : '',
+    contactEmail ? `<span>联系邮箱：${emailIsValid ? `<a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a>` : escapeHtml(contactEmail)}</span>` : '',
+    settings.wechatId ? `<span>官方微信：${escapeHtml(settings.wechatName || '链客云光哥')}（${escapeHtml(settings.wechatId)}）</span>` : ''
+  ].filter(Boolean).join('');
+  const footerLinks = [
+    ['home', '/', '首页'],
+    ['download', '/download', '下载智讯云播'],
+    ['insights', '/insights', '实操知识库'],
+    ['privacy', '/privacy', '隐私政策']
+  ].map(([key, href, label]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+
+  return `<footer>
+    <div class="container">
+      ${options.disclaimer ? `<p class="disclaimer">${options.disclaimer}</p>` : ''}
+      <div class="footer-company">${companyItems}</div>
+      <div class="footer-inner">
+        <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
+        <nav class="row" aria-label="页脚导航">${footerLinks}</nav>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function renderPrivacyPage(settings) {
+  const contactPhone = clean(settings.contactPhone);
+  const contactEmail = clean(settings.contactEmail);
+  const contactParts = [
+    settings.wechatId ? `官方微信 ${escapeHtml(settings.wechatName || '链客云光哥')}（${escapeHtml(settings.wechatId)}）` : '',
+    contactPhone ? `联系电话 ${escapeHtml(contactPhone)}` : '',
+    contactEmail ? `联系邮箱 ${escapeHtml(contactEmail)}` : ''
+  ].filter(Boolean);
+  const contactText = contactParts.length ? contactParts.join('；') : '本站页脚公布的官方联系方式';
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私政策 — ${escapeHtml(settings.siteTitle)}</title>
+  <meta name="description" content="${escapeHtml(settings.companyName)}隐私政策：说明本站浏览统计、本地会话标识、微信联系、安卓包下载与后台登录 Cookie 的实际处理方式。" />
+  <link rel="canonical" href="${baseUrl(settings)}/privacy" />
+  <style>${BASE_CSS}
+    .privacy-main{max-width:860px;padding-top:44px;padding-bottom:56px}
+    .privacy-main h1{font-size:clamp(28px,4vw,40px);line-height:1.25;margin-bottom:12px}
+    .privacy-main h2{font-size:21px;margin:30px 0 10px;color:#fff}
+    .privacy-main p,.privacy-main li{color:var(--text-3);font-size:16px;line-height:1.85}
+    .privacy-main ul{margin:8px 0 8px 22px}
+    .privacy-lead{color:var(--muted);margin-bottom:24px}
+    .privacy-card{padding:clamp(20px,4vw,36px)}
+    .privacy-card a{color:var(--cyan);font-weight:600}
+  </style>
+  ${settings.customAnalyticsScript || ''}
+</head>
+<body>
+  ${renderSiteHeader(settings, { current: 'privacy' })}
+  <main class="container privacy-main">
+    <div class="tag-pill mb-3">隐私政策</div>
+    <h1>我们如何处理你的信息</h1>
+    <p class="privacy-lead">运营主体：${escapeHtml(settings.companyName)}。本页按本站当前实际功能说明，不把没有发生的数据处理写进来。</p>
+    <article class="card privacy-card">
+      <h2>1. 浏览统计与本地会话标识</h2>
+      <p>你浏览首页、知识库和文章时，本站会在浏览器 localStorage 中保存一个随机生成的会话标识（键名为 <code>zhixun_sid_v1</code>），用于区分同一浏览器的一次访问会话；知识库和文章页会读取这个标识，如不存在则以匿名标识上报。</p>
+      <p>本站记录的统计事件包括访问时间、会话标识、事件类型、页面路径、页面或动作标签、来源标记、设备类型（手机/电脑），以及首页可能上报的滚动和停留信息。点击打开微信二维码、复制微信号等动作也可能被记录，用于了解哪些内容和入口真正被使用。</p>
+      <p>你可以在浏览器设置中清除本站的本地存储；清除后，下次访问会生成新的会话标识。</p>
+
+      <h2>2. 你主动联系我们时</h2>
+      <p>本站不通过网页表单收集姓名、手机号或身份证信息。页面提供官方微信二维码和微信号，只有你主动扫码、添加或复制后联系我们时，我们才会收到你在微信中发送的信息，并按免费学习、产品体验或智讯云播试用的沟通需要处理。</p>
+
+      <h2>3. 安卓包与官方下载域名</h2>
+      <p>智讯云播安卓安装包由官方下载域名 <strong>live.bfjzs.com</strong> 提供。点击下载、打开网页版或 PC 管理端后，你将进入该域名；安装 APP 后，APP 内的账号、权限和数据处理以产品内说明及开通时告知为准。下载前请确认浏览器地址属于该官方域名。</p>
+
+      <h2>4. 后台登录 Cookie</h2>
+      <p>普通访客浏览本站不需要登录。只有网站管理员登录后台时，本站才会设置名为 <code>zx_admin_token</code> 的登录 Cookie，用于保持后台会话；退出登录时会清除该 Cookie。</p>
+
+      <h2>5. 第三方统计代码</h2>
+      <p>本站管理员可以在后台配置第三方统计代码；如已启用，相关服务可能按其自身规则处理浏览信息。未配置时，本站只使用上述自有浏览统计。</p>
+
+      <h2>6. 查询、更正与删除</h2>
+      <p>如需查询、更正或删除你主动提供的信息，或对本政策有疑问，请通过${contactText}联系我们。我们会结合你提供的信息核对处理。</p>
+
+      <h2>7. 政策更新</h2>
+      <p>本站功能或数据处理方式变化时，我们会更新本页内容。下载、试用和产品体验的具体规则，仍以开通或申请时说明为准。</p>
+    </article>
+  </main>
+  ${renderSiteFooter(settings, { current: 'privacy' })}
+  ${SITE_CHROME_SCRIPT}
+</body>
+</html>`;
+}
+
+module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, SITE_CHROME_SCRIPT, NAV_ITEMS };

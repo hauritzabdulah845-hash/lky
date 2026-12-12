@@ -1,11 +1,12 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
+const { renderSiteHeader, renderSiteFooter, SITE_CHROME_SCRIPT } = require('./chrome');
 
 const SHARED_STYLES = BASE_CSS + `
   body {
     background:radial-gradient(800px 420px at 15% 0%,rgba(56,189,248,0.12),transparent 60%),var(--bg);
-    line-height:1.8; padding-bottom:64px;
+    line-height:1.8;
   }
   .nav-inner { min-height:60px; padding-top:8px; padding-bottom:8px; }
   .md-img{border-radius:12px;margin:16px 0}
@@ -126,15 +127,7 @@ function renderInsightsListPage(settings, articles) {
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
-      <div class="row">
-        <a href="/" class="btn nav-secondary">返回首页</a>
-        <a href="/#learning" class="btn btn-primary">免费学习</a>
-      </div>
-    </div>
-  </header>
+  ${renderSiteHeader(settings, { current: 'insights' })}
   <main class="container page-main">
     <div class="tag-pill mb-3">链客云光哥 · 实操分享</div>
     <h1 class="page-title">把私域做成生意，靠的是方法</h1>
@@ -142,6 +135,8 @@ function renderInsightsListPage(settings, articles) {
     ${filterBar}
     <div id="articleCards">${cards || '<div class="card">文章正在整理中，先去首页看看免费学习。</div>'}</div>
   </main>
+  ${renderSiteFooter(settings, { current: 'insights' })}
+  ${SITE_CHROME_SCRIPT}
   <script>
     fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:localStorage.getItem('zhixun_sid_v1')||'anon',type:'pageview',path:'/insights',label:'文章列表',device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
     document.querySelectorAll('.filter-btn').forEach(function(btn){btn.addEventListener('click',function(){
@@ -216,15 +211,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
 </head>
 <body>
   <div class="read-progress" id="readProgress" aria-hidden="true"></div>
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
-      <div class="row">
-        <a href="/insights" class="btn nav-secondary">全部文章</a>
-        <a href="/" class="btn btn-primary">返回官网首页</a>
-      </div>
-    </div>
-  </header>
+  ${renderSiteHeader(settings, { current: 'insights' })}
 
   <main class="container page-main">
     <div class="article-layout">
@@ -272,7 +259,8 @@ function renderArticleDetailPage(settings, article, articles = []) {
       </div>
     </div>
   </main>
-
+  ${renderSiteFooter(settings, { current: 'insights' })}
+  ${SITE_CHROME_SCRIPT}
   <script>
     const sid = localStorage.getItem('zhixun_sid_v1') || 'anon';
     fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid,type:'pageview',path:location.pathname,label:${JSON.stringify(article.title)},device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
