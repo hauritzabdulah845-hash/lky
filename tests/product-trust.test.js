@@ -38,13 +38,15 @@ test('PR B 署名统一链客云光哥，全站不出现全名', () => {
   assert.strictEqual(scrubFounderName(`${FULL_NAME}（光哥）`), '链客云光哥');
 });
 
-test('PR B 创始人信任条配照片（宽高防 CLS）', () => {
+test('PR1 创始人信任条用选定客厅站立照（4:5、宽高防 CLS、后台可覆盖）', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('src="/public/founder.svg"'));
   assert.ok(h.includes('alt="链客云光哥" width="640" height="800"'));
   const svg = fs.readFileSync(path.join(__dirname, '..', 'public', 'founder.svg'), 'utf8');
   assert.ok(svg.includes('width="640" height="800"'));
   assert.ok(svg.length < 120 * 1024, `创始人图体积 ${svg.length}`);
+  const custom = renderHomePage({ ...settings, founderPhotoUrl: '/custom-founder.jpg' }, []);
+  assert.ok(custom.includes('src="/custom-founder.jpg"'));
 });
 
 test('PR1 产品提前讲清四籽油/极睡与信任复盘', () => {
