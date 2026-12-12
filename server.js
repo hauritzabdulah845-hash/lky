@@ -10,6 +10,8 @@ const geo = require('./lib/geo');
 const { renderHomePage } = require('./views/home');
 const { renderInsightsListPage, renderArticleDetailPage } = require('./views/insights');
 const { renderAdminPage } = require('./views/admin');
+const { renderDownloadPage } = require('./views/download');
+const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -266,6 +268,10 @@ const server = http.createServer(async (req, res) => {
     // 3. Public SSR Pages
     if (pathname === '/' && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(settings, articles));
+    }
+    if ((pathname === '/download' || pathname === '/download/') && req.method === 'GET') {
+      const version = await getAppVersion();
+      return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(settings, version));
     }
     if (pathname === '/insights' && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderInsightsListPage(settings, articles));

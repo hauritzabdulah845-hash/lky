@@ -1,0 +1,380 @@
+// 智讯云播下载页 /download
+// 主推联系光哥免费试用；安卓下载直链最新包（版本信息服务端动态拉取，不写死）。
+const { escapeHtml } = require('../lib/markdown');
+const { baseUrl, KEYWORDS, safeJsonLd, BRAND } = require('../lib/geo');
+const { BASE_CSS } = require('./design');
+
+const SHOTS = [
+  { src: '/public/shots/live-control.svg', alt: '智讯云播新版直播中控界面', label: '直播中控 · 声波提词' },
+  { src: '/public/shots/script-rewrite.svg', alt: '智讯云播话术改写界面', label: '话术改写 · 逐段生成' },
+  { src: '/public/shots/voice-clone.svg', alt: '智讯云播音色克隆界面', label: '音色克隆 · 录 10–15 秒' },
+  { src: '/public/shots/danmaku.svg', alt: '智讯云播弹幕采集界面', label: '弹幕采集 · 只填链接' }
+];
+
+const FAQS = [
+  {
+    q: '下载智讯云播要不要钱？',
+    a: '下载和安装免费。联系链客云光哥开通免费试用后即可使用：试用期 14 天，含 2 小时直播时长、3 万合成字数、50 算力（正好克隆一个音色）、100 点数和 1 个试用直播位。试用规则以开通时说明为准。'
+  },
+  {
+    q: '免费试用怎么开通？',
+    a: '加链客云光哥微信，备注「免费试用」，光哥会帮你开通试用账号并说明使用方式。先试用、再决定，不要求先购买。'
+  },
+  {
+    q: 'iPhone 能不能用？',
+    a: 'iOS 暂无安装包，可用浏览器打开网页版 https://live.bfjzs.com/h5 使用；安卓手机下载 APP 体验最完整。'
+  },
+  {
+    q: '安装时提示未知应用或被拦截怎么办？',
+    a: '安卓从浏览器下载 APK 时，系统可能提示未知来源应用，这是正常的安全提醒。确认下载来自本页或官方下载页后，按系统提示允许本次安装即可；微信内打开时请点右上角用浏览器打开再下载。'
+  },
+  {
+    q: '弹幕互动支持哪些平台？',
+    a: '抖音直播间填入转发链接即可采集弹幕并按关键词规则回复；B站贴直播链接可采集；快手目前需电脑伴侣模式。各平台实际能力以产品说明和实测为准，不承诺所有平台都自动接通。'
+  }
+];
+
+function renderDownloadPage(settings, version) {
+  const v = version || {};
+  const apkUrl = escapeHtml(v.apkUrl || 'https://live.bfjzs.com/download');
+  const officialUrl = escapeHtml(v.officialUrl || 'https://live.bfjzs.com/download');
+  const versionText = v.ok && v.versionName
+    ? `当前版本 v${escapeHtml(v.versionName)}${v.versionCode ? `（${v.versionCode}）` : ''} · 安卓安装包`
+    : '安卓安装包 · 点击下载最新版';
+  const wx = escapeHtml(settings.wechatId);
+  const wxName = escapeHtml(settings.wechatName || BRAND.founder);
+  const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
+  const cloudShot = escapeHtml(settings.cloudLiveShotUrl || '/public/shots/live-control.svg');
+  const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
+  const companyAddress = escapeHtml((settings.companyAddress || '').trim());
+  const icpNumber = escapeHtml((settings.icpNumber || '').trim());
+  const canonical = `${baseUrl(settings)}/download`;
+
+  const jsonLd = safeJsonLd({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: '智讯云播',
+        alternateName: '智讯云播 AI助播系统',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Android, Web',
+        url: canonical,
+        downloadUrl: v.apkUrl || officialUrl,
+        ...(v.ok && v.versionName ? { softwareVersion: v.versionName } : {}),
+        publisher: { '@type': 'Organization', name: BRAND.company, url: baseUrl(settings) },
+        author: { '@type': 'Person', name: BRAND.founder },
+        description: '智讯云播是 AI 直播助播系统：无人值守开播、10–15 秒声音克隆、弹幕互动回复与话术改写。下载免费，联系链客云光哥开通 14 天免费试用。'
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: FAQS.map(f => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    ]
+  });
+
+  const shotsHtml = SHOTS.map(s => `
+          <figure class="shot-card">
+            <div class="shot-phone"><img src="${s.src}" alt="${s.alt}" width="390" height="780" loading="lazy" /></div>
+            <figcaption>${s.label}</figcaption>
+          </figure>`).join('');
+
+  const faqsHtml = FAQS.map(f => `
+          <details class="faq-item"><summary>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`).join('');
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>智讯云播下载 — 安卓 APP · 联系光哥免费试用 | ${escapeHtml(settings.siteTitle)}</title>
+  <meta name="description" content="下载智讯云播安卓 APP：无人值守开播、10–15 秒声音克隆、弹幕互动、话术改写。联系链客云光哥开通 14 天免费试用（2 小时直播、3 万字、50 算力）。iPhone 可用网页版。" />
+  <meta name="keywords" content="智讯云播下载,智讯云播APP,AI助播,声音克隆,${KEYWORDS}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="智讯云播下载 — 联系光哥免费试用" />
+  <meta property="og:description" content="安卓 APP 直链最新版，联系链客云光哥开通 14 天免费试用。" />
+  <meta property="og:url" content="${canonical}" />
+  <script type="application/ld+json">${jsonLd}</script>
+  <style>${BASE_CSS}
+    .nav-links { display:flex; align-items:center; gap:20px; font-size:15px; color:var(--muted); }
+    .nav-links a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color:var(--text); }
+    .menu-btn { display:none; width:44px; height:44px; border:1px solid var(--border); border-radius:var(--radius-md);
+      background:transparent; color:var(--text); cursor:pointer; align-items:center; justify-content:center; }
+    .menu-btn svg { width:22px; height:22px; }
+    .mobile-nav { display:none; flex-direction:column; padding:8px 20px 16px; border-top:1px solid var(--border); }
+    .mobile-nav a { padding:12px 4px; min-height:44px; display:flex; align-items:center; color:var(--text-2); }
+    .mobile-nav.open { display:flex; }
+    @media (max-width:900px){ .nav-links{display:none;} .menu-btn{display:inline-flex;} }
+    section { padding: clamp(48px, 8vw, 88px) 0; }
+    .eyebrow { display:inline-block; padding:5px 12px; border-radius:var(--radius-pill); font-size:13px; font-weight:600;
+      color:var(--cyan); background:rgba(56,189,248,0.12); margin-bottom:16px; }
+    h1 { font-size:clamp(36px,6vw,58px); line-height:1.15; letter-spacing:-0.02em; font-weight:800; }
+    .grad { background:var(--grad-accent); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-lead { color:var(--muted); font-size:17px; margin:18px 0 26px; max-width:34em; }
+    .hero-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr); gap:40px; align-items:center; }
+    @media (max-width:900px){ .hero-grid{grid-template-columns:minmax(0,1fr);} }
+    .logo-row { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+    .logo-mark { width:56px; height:56px; border-radius:16px; flex:none; display:flex; align-items:center; justify-content:center;
+      background:var(--grad-primary); box-shadow:var(--shadow-primary); }
+    .logo-mark svg { width:32px; height:32px; }
+    .logo-name { font-size:24px; font-weight:800; letter-spacing:.5px; }
+    .logo-sub { color:var(--muted); font-size:14px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+    .btn-lg { min-height:54px; padding:14px 28px; font-size:17px; border-radius:14px; }
+    .version-line { color:var(--muted); font-size:14px; margin-top:14px; }
+    .hero-stage { position:relative; display:flex; justify-content:center; padding:20px 0 6px; }
+    .hero-aurora { position:absolute; inset:-10% -6% auto; height:78%; pointer-events:none;
+      background:radial-gradient(52% 62% at 50% 38%, rgba(56,189,248,0.30), rgba(125,211,252,0.10) 55%, transparent 75%); filter:blur(6px); }
+    .phone-frame { position:relative; width:min(300px,78vw); border-radius:42px; padding:11px;
+      background:linear-gradient(160deg,#1e293b,#0b1120); border:1px solid rgba(148,197,255,0.35);
+      box-shadow:0 30px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14); }
+    .phone-frame::before { content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%);
+      width:96px; height:22px; border-radius:0 0 14px 14px; background:#0b1120; z-index:2; }
+    .phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:32px; background:#f3f7f5; }
+    .sec-kicker { color:var(--cyan); font-size:13px; font-weight:700; letter-spacing:.14em; margin-bottom:10px; }
+    .sec-title { font-size:clamp(28px,4vw,40px); line-height:1.25; letter-spacing:-0.01em; font-weight:750; margin-bottom:12px; }
+    .sec-desc { color:var(--muted); max-width:44em; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-4); margin-top:32px; }
+    @media (max-width:900px){ .grid-4{grid-template-columns:repeat(2,minmax(0,1fr));} }
+    @media (max-width:560px){ .grid-4{grid-template-columns:minmax(0,1fr);} }
+    .card h3 { font-size:19px; margin:10px 0 8px; }
+    .card p { color:var(--muted); font-size:15.5px; }
+    .shots-scroll { display:flex; gap:20px; overflow-x:auto; padding:28px 4px 14px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+    .shot-card { flex:0 0 auto; width:min(230px,68vw); scroll-snap-align:center; text-align:center; }
+    .shot-phone { border-radius:34px; padding:9px; background:linear-gradient(160deg,#1e293b,#0b1120);
+      border:1px solid rgba(148,197,255,0.30); box-shadow:0 22px 48px rgba(0,0,0,0.45); }
+    .shot-phone img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:26px; background:#f3f7f5; }
+    .shot-card figcaption { color:var(--muted); font-size:14px; margin-top:12px; }
+    .dl-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-4); margin-top:32px; }
+    @media (max-width:900px){ .dl-grid{grid-template-columns:minmax(0,1fr);} }
+    .dl-card { text-align:center; }
+    .dl-card .btn { margin-top:16px; }
+    .dl-qr { width:168px; height:168px; margin:14px auto 4px; background:#fff; border-radius:14px; padding:10px; }
+    .dl-qr img { width:100%; height:100%; object-fit:contain; }
+    .steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-4); margin-top:32px; }
+    @media (max-width:900px){ .steps{grid-template-columns:minmax(0,1fr);} }
+    .step-num { font-size:14px; font-weight:700; color:var(--cyan); }
+    .trial-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr); gap:36px; align-items:center; }
+    @media (max-width:900px){ .trial-grid{grid-template-columns:minmax(0,1fr);} }
+    .founder-row { display:flex; gap:20px; align-items:center; margin-bottom:20px; }
+    .founder-photo { width:112px; height:140px; flex:none; border-radius:18px; overflow:hidden; border:1px solid var(--border); }
+    .founder-photo img { width:100%; height:100%; object-fit:cover; object-position:top; }
+    .trial-points { list-style:none; margin:18px 0 24px; }
+    .trial-points li { padding:7px 0 7px 28px; position:relative; color:var(--text-2); }
+    .trial-points li::before { content:'✓'; position:absolute; left:0; color:var(--emerald); font-weight:800; }
+    .qr-card-white { background:#fff; color:#0f172a; border-radius:var(--radius-lg); padding:22px; text-align:center; max-width:320px; margin:0 auto; width:100%; }
+    .qr-card-white img { width:100%; height:auto; max-width:230px; object-fit:contain; border-radius:10px; display:block; margin:0 auto 10px; }
+    .qr-wx-id { font-weight:700; font-size:16px; }
+    .qr-wx-sub { color:#64748b; font-size:13.5px; margin-top:4px; }
+    .faq-list { display:grid; gap:12px; margin-top:28px; }
+    .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
+    .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
+    .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+    .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
+    footer { border-top:1px solid var(--border); padding:28px 0; margin-top:32px; font-size:14px; color:var(--muted); }
+    .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
+    .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
+    .disclaimer { font-size:13px; line-height:1.7; margin-bottom:14px; }
+    .text-link { color:var(--cyan); font-weight:600; }
+  </style>
+  ${settings.customAnalyticsScript || ''}
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand"><span class="brand-dot"></span><span>${escapeHtml(settings.siteTitle)}</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/#journey">闭环怎么跑</a>
+        <a href="/#classes">免费学习</a>
+        <a href="/#tools">工具支持</a>
+        <a href="/download" aria-current="page">下载</a>
+        <a href="/insights">实操知识库</a>
+      </nav>
+      <div class="row">
+        <a class="btn btn-primary" href="#trial">联系光哥免费试用</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" onclick="toggleMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
+      <a href="/">首页</a>
+      <a href="/#tools">工具支持</a>
+      <a href="/download" aria-current="page">下载智讯云播</a>
+      <a href="/insights">实操知识库</a>
+      <a href="#trial">联系光哥免费试用</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <div class="container hero-grid">
+        <div>
+          <div class="logo-row">
+            <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 1.5A4 4 0 0 0 6.5 19Z"/><path d="M12 12v7"/><path d="m9 16 3 3 3-3"/></svg></span>
+            <span><span class="logo-name">智讯云播</span><br /><span class="logo-sub">AI 直播助播系统 · 链客云配套工具</span></span>
+          </div>
+          <div class="eyebrow">安卓 APP 免费下载 · 联系光哥开通免费试用</div>
+          <h1>一个人，也能<span class="grad">稳稳开播</span></h1>
+          <p class="hero-lead">无人值守播话术、10–15 秒克隆自己的声音、弹幕自动回复、AI 改写话术。先下载装好，再联系链客云光哥开通 <strong>14 天免费试用</strong>，试明白了再决定。</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="${apkUrl}">下载安卓版</a>
+            <a class="btn btn-lg" href="#trial">联系光哥免费试用</a>
+          </div>
+          <p class="version-line">${versionText} · <a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a> · iPhone 请用<a class="text-link" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">网页版</a></p>
+        </div>
+        <div class="hero-stage">
+          <div class="hero-aurora" aria-hidden="true"></div>
+          <div class="phone-frame">
+            <img src="${cloudShot}" alt="智讯云播新版直播中控界面" width="390" height="780" fetchpriority="high" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="sec-kicker">核心功能</div>
+        <h2 class="sec-title">把直播里最耗人的四件事，交给系统</h2>
+        <div class="grid-4">
+          <article class="card"><div class="tag-pill">无人值守</div><h3>话术自动播</h3><p>提前排好话术顺序，系统按节奏播报、切品和暖场，你不用全程守在镜头前重复讲。</p></article>
+          <article class="card"><div class="tag-pill">声音克隆</div><h3>用自己的声音</h3><p>录 10–15 秒即可克隆音色，开播用自己的声音播话术；试用算力正好够克隆一个音色。</p></article>
+          <article class="card"><div class="tag-pill">弹幕互动</div><h3>问题有人接</h3><p>抖音填直播链接采集弹幕，按关键词规则自动回复，礼物自动感谢；敏感问题转人工确认。</p></article>
+          <article class="card"><div class="tag-pill">话术改写</div><h3>一段话变多版</h3><p>逐段改写、加变量，让同一套话术轮播不重样，减少重复感。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="sec-kicker">界面一览</div>
+        <h2 class="sec-title">新版浅色中控，手机上就能操作</h2>
+        <p class="sec-desc">左右滑动查看直播中控、话术改写、音色克隆与弹幕采集界面。</p>
+        <div class="shots-scroll">${shotsHtml}
+        </div>
+      </div>
+    </section>
+
+    <section id="get">
+      <div class="container">
+        <div class="sec-kicker">下载与入口</div>
+        <h2 class="sec-title">选你的设备，直接开始</h2>
+        <div class="dl-grid">
+          <article class="card dl-card">
+            <div class="tag-pill">安卓手机</div>
+            <h3>下载 APP</h3>
+            <p>${versionText}。微信内打开请先用浏览器打开本页再下载。</p>
+            <a class="btn btn-primary btn-lg" href="${apkUrl}">下载安卓版</a>
+            <div class="dl-qr"><img src="/public/download-qr.svg" alt="扫码打开智讯云播官方下载页" width="168" height="168" loading="lazy" /></div>
+            <p>电脑上看本页时，手机扫码下载</p>
+          </article>
+          <article class="card dl-card">
+            <div class="tag-pill">iPhone</div>
+            <h3>用网页版</h3>
+            <p>iOS 暂无安装包，用 Safari 或任意浏览器打开网页版即可使用，功能与 APP 一致。</p>
+            <a class="btn btn-lg" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">打开网页版</a>
+          </article>
+          <article class="card dl-card">
+            <div class="tag-pill">电脑</div>
+            <h3>PC 管理端</h3>
+            <p>在电脑上管理话术、音色、直播位与数据，适合开播前集中准备。</p>
+            <a class="btn btn-lg" href="https://live.bfjzs.com/" target="_blank" rel="noopener">打开 PC 管理端</a>
+            <p style="margin-top:14px;">备用：<a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a></p>
+          </article>
+        </div>
+        <div class="steps">
+          <article class="card"><div class="step-num">第 1 步</div><h3>下载安装</h3><p>点「下载安卓版」安装 APP；提示未知应用时，确认来源后允许本次安装。</p></article>
+          <article class="card"><div class="step-num">第 2 步</div><h3>联系光哥开通试用</h3><p>加微信备注「免费试用」，光哥帮你开通 14 天试用账号，并说明试用额度。</p></article>
+          <article class="card"><div class="step-num">第 3 步</div><h3>克隆声音开播</h3><p>录 10–15 秒克隆自己的音色，排好话术，填上直播链接即可开播。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="trial">
+      <div class="container trial-grid">
+        <div>
+          <div class="founder-row">
+            <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
+            <div>
+              <div class="sec-kicker">联系光哥</div>
+              <h2 class="sec-title" style="margin-bottom:6px;">免费试用，找链客云光哥开通</h2>
+              <p class="muted">不绕弯子：加微信备注「免费试用」，光哥亲自帮你开通和上手。</p>
+            </div>
+          </div>
+          <ul class="trial-points">
+            <li>试用期 14 天，含 1 个试用直播位</li>
+            <li>2 小时直播时长 + 3 万合成字数</li>
+            <li>50 算力，正好克隆一个自己的音色</li>
+            <li>100 点数，常用功能先试个遍</li>
+            <li>先试用再决定，不要求先购买</li>
+          </ul>
+          <div class="cta-row">
+            <button class="btn btn-primary btn-lg" type="button" onclick="copyWechat()">复制微信号：${wx}</button>
+            <a class="btn btn-lg" href="${apkUrl}">先下载安卓版</a>
+          </div>
+        </div>
+        <div class="qr-card-white">
+          <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
+          <div class="qr-wx-id">${wxName} · ${wx}</div>
+          <div class="qr-wx-sub">扫码添加，备注「免费试用」</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="sec-kicker">下载前先问清楚</div>
+        <h2 class="sec-title">常见问题</h2>
+        <div class="faq-list">${faqsHtml}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="disclaimer">说明：智讯云播为 AI 直播辅助工具，用于话术播报、声音克隆、弹幕回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以产品说明与实测为准。免费试用的期限与额度以开通时说明为准。</p>
+      <div class="footer-company">
+        <span>运营主体：${escapeHtml(settings.companyName)}</span>
+        ${companyAddress ? `<span>地址：${companyAddress}</span>` : ''}
+        ${icpNumber ? `<span>${icpNumber}</span>` : ''}
+      </div>
+      <div class="footer-inner">
+        <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
+        <div class="row">
+          <a href="/">首页</a>
+          <a href="/download" aria-current="page">下载智讯云播</a>
+          <a href="/insights">实操知识库</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const WECHAT_ID = ${JSON.stringify(settings.wechatId)};
+    function toggleMenu() {
+      const nav = document.getElementById('mobileNav');
+      const btn = document.getElementById('menuBtn');
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.querySelectorAll('#mobileNav a').forEach(a => a.addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.remove('open');
+      document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
+    }));
+    async function copyWechat() {
+      try { await navigator.clipboard.writeText(WECHAT_ID); alert('微信号已复制：' + WECHAT_ID + '，添加时备注「免费试用」'); }
+      catch { prompt('复制微信号，添加时备注「免费试用」', WECHAT_ID); }
+    }
+  </script>
+</body>
+</html>`;
+}
+
+module.exports = { renderDownloadPage, FAQS };
