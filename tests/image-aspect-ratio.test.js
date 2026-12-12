@@ -13,9 +13,9 @@ test('图片防变形：全局 img 保持比例', () => {
 
 test('图片防变形：Hero 与工具截图 contain 不裁字不拉伸', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('.hero-shot img { width:100%; height:auto; aspect-ratio:16/10; object-fit:contain;'));
+  assert.ok(h.includes('.phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top;'));
   assert.ok(h.includes('.shot-frame img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:contain;'));
-  assert.ok(h.includes('width="1200" height="750"'));
+  assert.ok(h.includes('width="390" height="780"'));
 });
 
 test('图片防变形：创始人照片顶部对齐、二维码原比例', () => {
@@ -27,7 +27,7 @@ test('图片防变形：创始人照片顶部对齐、二维码原比例', () =>
 
 test('图片防变形：后台给出推荐比例提示', () => {
   const a = renderAdminPage(settings);
-  assert.ok(a.includes('推荐 16:10，如 1200×750'));
+  assert.ok(a.includes('推荐竖屏 390×780'));
   assert.ok(a.includes('推荐 4:5 竖图，如 640×800'));
   assert.ok(a.includes('页面会按原比例显示、不拉伸'));
   assert.ok(a.includes('.qr-preview-box img { width:100%; height:auto; object-fit:contain;'));
