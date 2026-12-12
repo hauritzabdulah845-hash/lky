@@ -6,7 +6,7 @@ const { baseUrl } = require('../lib/geo');
 const NAV_ITEMS = [
   { key: 'journey', label: '闭环怎么跑', anchor: '#journey' },
   { key: 'classes', label: '免费学习', anchor: '#classes' },
-  { key: 'course', label: '新人第一课', href: '/course' },
+  { key: 'course', label: '音频课程', href: '/course' },
   { key: 'product', label: '产品体验', anchor: '#product' },
   { key: 'tools', label: '工具支持', anchor: '#tools' },
   { key: 'download', label: '下载', href: '/download' },
@@ -149,7 +149,7 @@ function renderSiteFooter(settings, options = {}) {
   const footerLinks = [
     ['home', '/', '首页'],
     ['download', '/download', '下载智讯云播'],
-    ['course', '/course', '新人第一课'],
+    ['course', '/course', '音频课程'],
     ['insights', '/insights', '实操知识库'],
     ['privacy', '/privacy', '隐私政策']
   ].map(([key, href, label]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');

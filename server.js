@@ -12,7 +12,7 @@ const { renderInsightsListPage, renderArticleDetailPage } = require('./views/ins
 const { renderAdminPage } = require('./views/admin');
 const { renderDownloadPage } = require('./views/download');
 const { renderPrivacyPage } = require('./views/chrome');
-const { renderCoursePage, safeAudioUrl } = require('./views/course');
+const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl, parseDurationSec, averageSlideStarts } = require('./views/course');
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 
@@ -21,7 +21,17 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 // 后台上传的音频放 data/uploads（部署保留 data/，不随代码覆盖丢失）
 const MEDIA_DIR = path.join(store.DATA_DIR, 'uploads');
 const AUDIO_MAX_BYTES = 120 * 1024 * 1024;
+const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+const COURSEWARE_MAX_BYTES = 50 * 1024 * 1024;
 const AUDIO_EXTS = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
+// /media/* 可服务的文件类型：音频 + 封面/课件图 + 课件文件
+const MEDIA_EXTS = {
+  ...AUDIO_EXTS,
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
+  '.ppt': 'application/vnd.ms-powerpoint',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+};
 const SESSIONS = new Map(); // token -> expireTimestamp
 
 const MIME = {
@@ -217,10 +227,10 @@ function resolvePublicFile(rel) {
   }
 }
 
-// /media/* 只服务 data/uploads 下的音频文件，realpath 防目录穿越与符号链接外逃
+// /media/* 只服务 data/uploads 下的音频/图片/课件文件，realpath 防目录穿越与符号链接外逃
 function resolveMediaFile(rel) {
   try {
-    if (!AUDIO_EXTS[path.extname(rel).toLowerCase()]) return null;
+    if (!MEDIA_EXTS[path.extname(rel).toLowerCase()]) return null;
     const root = fs.realpathSync(MEDIA_DIR);
     const file = fs.realpathSync(path.resolve(root, rel));
     const relative = path.relative(root, file);
@@ -240,7 +250,7 @@ function serveMedia(req, res, pathname) {
   if (!full || !stat || !stat.isFile()) {
     return send(req, res, 404, 'text/plain; charset=utf-8', 'Not Found');
   }
-  const contentType = AUDIO_EXTS[path.extname(full).toLowerCase()];
+  const contentType = MEDIA_EXTS[path.extname(full).toLowerCase()];
   const etag = '"' + stat.size + '-' + Math.floor(stat.mtimeMs) + '"';
   const baseHeaders = {
     'Content-Type': contentType,
@@ -286,21 +296,51 @@ function serveMedia(req, res, pathname) {
   return fs.createReadStream(full).pipe(res);
 }
 
-// 后台上传音频：原始文件流落盘 data/uploads，验扩展名+文件头+大小，成功后写入 settings
-function handleAudioUpload(req, res, settings) {
+// 删除站内上传文件：只删 data/uploads 内文件，且没有其他课程还在引用时才删
+function deleteMediaUrlIfUnreferenced(url, courses) {
+  const u = String(url || '');
+  if (!u.startsWith('/media/')) return;
+  const referenced = (courses || []).some(c =>
+    c.audioUrl === u || c.coverUrl === u || c.coursewareUrl === u ||
+    (Array.isArray(c.slides) && c.slides.some(sl => sl.url === u)));
+  if (referenced) return;
+  const file = resolveMediaFile(u.replace(/^\/media\//, ''));
+  if (file) { try { fs.unlinkSync(file); } catch {} }
+}
+
+// PPT 默认同步：按课程时长平均分配每页起始时间（round(index*duration/pages)）。
+// 用户手动改过时间点（slidesManualTimes）时手动值优先，不自动重算。
+function recalcAverageSlideTimes(course) {
+  if (!course || course.slidesManualTimes) return;
+  const slides = Array.isArray(course.slides) ? course.slides : [];
+  if (!slides.length) return;
+  const durationSec = parseDurationSec(course.duration);
+  if (!(durationSec > 0)) return; // 时长未知：前台拿到音频真实时长后运行时平均分配
+  const starts = averageSlideStarts(slides.length, durationSec);
+  slides.forEach((sl, i) => { sl.start = starts[i]; });
+}
+
+function courseMediaUrls(course) {
+  if (!course) return [];
+  return [course.audioUrl, course.coverUrl, course.coursewareUrl,
+    ...(Array.isArray(course.slides) ? course.slides.map(sl => sl.url) : [])].filter(Boolean);
+}
+
+// 通用后台上传：原始文件流落盘 data/uploads，验扩展名+文件头+大小，成功回调 (url, size, ext)
+function handleMediaUpload(req, res, options, onSaved) {
   const rawName = safeDecode(String(req.headers['x-filename'] || ''));
   const ext = path.extname(rawName).toLowerCase();
-  if (!AUDIO_EXTS[ext]) {
+  if (!options.exts.includes(ext)) {
     req.resume();
-    return sendJson(req, res, 400, { ok: false, error: '只支持 mp3 / m4a / aac / wav / ogg 音频文件' });
+    return sendJson(req, res, 400, { ok: false, error: options.extError });
   }
   const declared = Number(req.headers['content-length'] || 0);
-  if (declared > AUDIO_MAX_BYTES) {
+  if (declared > options.maxBytes) {
     req.resume();
-    return sendJson(req, res, 413, { ok: false, error: '音频文件不能超过 120MB' });
+    return sendJson(req, res, 413, { ok: false, error: options.sizeError });
   }
   fs.mkdirSync(MEDIA_DIR, { recursive: true });
-  const tmpPath = path.join(MEDIA_DIR, `.tmp-audio-${crypto.randomBytes(8).toString('hex')}`);
+  const tmpPath = path.join(MEDIA_DIR, `.tmp-upload-${crypto.randomBytes(8).toString('hex')}`);
   const out = fs.createWriteStream(tmpPath);
   let size = 0;
   let head = Buffer.alloc(0);
@@ -310,11 +350,11 @@ function handleAudioUpload(req, res, settings) {
     if (failed) return;
     size += chunk.length;
     if (head.length < 16) head = Buffer.concat([head, chunk]).subarray(0, 16);
-    if (size > AUDIO_MAX_BYTES) {
+    if (size > options.maxBytes) {
       failed = true;
       out.destroy();
       cleanup();
-      sendJson(req, res, 413, { ok: false, error: '音频文件不能超过 120MB' });
+      sendJson(req, res, 413, { ok: false, error: options.sizeError });
       req.destroy();
       return;
     }
@@ -326,33 +366,143 @@ function handleAudioUpload(req, res, settings) {
     out.end(() => {
       if (size === 0) {
         cleanup();
-        return sendJson(req, res, 400, { ok: false, error: '音频文件为空，请重新选择文件上传' });
+        return sendJson(req, res, 400, { ok: false, error: '文件为空，请重新选择文件上传' });
       }
-      const detected = store.detectAudioType(head);
-      const allowed = { mp3: ['.mp3'], m4a: ['.m4a', '.aac'], aac: ['.aac'], wav: ['.wav'], ogg: ['.ogg'] };
-      if (!detected || !allowed[detected].includes(ext)) {
+      const finalExt = options.validateHead(head, ext);
+      if (!finalExt) {
         cleanup();
-        return sendJson(req, res, 400, { ok: false, error: '音频内容与扩展名不一致，请上传真实的 mp3/m4a/aac/wav/ogg 文件' });
+        return sendJson(req, res, 400, { ok: false, error: options.headError });
       }
-      const filename = `audio-course-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}${ext}`;
+      const filename = `${options.prefix}-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}${finalExt}`;
       const finalPath = path.join(MEDIA_DIR, filename);
       try {
         fs.renameSync(tmpPath, finalPath);
       } catch {
         cleanup();
-        return sendJson(req, res, 500, { ok: false, error: '音频保存失败，请稍后重试' });
+        return sendJson(req, res, 500, { ok: false, error: '文件保存失败，请稍后重试' });
       }
-      const url = `/media/${filename}`;
-      const previous = String(settings.audioCourseUrl || '');
-      store.saveSettings({ audioCourseUrl: url });
-      // 清理上一份站内上传的旧音频，避免 data/uploads 越积越大
-      if (previous.startsWith('/media/') && previous !== url) {
-        const oldFile = resolveMediaFile(previous.replace(/^\/media\//, ''));
-        if (oldFile) { try { fs.unlinkSync(oldFile); } catch {} }
-      }
-      return sendJson(req, res, 200, { ok: true, url, size });
+      onSaved(`/media/${filename}`, size, rawName);
     });
   });
+}
+
+// 后台上传音频到指定课程（无 courseId 时兼容旧版：绑定第一门课）
+function handleAudioUpload(req, res, settings, courseId) {
+  const courses = store.getCourses(settings);
+  const course = courseId ? courses.find(c => c.id === courseId) : courses[0];
+  if (!course) {
+    req.resume();
+    return sendJson(req, res, 404, { ok: false, error: '课程不存在，请先在音频课程管理里新增课程' });
+  }
+  handleMediaUpload(req, res, {
+    exts: Object.keys(AUDIO_EXTS),
+    maxBytes: AUDIO_MAX_BYTES,
+    prefix: 'audio-course',
+    extError: '只支持 mp3 / m4a / aac / wav / ogg 音频文件',
+    sizeError: '音频文件不能超过 120MB',
+    headError: '音频内容与扩展名不一致，请上传真实的 mp3/m4a/aac/wav/ogg 文件',
+    validateHead: (head, ext) => {
+      const detected = store.detectAudioType(head);
+      const allowed = { mp3: ['.mp3'], m4a: ['.m4a', '.aac'], aac: ['.aac'], wav: ['.wav'], ogg: ['.ogg'] };
+      return detected && allowed[detected].includes(ext) ? ext : null;
+    }
+  }, (url, size) => {
+    const previous = course.audioUrl;
+    course.audioUrl = url;
+    recalcAverageSlideTimes(course); // 换音频后按时长重算平均翻页（手动时间优先）
+    course.updatedAt = new Date().toISOString();
+    const saved = store.saveCourses(courses);
+    if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
+    return sendJson(req, res, 200, { ok: true, url, size, courseId: course.id });
+  });
+}
+
+// 后台上传封面图 / 课件图（kind=cover|slide），jpg/png/webp 单张 ≤10MB
+function handleCourseImageUpload(req, res, settings, courseId, kind) {
+  const courses = store.getCourses(settings);
+  const course = courses.find(c => c.id === courseId);
+  if (!course) {
+    req.resume();
+    return sendJson(req, res, 404, { ok: false, error: '课程不存在，请先保存课程再上传图片' });
+  }
+  if (!['cover', 'slide'].includes(kind)) {
+    req.resume();
+    return sendJson(req, res, 400, { ok: false, error: '图片类型不合法' });
+  }
+  handleMediaUpload(req, res, {
+    exts: ['.jpg', '.jpeg', '.png', '.webp'],
+    maxBytes: IMAGE_MAX_BYTES,
+    prefix: kind === 'cover' ? 'course-cover' : 'course-slide',
+    extError: '只支持 jpg / png / webp 图片',
+    sizeError: '图片不能超过 10MB',
+    headError: '图片内容不合法，请上传真实的 jpg/png/webp 图片',
+    validateHead: head => {
+      const detected = store.detectImageType(head);
+      return detected ? '.' + detected : null;
+    }
+  }, (url, size) => {
+    let previous = '';
+    let slide = null;
+    if (kind === 'cover') {
+      previous = course.coverUrl;
+      course.coverUrl = url;
+    } else {
+      slide = { id: 'slide-' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), url, start: null };
+      course.slides = [...(course.slides || []), slide];
+      recalcAverageSlideTimes(course); // 上传课件后自动按时长平均分配，无需逐页填时间
+    }
+    course.updatedAt = new Date().toISOString();
+    const saved = store.saveCourses(courses);
+    if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
+    return sendJson(req, res, 200, { ok: true, url, size, courseId: course.id, slide });
+  });
+}
+
+// 后台上传课件文件（pdf/ppt/pptx ≤50MB），前台提供查看/下载
+function handleCoursewareUpload(req, res, settings, courseId) {
+  const courses = store.getCourses(settings);
+  const course = courses.find(c => c.id === courseId);
+  if (!course) {
+    req.resume();
+    return sendJson(req, res, 404, { ok: false, error: '课程不存在，请先保存课程再上传课件' });
+  }
+  handleMediaUpload(req, res, {
+    exts: ['.pdf', '.ppt', '.pptx'],
+    maxBytes: COURSEWARE_MAX_BYTES,
+    prefix: 'courseware',
+    extError: '只支持 pdf / ppt / pptx 课件文件',
+    sizeError: '课件文件不能超过 50MB',
+    headError: '课件内容与扩展名不一致，请上传真实的 pdf/ppt/pptx 文件',
+    validateHead: (head, ext) => {
+      const detected = store.detectCoursewareType(head);
+      return detected && '.' + detected === ext ? ext : null;
+    }
+  }, (url, size, rawName) => {
+    const previous = course.coursewareUrl;
+    course.coursewareUrl = url;
+    course.coursewareName = path.basename(String(rawName || '')).slice(0, 160);
+    course.updatedAt = new Date().toISOString();
+    const saved = store.saveCourses(courses);
+    if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
+    return sendJson(req, res, 200, { ok: true, url, size, courseId: course.id, name: course.coursewareName });
+  });
+}
+
+// 解析时间点输入：秒数或 mm:ss / h:mm:ss，返回整数秒或 null
+function parseSlideStart(value) {
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 && value <= 6 * 3600 ? Math.floor(value) : undefined;
+  }
+  const s = String(value).trim();
+  if (/^\d+$/.test(s)) {
+    const n = Number(s);
+    return n <= 6 * 3600 ? n : undefined;
+  }
+  const m = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+  if (!m) return undefined;
+  const total = Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  return total <= 6 * 3600 ? total : undefined;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -424,7 +574,18 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(settings, version));
     }
     if ((pathname === '/course' || pathname === '/course/') && req.method === 'GET') {
-      return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(settings));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(settings, store.getCourses(settings)));
+    }
+    if (pathname.startsWith('/course/') && req.method === 'GET') {
+      const courseId = pathname.replace(/^\/course\//, '').replace(/\/$/, '');
+      const courses = store.getCourses(settings);
+      const course = courses.find(c => c.id === courseId && (c.published !== false || isAuthed(req)));
+      if (!course) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('课程不存在'));
+      // 前台详情浏览计数（「链客云光哥 · 创始人 · N 次浏览」）；后台预览不计数
+      const counted = course.published !== false && !isAuthed(req)
+        ? (store.incrementCourseViews(settings, course.id) || course)
+        : course;
+      return send(req, res, 200, 'text/html; charset=utf-8', renderCourseDetailPage(settings, counted, courses));
     }
     if ((pathname === '/privacy' || pathname === '/privacy/') && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(settings));
@@ -604,16 +765,8 @@ const server = http.createServer(async (req, res) => {
           apkSizeText: typeof body.apkSizeText === 'string' ? body.apkSizeText.trim().slice(0, 40) : (settings.apkSizeText || ''),
           apkUpdatedAt: typeof body.apkUpdatedAt === 'string' ? body.apkUpdatedAt.trim().slice(0, 40) : (settings.apkUpdatedAt || ''),
           apkMinAndroid: typeof body.apkMinAndroid === 'string' ? body.apkMinAndroid.trim().slice(0, 40) : (settings.apkMinAndroid || ''),
-          audioCourseTitle: typeof body.audioCourseTitle === 'string' ? body.audioCourseTitle.trim().slice(0, 120) : (settings.audioCourseTitle || ''),
-          audioCourseSubtitle: typeof body.audioCourseSubtitle === 'string' ? body.audioCourseSubtitle.trim().slice(0, 200) : (settings.audioCourseSubtitle || ''),
-          audioCourseDuration: typeof body.audioCourseDuration === 'string' ? body.audioCourseDuration.trim().slice(0, 20) : (settings.audioCourseDuration || ''),
-          audioCourseIntro: typeof body.audioCourseIntro === 'string' ? body.audioCourseIntro.trim().slice(0, 1000) : (settings.audioCourseIntro || ''),
-          audioCourseUrl: typeof body.audioCourseUrl === 'string' ? body.audioCourseUrl.trim().slice(0, 500) : (settings.audioCourseUrl || ''),
           customAnalyticsScript: body.customAnalyticsScript || ''
         };
-        if (update.audioCourseUrl && !safeAudioUrl(update.audioCourseUrl)) {
-          return sendJson(req, res, 400, { ok: false, error: '音频地址只支持站内 /media/ 路径或 https:// 直链' });
-        }
         if (body.newPassword) {
           return sendJson(req, res, 400, { ok: false, error: '修改密码请使用「修改后台登录密码」功能（需验证当前密码）' });
         }
@@ -638,8 +791,189 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 200, { ok: true, qrUrl });
       }
 
+      // 音频课程库管理（后台持续上传多节课：音频/封面/PPT课件图/课件文件）
+      if (pathname === '/api/admin/courses' && req.method === 'GET') {
+        return sendJson(req, res, 200, store.getCourses(settings));
+      }
+      if (pathname === '/api/admin/courses' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const check = store.validateCourseInput(body, courses);
+        if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
+        if (check.audioUrl && !safeAudioUrl(check.audioUrl)) {
+          return sendJson(req, res, 400, { ok: false, error: '音频地址只支持站内 /media/ 路径或 https:// 直链' });
+        }
+        if (check.coverUrl && !safeMediaUrl(check.coverUrl)) {
+          return sendJson(req, res, 400, { ok: false, error: '封面图地址只支持站内 /media/ 路径或 https:// 直链' });
+        }
+        if (check.coursewareUrl && !safeMediaUrl(check.coursewareUrl)) {
+          return sendJson(req, res, 400, { ok: false, error: '课件地址只支持站内 /media/ 路径或 https:// 直链' });
+        }
+        const now = new Date().toISOString();
+        let course;
+        const replacedUrls = [];
+        if (body.id) {
+          course = courses.find(c => c.id === body.id);
+          for (const key of ['audioUrl', 'coverUrl', 'coursewareUrl']) {
+            if (course[key] && course[key] !== check[key]) replacedUrls.push(course[key]);
+          }
+          Object.assign(course, check, { updatedAt: now });
+          if (!check.coursewareUrl) course.coursewareName = '';
+          recalcAverageSlideTimes(course);
+        } else {
+          course = {
+            id: 'course-' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'),
+            ...check,
+            slides: [],
+            coursewareName: '',
+            sort: courses.reduce((max, c) => Math.max(max, c.sort || 0), 0) + 1,
+            createdAt: now,
+            updatedAt: now
+          };
+          courses.push(course);
+        }
+        const saved = store.saveCourses(courses);
+        for (const u of replacedUrls) deleteMediaUrlIfUnreferenced(u, saved);
+        return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
+      }
+      if (pathname === '/api/admin/courses' && req.method === 'DELETE') {
+        const id = parsedUrl.searchParams.get('id');
+        const courses = store.getCourses(settings);
+        const course = courses.find(c => c.id === id);
+        if (!course) return sendJson(req, res, 404, { ok: false, error: '课程不存在' });
+        const mediaUrls = courseMediaUrls(course);
+        const saved = store.saveCourses(courses.filter(c => c.id !== id));
+        for (const u of mediaUrls) deleteMediaUrlIfUnreferenced(u, saved);
+        return sendJson(req, res, 200, { ok: true });
+      }
+      if (pathname === '/api/admin/courses/move' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const idx = courses.findIndex(c => c.id === body.id);
+        if (idx < 0) return sendJson(req, res, 404, { ok: false, error: '课程不存在' });
+        const target = body.direction === 'up' ? idx - 1 : body.direction === 'down' ? idx + 1 : -1;
+        if (target < 0 || target >= courses.length) {
+          return sendJson(req, res, 200, { ok: true, courses });
+        }
+        [courses[idx], courses[target]] = [courses[target], courses[idx]];
+        courses.forEach((c, i) => { c.sort = i + 1; });
+        return sendJson(req, res, 200, { ok: true, courses: store.saveCourses(courses) });
+      }
+      if (pathname === '/api/admin/courses/publish' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const course = courses.find(c => c.id === body.id);
+        if (!course) return sendJson(req, res, 404, { ok: false, error: '课程不存在' });
+        course.published = body.published !== false;
+        course.updatedAt = new Date().toISOString();
+        store.saveCourses(courses);
+        return sendJson(req, res, 200, { ok: true, course });
+      }
+      // 课件页时间点批量保存：times 为 [{slideId, start}]，start 支持秒数或 mm:ss；
+      // 保存后按时间升序排列课件页（未设时间的保持原相对顺序排在已设之后由前台等分/手动处理）
+      if (pathname === '/api/admin/courses/slide-times' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const course = courses.find(c => c.id === body.courseId);
+        if (!course) return sendJson(req, res, 404, { ok: false, error: '课程不存在' });
+        if (!Array.isArray(body.times)) return sendJson(req, res, 400, { ok: false, error: '时间列表格式不合法' });
+        for (const item of body.times) {
+          const slide = (course.slides || []).find(sl => sl.id === (item && item.slideId));
+          if (!slide) return sendJson(req, res, 400, { ok: false, error: '课件页不存在，请刷新后台重试' });
+          const start = parseSlideStart(item.start);
+          if (start === undefined) {
+            return sendJson(req, res, 400, { ok: false, error: '时间点格式不合法，请填 mm:ss（如 03:25）或秒数，且不能为负' });
+          }
+          slide.start = start;
+        }
+        // 已设时间的按升序排，未设时间的保持原序跟在后面
+        const withStart = course.slides.filter(sl => sl.start !== null && sl.start !== undefined);
+        const withoutStart = course.slides.filter(sl => sl.start === null || sl.start === undefined);
+        withStart.sort((a, b) => a.start - b.start);
+        course.slides = [...withStart, ...withoutStart];
+        // 手动保存的时间点优先于自动平均；后台「平均分配」带 auto 标记，不锁死自动重算
+        course.slidesManualTimes = body.auto ? false : withStart.some(sl => sl.start > 0);
+        course.updatedAt = new Date().toISOString();
+        const saved = store.saveCourses(courses);
+        return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
+      }
+      if (pathname === '/api/admin/courses/slide-move' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const course = courses.find(c => c.id === body.courseId);
+        if (!course) return sendJson(req, res, 404, { ok: false, error: '课程不存在' });
+        const idx = (course.slides || []).findIndex(sl => sl.id === body.slideId);
+        if (idx < 0) return sendJson(req, res, 404, { ok: false, error: '课件页不存在' });
+        const target = body.direction === 'up' ? idx - 1 : body.direction === 'down' ? idx + 1 : -1;
+        if (target >= 0 && target < course.slides.length) {
+          [course.slides[idx], course.slides[target]] = [course.slides[target], course.slides[idx]];
+          course.updatedAt = new Date().toISOString();
+          store.saveCourses(courses);
+        }
+        return sendJson(req, res, 200, { ok: true, course });
+      }
+      if (pathname === '/api/admin/courses/slide' && req.method === 'DELETE') {
+        const courseId = parsedUrl.searchParams.get('courseId');
+        const slideId = parsedUrl.searchParams.get('slideId');
+        const courses = store.getCourses(settings);
+        const course = courses.find(c => c.id === courseId);
+        if (!course) return sendJson(req, res, 404, { ok: false, error: '课程不存在' });
+        const slide = (course.slides || []).find(sl => sl.id === slideId);
+        if (!slide) return sendJson(req, res, 404, { ok: false, error: '课件页不存在' });
+        course.slides = course.slides.filter(sl => sl.id !== slideId);
+        course.updatedAt = new Date().toISOString();
+        const saved = store.saveCourses(courses);
+        deleteMediaUrlIfUnreferenced(slide.url, saved);
+        return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
+      }
+
+      // 批量导入课程：兼容名片后端 MediaContent 导出数组与 lky 自身格式。
+      // body 可为 {text: "<JSON字符串>", dryRun} / {items:[...], dryRun} / 直接数组（?dryRun=1 预览）。
+      if (pathname === '/api/admin/courses/import' && req.method === 'POST') {
+        let body;
+        try {
+          body = await parseBody(req, 2 * 1024 * 1024);
+        } catch {
+          return sendJson(req, res, 413, { ok: false, error: '导入内容过大（上限 2MB），请分批导入' });
+        }
+        let payload = body;
+        let dryRun = parsedUrl.searchParams.get('dryRun') === '1';
+        if (body && typeof body === 'object' && !Array.isArray(body)) {
+          if (body.dryRun) dryRun = true;
+          if (typeof body.text === 'string') {
+            if (body.text.length > 2 * 1024 * 1024) {
+              return sendJson(req, res, 413, { ok: false, error: '导入内容过大（上限 2MB），请分批导入' });
+            }
+            try {
+              payload = JSON.parse(body.text);
+            } catch {
+              return sendJson(req, res, 400, { ok: false, error: 'JSON 格式不合法，请检查粘贴/上传的内容' });
+            }
+          } else if (body.payload !== undefined) {
+            payload = body.payload;
+          }
+        }
+        const courses = store.getCourses(settings);
+        if (dryRun) {
+          const plan = store.planCourseImport(payload, courses);
+          if (plan.error) return sendJson(req, res, 400, { ok: false, error: plan.error });
+          return sendJson(req, res, 200, { ok: true, dryRun: true, report: plan.report });
+        }
+        const result = store.applyCourseImport(payload, courses);
+        if (result.error) return sendJson(req, res, 400, { ok: false, error: result.error });
+        const saved = store.saveCourses(result.courses);
+        return sendJson(req, res, 200, { ok: true, report: result.report, courses: saved });
+      }
+
       if (pathname === '/api/admin/upload-audio' && req.method === 'POST') {
-        return handleAudioUpload(req, res, settings);
+        return handleAudioUpload(req, res, settings, parsedUrl.searchParams.get('courseId') || '');
+      }
+      if (pathname === '/api/admin/upload-course-image' && req.method === 'POST') {
+        return handleCourseImageUpload(req, res, settings,
+          parsedUrl.searchParams.get('courseId') || '', parsedUrl.searchParams.get('kind') || '');
+      }
+      if (pathname === '/api/admin/upload-courseware' && req.method === 'POST') {
+        return handleCoursewareUpload(req, res, settings, parsedUrl.searchParams.get('courseId') || '');
       }
     }
 
