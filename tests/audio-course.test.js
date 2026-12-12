@@ -7,7 +7,8 @@ const { spawn } = require('child_process');
 
 const {
   renderCoursePage, renderCourseDetailPage, safeAudioUrl,
-  slideIndexAtTime, effectiveSlideStarts, parseDurationSec
+  slideIndexAtTime, effectiveSlideStarts, parseDurationSec,
+  groupCoursesBySeries, pickContinueCourse, averageSlideStarts
 } = require('../views/course');
 const { renderHomePage } = require('../views/home');
 const { renderAdminPage } = require('../views/admin');
@@ -101,7 +102,7 @@ test('详情页已配置音频与课件：播放器、同步翻页、页码跳�
   assert.ok(html.includes('MediaMetadata'));
   assert.ok(html.includes("lkyTrack('audio_play'"));
   assert.ok(html.includes('id="slideImg"') && html.includes('src="/media/course-slide-1.jpg"'), '当前课件大图');
-  assert.ok(html.includes('1/3 · 0:00'), '页码与起始时间');
+  assert.ok(html.includes('第 1 / 3 页') && html.includes('0:00 开始'), '页码与起始时间');
   assert.ok(html.includes('data-start="205"') && html.includes('3:25'), '页码列表带时间点可跳转');
   assert.ok(html.includes('同步跟随'), '同步跟随开关');
   assert.ok(html.includes('回到当前页'));
@@ -442,6 +443,222 @@ test('集成：旧单节配置迁移为种子课且不丢音频', async () => {
     const saved = JSON.parse(fs.readFileSync(path.join(dir, 'courses.json'), 'utf-8'));
     assert.equal(saved.length, 1);
     assert.equal(saved[0].audioUrl, '/media/audio-course-legacy.mp3');
+  } finally {
+    child.kill('SIGTERM');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('平均分配同步：69 页 / 1883 秒真实量级，最后一页保持到结束', () => {
+  const starts = averageSlideStarts(69, 1883);
+  assert.equal(starts.length, 69);
+  assert.equal(starts[0], 0);
+  assert.equal(starts[1], Math.round(1883 / 69));
+  assert.equal(starts[68], Math.round(68 * 1883 / 69));
+  assert.equal(slideIndexAtTime(starts, 1883), 68, '音频结束仍停在最后一页');
+  assert.equal(slideIndexAtTime(starts, 99999), 68);
+  // 时长未知：全部 0，前台拿到真实时长后运行时平均分配
+  assert.deepEqual(averageSlideStarts(3, 0), [0, 0, 0]);
+  assert.deepEqual(effectiveSlideStarts([{ start: 0 }, { start: 0 }, { start: 0 }], 90), [0, 30, 60],
+    'at 全为 0 时按时长平均');
+});
+
+test('系列分组、课程序号与继续学习逻辑', () => {
+  const groups = groupCoursesBySeries([
+    { id: 'a', series: '新人课程', title: '第一课', published: true },
+    { id: 'b', title: '第二课', published: true },
+    { id: 'c', series: '进阶课程', title: '进阶一', published: true },
+    { id: 'd', series: '新人课程', title: '下架课', published: false }
+  ]);
+  assert.deepEqual(groups.map(g => [g.name, g.courses.map(c => c.lessonNo)]),
+    [['新人课程', [1, 2]], ['进阶课程', [1]]]);
+  const courses = [{ id: 'a', durationSec: 1000 }, { id: 'b', durationSec: 1000 }, { id: 'c', durationSec: 1000 }];
+  assert.equal(pickContinueCourse(courses, {
+    a: { pos: 500, done: true, ts: 30 },
+    b: { pos: 200, done: false, ts: 20 },
+    c: { pos: 100, done: false, ts: 10 }
+  }), 'b', '取最近未听完');
+  assert.equal(pickContinueCourse(courses, { a: { pos: 3, ts: 1 } }), '');
+  assert.equal(pickContinueCourse(courses, {}), '');
+});
+
+test('详情页版式对齐原小程序三段式，页图缺失降级文字卡片', () => {
+  const course = {
+    ...seedCourse, series: '新人课程', views: 5, duration: '31:23',
+    audioUrl: 'https://card.example.com/a.mp3', coverUrl: 'https://card.example.com/c.jpg',
+    slides: [
+      { id: 's1', url: 'https://card.example.com/1.jpg', start: 0, title: '第一页', bullets: ['要点一'] },
+      { id: 's2', url: '', start: 27, title: '第二页标题', bullets: ['要点二'] }
+    ]
+  };
+  const html = renderCourseDetailPage(settings, course, [course]);
+  assert.ok(html.includes('链客云光哥 · 创始人 · 5 次浏览'));
+  assert.ok(html.includes('第 1 / 2 页'));
+  assert.ok(html.includes('页面随音频自动翻页，拖动进度条可回看；最后一页保持到音频结束'));
+  assert.ok(html.includes('链客云光哥 · 可后台收听'));
+  assert.ok(html.indexOf('detail-hero') < html.indexOf('ppt-card'), '标题介绍在 PPT 卡上方');
+  assert.ok(html.indexOf('ppt-card') < html.indexOf('cover-player-card'), 'PPT 卡在封面播放卡上方');
+  assert.ok(html.includes('slide-text-thumb') && html.includes('第二页标题'), '无页图降级文字卡片');
+  assert.ok(html.includes('manualStarts'), '前端知道是否手动时间（决定运行时平均分配）');
+});
+
+test('批量导入映射：MediaContent 导出、平均生成 at、去重与非法拒绝', () => {
+  const payload = [
+    {
+      title: '新人第一课：双赛道、双金矿', description: '介绍一',
+      assetUrl: 'https://card.example.com/lesson1.mp3', coverUrl: 'https://card.example.com/c1.jpg',
+      estimatedSeconds: 2231, tabCategory: '新人课程', sortOrder: 1,
+      slideDeck: [
+        { at: 0, title: '封面', bullets: [], imageUrl: 'https://card.example.com/1-1.jpg' },
+        { at: 120, title: '双赛道', bullets: ['AI', '大健康'], imageUrl: 'https://card.example.com/1-2.jpg' }
+      ]
+    },
+    {
+      title: '新人第二课：从卖产品到经营客户', description: '介绍二',
+      assetUrl: 'https://card.example.com/lesson2.mp3', coverUrl: 'https://card.example.com/c2.jpg',
+      estimatedSeconds: 1883, tabCategory: '新人课程', sortOrder: 2,
+      slideDeck: Array.from({ length: 69 }, (_, i) => ({
+        at: 0, title: `第${i + 1}页`, bullets: [], imageUrl: `https://card.example.com/2-${i + 1}.jpg`
+      }))
+    },
+    { title: '坏课', assetUrl: 'http://evil.example.com/a.mp3', slideDeck: [] },
+    { title: '', assetUrl: 'https://card.example.com/x.mp3' }
+  ];
+  const seed = { ...seedCourse, series: '新人课程' };
+  const plan = store.planCourseImport(payload, [seed]);
+  assert.equal(plan.report.total, 4);
+  assert.equal(plan.report.updated, 1, '同标题种子课无音频，导入填入不重复建');
+  assert.equal(plan.report.created, 1);
+  assert.equal(plan.report.skipped, 2, 'http 音频与无标题被跳过');
+
+  const applied = store.applyCourseImport(payload, [seed]);
+  assert.equal(applied.courses.length, 2);
+  const lesson1 = applied.courses.find(c => c.id === seed.id);
+  assert.equal(lesson1.audioUrl, 'https://card.example.com/lesson1.mp3');
+  assert.equal(lesson1.duration, '37:11');
+  assert.deepEqual(lesson1.slides.map(sl => sl.start), [0, 120], '自带 at 保留原值');
+  assert.equal(lesson1.slidesManualTimes, true);
+  const lesson2 = applied.courses.find(c => c.title.startsWith('新人第二课'));
+  assert.equal(lesson2.series, '新人课程');
+  assert.equal(lesson2.duration, '31:23');
+  assert.equal(lesson2.slides.length, 69);
+  assert.equal(lesson2.slides[0].start, 0);
+  assert.equal(lesson2.slides[1].start, Math.round(1883 / 69), 'at 全 0 按时长平均生成');
+  assert.equal(lesson2.slides[68].start, Math.round(68 * 1883 / 69));
+  assert.equal(lesson2.slidesManualTimes, false, '平均生成不算手动，换音频可重算');
+
+  // 重复导入只更新不重复建
+  const again = store.applyCourseImport(payload.slice(0, 2), applied.courses);
+  assert.equal(again.courses.length, 2);
+  assert.equal(again.report.created, 0);
+  assert.equal(again.report.updated, 2);
+
+  // 非法格式与超限
+  assert.ok(store.planCourseImport({ nope: true }, []).error);
+  assert.ok(store.planCourseImport([], []).error);
+  const tooManySlides = store.planCourseImport([{
+    title: 'x', assetUrl: 'https://e.com/a.mp3',
+    slideDeck: Array.from({ length: 101 }, () => ({ at: 0, imageUrl: 'https://e.com/1.jpg' }))
+  }], []);
+  assert.equal(tooManySlides.report.skipped, 1);
+  const badAt = store.planCourseImport([{
+    title: 'x', assetUrl: 'https://e.com/a.mp3',
+    slideDeck: [{ at: -5, imageUrl: 'https://e.com/1.jpg' }]
+  }], []);
+  assert.equal(badAt.report.skipped, 1);
+});
+
+test('集成：批量导入预览/确认/重复导入与前台同步展示', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lky-import-'));
+  const port = 19300 + Math.floor(Math.random() * 200);
+  const { child, base } = await startServer(dir, port);
+  try {
+    const payload = [
+      {
+        title: '新人第一课：双赛道、双金矿', description: '双赛道双金矿介绍',
+        assetUrl: 'https://card.example.com/lesson1.mp3', coverUrl: 'https://card.example.com/c1.jpg',
+        estimatedSeconds: 2231, tabCategory: '新人课程', sortOrder: 1,
+        slideDeck: [
+          { at: 0, title: '封面', bullets: [], imageUrl: 'https://card.example.com/1-1.jpg' },
+          { at: 300, title: '双赛道', bullets: ['人工智能', '大健康'], imageUrl: 'https://card.example.com/1-2.jpg' }
+        ]
+      },
+      {
+        title: '新人第二课：从卖产品到经营客户', description: '经营客户介绍',
+        assetUrl: 'https://card.example.com/lesson2.mp3', coverUrl: 'https://card.example.com/c2.jpg',
+        estimatedSeconds: 1883, tabCategory: '新人课程', sortOrder: 2,
+        slideDeck: [
+          { title: '开场', bullets: ['从卖产品到经营客户'], imageUrl: 'https://card.example.com/2-1.jpg' },
+          { title: '机会', bullets: [], imageUrl: 'https://card.example.com/2-2.jpg' },
+          { title: '行动', bullets: [], imageUrl: '' }
+        ]
+      }
+    ];
+
+    // 未登录导入被拒
+    let res = await fetch(base + '/api/admin/courses/import', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: JSON.stringify(payload) })
+    });
+    assert.equal(res.status, 401);
+
+    const cookie = await login(base);
+    const jsonHeaders = { Cookie: cookie, 'Content-Type': 'application/json' };
+
+    // 非法 JSON 被拒
+    res = await fetch(base + '/api/admin/courses/import', {
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ text: '{not json' })
+    });
+    assert.equal(res.status, 400);
+
+    // 预览不写入
+    res = await fetch(base + '/api/admin/courses/import', {
+      method: 'POST', headers: jsonHeaders,
+      body: JSON.stringify({ text: JSON.stringify(payload), dryRun: true })
+    });
+    assert.equal(res.status, 200);
+    let data = await res.json();
+    assert.equal(data.report.updated, 1);
+    assert.equal(data.report.created, 1);
+    res = await fetch(base + '/course');
+    let html = await res.text();
+    assert.ok(!html.includes('新人第二课'), '预览阶段前台还没有第二课');
+
+    // 确认导入
+    res = await fetch(base + '/api/admin/courses/import', {
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ text: JSON.stringify(payload) })
+    });
+    assert.equal(res.status, 200);
+    data = await res.json();
+    assert.equal(data.report.created, 1);
+    assert.equal(data.courses.length, 2, '种子课被更新 + 新增第二课');
+
+    // 前台列表按系列分组，详情同步版式
+    res = await fetch(base + '/course');
+    html = await res.text();
+    assert.ok(html.includes('新人课程 · 2'), '系列筛选带数量');
+    assert.ok(html.includes('新人第二课：从卖产品到经营客户'));
+    assert.ok(html.includes('播客音频 · 点击收听'));
+    assert.ok(html.includes('继续学习'));
+    const lesson2 = data.courses.find(c => c.title.startsWith('新人第二课'));
+    assert.deepEqual(lesson2.slides.map(sl => sl.start),
+      [0, Math.round(1883 / 3), Math.round(2 * 1883 / 3)], '无 at 按时长平均');
+    res = await fetch(base + '/course/' + lesson2.id);
+    html = await res.text();
+    assert.ok(html.includes('第 1 / 3 页'));
+    assert.ok(html.includes('页面随音频自动翻页，拖动进度条可回看；最后一页保持到音频结束'));
+    assert.ok(html.includes('链客云光哥 · 可后台收听'));
+    assert.ok(html.includes('https://card.example.com/lesson2.mp3'));
+    assert.ok(html.includes('次浏览'));
+
+    // 重复导入不产生重复课
+    res = await fetch(base + '/api/admin/courses/import', {
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ text: JSON.stringify(payload) })
+    });
+    data = await res.json();
+    assert.equal(data.report.created, 0);
+    assert.equal(data.report.updated, 2);
+    assert.equal(data.courses.length, 2);
   } finally {
     child.kill('SIGTERM');
     fs.rmSync(dir, { recursive: true, force: true });

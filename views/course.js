@@ -57,17 +57,24 @@ function fmtTime(sec) {
   return (h > 0 ? h + ':' : '') + mm + ':' + ss;
 }
 
-// 课件有效起始时间：设了时间点就按时间点（缺失的沿用上一页，乱序按升序生效由排序保证）；
-// 一页都没设且知道总时长时按页序等分；否则全部 0（只手动翻页）。
+// 平均分配（与原小程序 pagesToSlides 一致）：at = round(index * duration / pages)，
+// 最后一页从其 at 一直保持到音频结束。不管音频多长、PPT 多少页，默认都这样同步。
+function averageSlideStarts(pageCount, durationSec) {
+  const n = Math.max(0, Math.floor(Number(pageCount) || 0));
+  const d = Number(durationSec) || 0;
+  if (!n) return [];
+  if (!(d > 0)) return Array.from({ length: n }, () => 0);
+  return Array.from({ length: n }, (_, i) => Math.round(i * d / n));
+}
+
+// 课件有效起始时间：手动设过时间点（任一页 >0）就按手动值（缺失的沿用上一页）；
+// 没设或全为 0 时按音频总时长平均分配；时长未知时全部 0，前台拿到真实时长后运行时分配。
 function effectiveSlideStarts(slides, durationSec) {
   const list = Array.isArray(slides) ? slides : [];
   if (!list.length) return [];
   const hasStart = list.some(sl => sl && sl.start !== null && sl.start !== undefined && Number(sl.start) > 0);
   if (!hasStart) {
-    if (durationSec > 0 && list.length > 1) {
-      return list.map((_, i) => Math.floor(durationSec * i / list.length));
-    }
-    return list.map(() => 0);
+    return averageSlideStarts(list.length, durationSec);
   }
   let last = 0;
   return list.map(sl => {
@@ -93,6 +100,38 @@ function publishedCourses(courses) {
   return (Array.isArray(courses) ? courses : []).filter(c => c && c.published !== false);
 }
 
+// 按系列分组（保持课程排序，系列顺序按首节课出现顺序）；每节带系列内序号（第N课）
+function groupCoursesBySeries(courses) {
+  const groups = [];
+  const byName = new Map();
+  for (const c of publishedCourses(courses)) {
+    const name = clean(c.series, '新人课程');
+    if (!byName.has(name)) {
+      const g = { name, courses: [] };
+      byName.set(name, g);
+      groups.push(g);
+    }
+    const g = byName.get(name);
+    g.courses.push({ ...c, lessonNo: g.courses.length + 1 });
+  }
+  return groups;
+}
+
+// 继续学习：取最近播放过、未听完且进度过半分钟的课程 id；progress 为
+// {courseId: {pos, done, ts}}，courses 为 [{id, durationSec}]
+function pickContinueCourse(courses, progress) {
+  let best = null;
+  for (const c of Array.isArray(courses) ? courses : []) {
+    const rec = progress && progress[c.id];
+    if (!rec || rec.done) continue;
+    const pos = Number(rec.pos) || 0;
+    if (pos <= 5) continue;
+    if (c.durationSec && pos >= c.durationSec - 10) continue;
+    if (!best || (Number(rec.ts) || 0) > best.ts) best = { id: c.id, ts: Number(rec.ts) || 0 };
+  }
+  return best ? best.id : '';
+}
+
 function contactCta(settings, label) {
   const wechatId = clean(settings.wechatId);
   const wechatName = clean(settings.wechatName, '链客云光哥');
@@ -115,7 +154,7 @@ const COURSE_CSS = `
     .course-subtitle{color:var(--text-3);font-size:17px;line-height:1.75}
     .course-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:14px}
     .course-list{display:grid;gap:16px;margin-top:20px}
-    .course-card{display:flex;gap:18px;padding:18px;text-decoration:none;color:inherit;align-items:stretch}
+    .course-card{display:flex;flex-direction:column;gap:14px;padding:18px;text-decoration:none;color:inherit}
     .course-card:hover{border-color:var(--border-hi)}
     .course-thumb{flex:none;width:200px;aspect-ratio:16/9;border-radius:12px;object-fit:cover;background:linear-gradient(150deg,rgba(2,132,199,.5),rgba(16,23,38,.95));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;padding:12px;text-align:center;line-height:1.5}
     img.course-thumb{padding:0}
@@ -170,6 +209,46 @@ const COURSE_CSS = `
     .lightbox{position:fixed;inset:0;background:rgba(2,6,16,.94);display:none;align-items:center;justify-content:center;z-index:90;padding:16px;cursor:zoom-out}
     .lightbox.open{display:flex}
     .lightbox img{max-width:100%;max-height:100%;border-radius:10px}
+
+    .series-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+    .series-pill{padding:7px 16px;border-radius:var(--radius-pill);border:1px solid var(--border-hi);background:rgba(56,189,248,.14);color:var(--cyan);font-weight:700;font-size:14px;text-decoration:none}
+    .series-head{font-size:21px;margin:28px 0 4px}
+    .continue-card{display:none;margin-top:18px;padding:16px 20px;align-items:center;gap:16px;text-decoration:none;color:inherit}
+    .continue-card.show{display:flex}
+    .continue-card .grow{flex:1;min-width:0}
+    .course-cover-wrap{position:relative;display:block;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,rgba(2,132,199,.5),rgba(16,23,38,.95))}
+    .course-cover-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+    .course-cover-fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(18px,3.4vw,24px);padding:20px;text-align:center;line-height:1.5}
+    .duration-badge{position:absolute;right:10px;bottom:10px;background:rgba(2,8,20,.8);color:#fff;padding:3px 10px;border-radius:8px;font-size:13px;font-family:var(--font-mono)}
+    .lesson-badge{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);background:rgba(56,189,248,.16);color:var(--cyan);font-size:12.5px;font-weight:700;margin-bottom:6px}
+    .progress-track{display:none;height:6px;border-radius:99px;background:rgba(148,163,184,.25);margin-top:10px;overflow:hidden}
+    .progress-track.show{display:block}
+    .progress-fill{height:100%;background:var(--cyan);border-radius:99px}
+    .progress-text{display:none;color:var(--cyan);font-size:13px;margin-top:6px;font-weight:600}
+    .progress-text.show{display:block}
+    .detail-hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,40px);border:1px solid var(--border-hi);background:linear-gradient(150deg,rgba(2,132,199,.35),rgba(16,23,38,.95) 60%)}
+    .detail-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}
+    .detail-hero-inner{position:relative}
+    .detail-hero h1{font-size:clamp(25px,4.6vw,38px);line-height:1.32;margin:10px 0}
+    .detail-intro{color:var(--text-3);line-height:1.85;font-size:15.5px}
+    .detail-byline{margin-top:14px;color:var(--muted);font-size:14px}
+    .ppt-card{margin-top:20px;padding:clamp(14px,3vw,22px);background:#f4f6fa;color:#14213a;border:1px solid #dbe3f0;border-radius:18px}
+    .ppt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .ppt-page-label{font-weight:800;font-size:16px;color:#14213a}
+    .ppt-stage{position:relative;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #e2e8f4}
+    .ppt-stage .stage-img{background:#fff}
+    .ppt-hint{margin-top:12px;color:#5b6b86;font-size:13.5px;line-height:1.7;text-align:center}
+    .slide-text-card{aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(18px,4vw,36px);background:#fff;color:#14213a;cursor:zoom-in}
+    .slide-text-card h3{font-size:clamp(19px,3.6vw,27px);line-height:1.4}
+    .slide-text-card ul{margin:0;padding-left:20px;color:#3d4c68;line-height:1.85;font-size:15.5px}
+    .cover-player-card{margin-top:20px;padding:clamp(14px,3vw,22px)}
+    .cover-player-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#0a101d}
+    .cover-player-fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;border-radius:14px;background:linear-gradient(150deg,rgba(2,132,199,.45),rgba(16,23,38,.95));color:#fff;font-size:clamp(20px,4vw,30px);font-weight:800;line-height:1.5}
+    .cover-player-title{font-size:19px;font-weight:800;line-height:1.5;margin-top:16px}
+    .cover-player-byline{color:var(--muted);font-size:14px;margin:5px 0 14px}
+    .slide-item .slide-text-thumb{aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px;background:#f4f6fa;color:#14213a;text-align:left}
+    .slide-item .slide-text-thumb strong{font-size:14px;line-height:1.45}
+    .slide-item .slide-text-thumb span{font-size:12px;color:#5b6b86;line-height:1.6}
     @media (max-width:640px){
       .course-card{flex-direction:column}
       .course-thumb{width:100%}
@@ -225,6 +304,7 @@ ${bodyHtml}
 
 function renderCoursePage(settings, courses) {
   const list = publishedCourses(courses);
+  const groups = groupCoursesBySeries(courses);
   const base = baseUrl(settings);
   const jsonLd = safeJsonLd({
     '@context': 'https://schema.org',
@@ -239,27 +319,43 @@ function renderCoursePage(settings, courses) {
     }))
   });
 
-  const cards = list.map(c => {
+  // 列表版式对齐原小程序：顶部系列筛选，卡片为封面大图（右下时长角标）+
+  // 标题 + 介绍摘要 +「时长 · 播客音频 · 点击收听」；进度与继续学习由本地记录填充
+  const cardHtml = c => {
     const cover = safeMediaUrl(c.coverUrl);
     const hasAudio = Boolean(safeAudioUrl(c.audioUrl));
     const slideCount = Array.isArray(c.slides) ? c.slides.length : 0;
+    const summary = clean(c.intro) || clean(c.subtitle);
     return `
-      <a class="card course-card" href="/course/${encodeURIComponent(c.id)}" data-track="article_click" data-track-label="音频课程：${escapeHtml(c.title)}">
-        ${cover
-          ? `<img class="course-thumb" src="${escapeHtml(cover)}" alt="${escapeHtml(c.title)}封面" loading="lazy" />`
-          : `<span class="course-thumb">${escapeHtml(c.title)}</span>`}
+      <a class="card course-card" href="/course/${encodeURIComponent(c.id)}"
+         data-course-id="${escapeHtml(c.id)}" data-duration-sec="${parseDurationSec(c.duration)}"
+         data-track="article_click" data-track-label="音频课程：${escapeHtml(c.title)}">
+        <span class="course-cover-wrap">
+          ${cover
+            ? `<img class="course-cover-img" src="${escapeHtml(cover)}" alt="${escapeHtml(c.title)}封面" loading="lazy" />`
+            : `<span class="course-cover-fallback">${escapeHtml(c.title)}</span>`}
+          ${c.duration ? `<span class="duration-badge">${escapeHtml(c.duration)}</span>` : ''}
+        </span>
         <span class="course-card-body">
+          <span class="lesson-badge">第 ${c.lessonNo} 课</span>
           <h2>${escapeHtml(c.title)}</h2>
-          ${c.subtitle ? `<span class="sub">${escapeHtml(c.subtitle)}</span>` : ''}
+          ${summary ? `<span class="sub">${escapeHtml(summary.slice(0, 110))}${summary.length > 110 ? '…' : ''}</span>` : ''}
           <span class="course-card-meta">
-            <span>讲师：链客云光哥</span>
-            ${c.duration ? `<span>时长约 ${escapeHtml(c.duration)}</span>` : ''}
+            <span>${c.duration ? `${escapeHtml(c.duration)} · ` : ''}播客音频 · ${hasAudio ? '点击收听' : '音频即将上线'}</span>
             ${slideCount ? `<span>PPT 课件 ${slideCount} 页 · 同步翻页</span>` : ''}
             <span class="status-pill ${hasAudio ? 'status-live' : 'status-soon'}">${hasAudio ? '可收听' : '音频即将上线'}</span>
           </span>
+          <span class="progress-track"><span class="progress-fill" style="width:0%"></span></span>
+          <span class="progress-text"></span>
         </span>
       </a>`;
-  }).join('');
+  };
+
+  const groupsHtml = groups.map((g, gi) => `
+    <section aria-label="${escapeHtml(g.name)}">
+      <h2 class="series-head" id="series-${gi}">${escapeHtml(g.name)} · ${g.courses.length}</h2>
+      <div class="course-list">${g.courses.map(cardHtml).join('')}</div>
+    </section>`).join('');
 
   const bodyHtml = `
     <section class="card course-hero">
@@ -271,8 +367,19 @@ function renderCoursePage(settings, courses) {
         <span>大健康AI+私域</span>
         <span>共 ${list.length} 节</span>
       </div>
+      ${groups.length ? `<nav class="series-pills" aria-label="课程系列筛选">
+        ${groups.map((g, gi) => `<a class="series-pill" href="#series-${gi}">${escapeHtml(g.name)} · ${g.courses.length}</a>`).join('')}
+      </nav>` : ''}
     </section>
-    ${list.length ? `<div class="course-list">${cards}</div>` : `
+    <a class="card continue-card" id="continueCard" href="/course">
+      <span class="grow">
+        <strong>继续学习</strong>
+        <span class="muted" id="continueTitle" style="display:block;margin-top:4px"></span>
+        <span class="progress-text show" id="continueProgress"></span>
+      </span>
+      <span class="btn btn-primary">接着听 →</span>
+    </a>
+    ${list.length ? groupsHtml : `
     <section class="card player-card coming-card">
       <div class="tag-pill mb-3">课程整理中</div>
       <h2>音频课程正在整理中，先加光哥微信领取学习资料</h2>
@@ -286,7 +393,52 @@ function renderCoursePage(settings, courses) {
         <a class="btn btn-primary" href="/#classes" data-track="cta_click" data-track-label="音频课程页免费学习">免费学习</a>
         <a class="btn" href="/insights" data-track="article_click" data-track-label="音频课程页知识库">看实操知识库</a>
       </div>
-    </section>`;
+    </section>
+  <script>
+    (function () {
+      // 本地学习进度：详情页写入 zhixun_course_progress（{courseId:{pos,done,ts,title}}）
+      var progress = {};
+      try { progress = JSON.parse(localStorage.getItem('zhixun_course_progress') || '{}') || {}; } catch (e) {}
+      var best = null;
+      document.querySelectorAll('.course-card[data-course-id]').forEach(function (card) {
+        var id = card.getAttribute('data-course-id');
+        var durationSec = Number(card.getAttribute('data-duration-sec')) || 0;
+        var rec = progress[id];
+        // 兼容旧版单节续播位置
+        if (!rec && id === 'course-xinren-diyi-ke') {
+          var legacy = 0;
+          try { legacy = Number(localStorage.getItem('zhixun_course_pos_' + id) || localStorage.getItem('zhixun_course_pos_v1') || 0); } catch (e) {}
+          if (legacy > 5) rec = { pos: legacy, done: false, ts: 0 };
+        }
+        if (!rec) return;
+        var track = card.querySelector('.progress-track');
+        var fill = card.querySelector('.progress-fill');
+        var text = card.querySelector('.progress-text');
+        if (rec.done) {
+          if (track) track.classList.add('show');
+          if (fill) fill.style.width = '100%';
+          if (text) { text.textContent = '已听完'; text.classList.add('show'); }
+          return;
+        }
+        var pos = Number(rec.pos) || 0;
+        if (pos <= 5 || (durationSec && pos >= durationSec - 10)) return;
+        var pct = durationSec ? Math.min(99, Math.round(pos / durationSec * 100)) : 0;
+        if (track) track.classList.add('show');
+        if (fill) fill.style.width = pct + '%';
+        if (text) { text.textContent = '已听 ' + pct + '%，点开接着听'; text.classList.add('show'); }
+        if (!best || (Number(rec.ts) || 0) > best.ts) {
+          best = { id: id, ts: Number(rec.ts) || 0, title: rec.title || '', pct: pct };
+        }
+      });
+      if (best) {
+        var card = document.getElementById('continueCard');
+        card.href = '/course/' + encodeURIComponent(best.id);
+        document.getElementById('continueTitle').textContent = best.title || '上次未听完的课程';
+        document.getElementById('continueProgress').textContent = '已听 ' + best.pct + '%';
+        card.classList.add('show');
+      }
+    })();
+  </script>`;
 
   return pageShell(settings, {
     title: '音频课程',
@@ -310,8 +462,25 @@ function renderCourseDetailPage(settings, course, courses) {
   const coverUrl = safeMediaUrl(course.coverUrl);
   const coursewareUrl = safeMediaUrl(course.coursewareUrl);
   const slides = (Array.isArray(course.slides) ? course.slides : [])
-    .map(sl => ({ id: sl.id, url: safeMediaUrl(sl.url), start: sl.start }))
-    .filter(sl => sl.url);
+    .map(sl => ({
+      id: sl.id,
+      url: safeMediaUrl(sl.url),
+      start: sl.start,
+      title: clean(sl.title),
+      bullets: Array.isArray(sl.bullets) ? sl.bullets.filter(b => clean(b)) : []
+    }))
+    .filter(sl => sl.url || sl.title || sl.bullets.length);
+  const seriesName = clean(course.series, '新人课程');
+  const groups = groupCoursesBySeries(courses);
+  const seriesGroup = groups.find(g => g.name === seriesName);
+  const lessonNo = seriesGroup
+    ? (seriesGroup.courses.findIndex(c => c.id === course.id) + 1) || 1
+    : 1;
+  const views = Math.max(0, Math.floor(Number(course.views) || 0));
+  const manualStarts = course.slidesManualTimes === true ||
+    slides.some(sl => sl.start !== null && sl.start !== undefined && Number(sl.start) > 0) &&
+    course.slidesManualTimes !== false && parseDurationSec(duration) > 0 &&
+    JSON.stringify(slides.map(sl => sl.start)) !== JSON.stringify(averageSlideStarts(slides.length, parseDurationSec(duration)));
   const starts = effectiveSlideStarts(slides, parseDurationSec(duration));
   const base = baseUrl(settings);
 
@@ -336,60 +505,65 @@ function renderCourseDetailPage(settings, course, courses) {
     } : {})
   });
 
+  // 中部 PPT 同步卡（对齐原小程序：浅色卡片、左上页码、当前页大图、底部提示文案）
+  const firstSlide = slides[0];
   const stageHtml = slides.length ? `
-    <section class="card stage-card" aria-label="PPT 课件同步展示">
-      <div class="stage-wrap">
-        <img class="stage-img" id="slideImg" src="${escapeHtml(slides[0].url)}" alt="${escapeHtml(title)}课件第 1 页" />
-        <span class="stage-badge" id="slideBadge">1/${slides.length} · ${fmtTime(starts[0])}</span>
+    <section class="ppt-card" aria-label="PPT 课件同步展示">
+      <div class="ppt-head">
+        <span class="ppt-page-label" id="slidePageLabel">第 1 / ${slides.length} 页</span>
+        <span class="muted text-sm" id="slideBadge">${fmtTime(starts[0])} 开始</span>
       </div>
-      <div class="stage-tools">
-        <button class="tool-btn" type="button" id="slidePrev">上一页</button>
-        <button class="tool-btn" type="button" id="slideNext">下一页</button>
-        <button class="tool-btn active" type="button" id="followBtn" aria-pressed="true">同步跟随：开</button>
-        <button class="tool-btn" type="button" id="backCurrentBtn" style="display:none">回到当前页</button>
-        <span class="muted text-sm">播放时课件自动翻页，点下方页码可跳到对应时间点；点大图放大查看。</span>
+      <div class="ppt-stage">
+        ${firstSlide.url ? `<img class="stage-img" id="slideImg" src="${escapeHtml(firstSlide.url)}" alt="${escapeHtml(title)}课件第 1 页" />` : ''}
+        <div class="slide-text-card" id="slideTextCard" ${firstSlide.url ? 'style="display:none"' : ''}>
+          <h3 id="slideTextTitle">${escapeHtml(firstSlide.title || title)}</h3>
+          <ul id="slideTextBullets">${firstSlide.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+        </div>
       </div>
-    </section>` : (coverUrl ? `
-    <section class="card stage-card" aria-label="课程封面">
-      <div class="stage-wrap">
-        <img class="stage-img" id="slideImg" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}封面" />
-      </div>
-    </section>` : `
-    <section class="card stage-card" aria-label="课程封面">
-      <div class="stage-wrap"><div class="stage-placeholder">${escapeHtml(title)}</div></div>
-    </section>`);
+      <p class="ppt-hint">页面随音频自动翻页，拖动进度条可回看；最后一页保持到音频结束</p>
+    </section>` : '';
 
+  // 下部封面播放卡（对齐原小程序：封面大图 → 课程全标题 → 可后台收听 → 进度条；
+  // 倍速/±15秒/同步跟随等附加控件放在进度条下方次级位置）
+  const coverHtml = coverUrl
+    ? `<img class="cover-player-img" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}封面" />`
+    : `<div class="cover-player-fallback">${escapeHtml(title)}</div>`;
   const playerHtml = audioUrl ? `
-    <div class="player-card card" id="playerCard">
+    <div class="cover-player-card card" id="playerCard">
       <audio id="courseAudio" preload="metadata" src="${escapeHtml(audioUrl)}"></audio>
-      <div class="player-main">
-        <button class="play-btn" id="playBtn" type="button" aria-label="播放音频课">
+      ${coverHtml}
+      <div class="cover-player-title">${escapeHtml(title)}</div>
+      <div class="cover-player-byline">链客云光哥 · 可后台收听</div>
+      <div class="progress-row">
+        <span class="time-label" id="currentTime">0:00</span>
+        <input class="progress" id="progress" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度" />
+        <span class="time-label" id="totalTime">${escapeHtml(duration || '0:00')}</span>
+        <button class="play-btn" id="playBtn" type="button" aria-label="播放音频课" style="width:52px;height:52px">
           <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
         </button>
-        <div class="player-body">
-          <div class="player-title">${escapeHtml(title)}</div>
-          <div class="player-meta">链客云光哥 · 大健康AI+私域${duration ? ` · 约 ${escapeHtml(duration)}` : ''}${slides.length ? ' · PPT 同步翻页' : ''}</div>
-          <div class="progress-row">
-            <span class="time-label" id="currentTime">0:00</span>
-            <input class="progress" id="progress" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度" />
-            <span class="time-label" id="totalTime">${escapeHtml(duration || '0:00')}</span>
-          </div>
-          <div class="player-tools">
-            <button class="tool-btn" type="button" id="backBtn" aria-label="后退15秒">-15秒</button>
-            <button class="tool-btn" type="button" id="fwdBtn" aria-label="前进15秒">+15秒</button>
-            <span class="speed-group" role="group" aria-label="播放倍速">
-              <button class="tool-btn speed-btn active" type="button" data-rate="1">1x</button>
-              <button class="tool-btn speed-btn" type="button" data-rate="1.25">1.25x</button>
-              <button class="tool-btn speed-btn" type="button" data-rate="1.5">1.5x</button>
-              <button class="tool-btn speed-btn" type="button" data-rate="2">2x</button>
-            </span>
-          </div>
-          <p class="resume-hint" id="resumeHint" role="status" aria-live="polite"></p>
-        </div>
       </div>
+      <div class="player-tools">
+        <button class="tool-btn" type="button" id="backBtn" aria-label="后退15秒">-15秒</button>
+        <button class="tool-btn" type="button" id="fwdBtn" aria-label="前进15秒">+15秒</button>
+        <span class="speed-group" role="group" aria-label="播放倍速">
+          <button class="tool-btn speed-btn active" type="button" data-rate="1">1x</button>
+          <button class="tool-btn speed-btn" type="button" data-rate="1.25">1.25x</button>
+          <button class="tool-btn speed-btn" type="button" data-rate="1.5">1.5x</button>
+          <button class="tool-btn speed-btn" type="button" data-rate="2">2x</button>
+        </span>
+        ${slides.length ? `
+        <button class="tool-btn" type="button" id="slidePrev">上一页</button>
+        <button class="tool-btn" type="button" id="slideNext">下一页</button>
+        <button class="tool-btn active" type="button" id="followBtn" aria-pressed="true">同步跟随：开</button>
+        <button class="tool-btn" type="button" id="backCurrentBtn" style="display:none">回到当前页</button>` : ''}
+      </div>
+      <p class="resume-hint" id="resumeHint" role="status" aria-live="polite"></p>
     </div>` : `
-    <div class="player-card card coming-card">
+    <div class="cover-player-card card coming-card">
+      ${coverHtml}
+      <div class="cover-player-title">${escapeHtml(title)}</div>
+      <div class="cover-player-byline">链客云光哥 · 可后台收听</div>
       <div class="tag-pill mb-3">音频即将上线</div>
       <h2>这一节音频正在整理中，先加光哥微信领取学习资料</h2>
       <p class="muted">音频整理完成后会在本页直接播放${slides.length ? '，课件可先翻看' : ''}。想先了解方法，或咨询免费学习与产品体验安排，可以添加官方微信。</p>
@@ -405,7 +579,9 @@ function renderCourseDetailPage(settings, course, courses) {
       <div class="slide-grid" id="slideGrid">
         ${slides.map((sl, i) => `
         <button class="slide-item${i === 0 ? ' current' : ''}" type="button" data-index="${i}" data-start="${starts[i]}" aria-label="跳到第 ${i + 1} 页，${fmtTime(starts[i])} 开始">
-          <img src="${escapeHtml(sl.url)}" alt="课件第 ${i + 1} 页" loading="lazy" />
+          ${sl.url
+            ? `<img src="${escapeHtml(sl.url)}" alt="课件第 ${i + 1} 页" loading="lazy" onerror="this.outerHTML='<span class=\\'slide-text-thumb\\'><strong>${escapeHtml(sl.title || title)}</strong></span>'" />`
+            : `<span class="slide-text-thumb"><strong>${escapeHtml(sl.title || `第 ${i + 1} 页`)}</strong>${sl.bullets.length ? `<span>${escapeHtml(sl.bullets[0])}</span>` : ''}</span>`}
           <span class="slide-cap"><span>第 ${i + 1} 页</span><span>${fmtTime(starts[i])}</span></span>
         </button>`).join('')}
       </div>
@@ -429,23 +605,22 @@ function renderCourseDetailPage(settings, course, courses) {
   const clientData = JSON.stringify({
     courseId: course.id,
     title,
-    slides: slides.map((sl, i) => ({ url: sl.url, start: starts[i] })),
+    slides: slides.map((sl, i) => ({ url: sl.url, start: starts[i], title: sl.title, bullets: sl.bullets })),
+    manualStarts,
     nextUrl: next ? `/course/${encodeURIComponent(next.id)}` : '',
     nextTitle: next ? next.title : ''
   }).replace(/</g, '\\u003c');
 
   const bodyHtml = `
     <a class="back-link" href="/course">← 返回音频课程列表</a>
-    <section class="card course-hero">
-      <span class="tag-pill">音频课${slides.length ? ' · PPT 同步' : ''}</span>
-      <h1>${escapeHtml(title)}</h1>
-      ${subtitle ? `<p class="course-subtitle">${escapeHtml(subtitle)}</p>` : ''}
-      ${intro ? `<p class="course-subtitle" style="margin-top:10px;font-size:15.5px">${escapeHtml(intro)}</p>` : ''}
-      <div class="course-meta">
-        <span>讲师：链客云光哥</span>
-        <span>大健康AI+私域</span>
-        ${duration ? `<span>时长约 ${escapeHtml(duration)}</span>` : ''}
-        <span>免费收听</span>
+    <section class="card detail-hero">
+      ${coverUrl ? `<img class="detail-hero-bg" src="${escapeHtml(coverUrl)}" alt="" aria-hidden="true" />` : ''}
+      <div class="detail-hero-inner">
+        <span class="tag-pill">${escapeHtml(seriesName)} · 第 ${lessonNo} 课${slides.length ? ' · PPT 同步' : ''}</span>
+        <h1>${escapeHtml(title)}</h1>
+        ${subtitle ? `<p class="course-subtitle">${escapeHtml(subtitle)}</p>` : ''}
+        ${intro ? `<p class="detail-intro" style="margin-top:10px">${escapeHtml(intro)}</p>` : ''}
+        <p class="detail-byline">链客云光哥 · 创始人 · ${views} 次浏览${duration ? ` · 时长约 ${escapeHtml(duration)}` : ''} · 免费收听</p>
       </div>
     </section>
 
@@ -499,16 +674,44 @@ function renderCourseDetailPage(settings, course, courses) {
         }
         return idx;
       }
+      var slidePageLabel = document.getElementById('slidePageLabel');
+      var slideTextCard = document.getElementById('slideTextCard');
+      var slideTextTitle = document.getElementById('slideTextTitle');
+      var slideTextBullets = document.getElementById('slideTextBullets');
+      function showTextCard(i) {
+        // 页图缺失/加载失败时降级为文字卡片（标题+要点），与原小程序一致
+        if (slideImg) slideImg.style.display = 'none';
+        if (slideTextCard) {
+          slideTextCard.style.display = '';
+          if (slideTextTitle) slideTextTitle.textContent = slides[i].title || DATA.title;
+          if (slideTextBullets) {
+            slideTextBullets.innerHTML = '';
+            (slides[i].bullets || []).forEach(function (b) {
+              var li = document.createElement('li');
+              li.textContent = b;
+              slideTextBullets.appendChild(li);
+            });
+          }
+        }
+      }
       function showSlide(i) {
         if (!slides.length || i < 0 || i >= slides.length) return;
         currentSlide = i;
-        if (slideImg && slideImg.getAttribute('src') !== slides[i].url) slideImg.src = slides[i].url;
-        if (slideBadge) slideBadge.textContent = (i + 1) + '/' + slides.length + ' · ' + fmt(starts[i]);
+        if (slides[i].url && slideImg) {
+          slideImg.style.display = '';
+          if (slideTextCard) slideTextCard.style.display = 'none';
+          slideImg.onerror = function () { showTextCard(currentSlide); };
+          if (slideImg.getAttribute('src') !== slides[i].url) slideImg.src = slides[i].url;
+        } else {
+          showTextCard(i);
+        }
+        if (slidePageLabel) slidePageLabel.textContent = '第 ' + (i + 1) + ' / ' + slides.length + ' 页';
+        if (slideBadge) slideBadge.textContent = fmt(starts[i]) + ' 开始';
         document.querySelectorAll('.slide-item').forEach(function (el) {
           el.classList.toggle('current', Number(el.getAttribute('data-index')) === i);
         });
         // 预加载下一页，切页不闪烁
-        if (slides[i + 1]) { var pre = new Image(); pre.src = slides[i + 1].url; }
+        if (slides[i + 1] && slides[i + 1].url) { var pre = new Image(); pre.src = slides[i + 1].url; }
       }
       function setFollow(on) {
         follow = on;
@@ -555,7 +758,7 @@ function renderCourseDetailPage(settings, course, courses) {
             audio.currentTime = starts[i] || 0;
             audio.play();
           }
-          var stage = document.querySelector('.stage-card');
+          var stage = document.querySelector('.ppt-card');
           if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
@@ -574,6 +777,19 @@ function renderCourseDetailPage(settings, course, courses) {
       var trackedPlay = false;
       var lastSaved = 0;
 
+      function saveProgress(done) {
+        try {
+          var all = JSON.parse(localStorage.getItem('zhixun_course_progress') || '{}') || {};
+          all[DATA.courseId] = {
+            pos: Math.floor(audio.currentTime || 0),
+            duration: Math.floor(audio.duration || 0),
+            done: Boolean(done),
+            ts: Date.now(),
+            title: DATA.title
+          };
+          localStorage.setItem('zhixun_course_progress', JSON.stringify(all));
+        } catch (e) {}
+      }
       function savePos(force) {
         var now = Date.now();
         if (!force && now - lastSaved < 5000) return;
@@ -581,6 +797,7 @@ function renderCourseDetailPage(settings, course, courses) {
         try {
           if (audio.duration && audio.currentTime > 5 && audio.currentTime < audio.duration - 10) {
             localStorage.setItem(POS_KEY, String(Math.floor(audio.currentTime)));
+            saveProgress(false);
           } else if (audio.duration && audio.currentTime >= audio.duration - 10) {
             localStorage.removeItem(POS_KEY);
           }
@@ -613,8 +830,9 @@ function renderCourseDetailPage(settings, course, courses) {
       });
       audio.addEventListener('pause', function () { syncUi(); savePos(true); });
       audio.addEventListener('ended', function () {
-        syncUi(); savePos(true);
+        syncUi();
         try { localStorage.removeItem(POS_KEY); } catch (e) {}
+        saveProgress(true);
         if (window.lkyTrack) window.lkyTrack('audio_ended', DATA.title);
         if (DATA.nextUrl) {
           resumeHint.textContent = '本节听完，正在进入下一节：' + DATA.nextTitle;
@@ -624,6 +842,17 @@ function renderCourseDetailPage(settings, course, courses) {
       audio.addEventListener('timeupdate', function () { syncUi(); syncSlideToAudio(); savePos(false); });
       audio.addEventListener('seeked', function () { syncUi(); syncSlideToAudio(); });
       audio.addEventListener('loadedmetadata', function () {
+        // 默认同步：按音频真实时长平均分配 PPT 翻页（手动时间点优先，不覆盖）
+        if (slides.length && !DATA.manualStarts && audio.duration > 0) {
+          starts = slides.map(function (_, i) { return Math.round(i * audio.duration / slides.length); });
+          document.querySelectorAll('.slide-item').forEach(function (el) {
+            var i = Number(el.getAttribute('data-index'));
+            el.setAttribute('data-start', String(starts[i]));
+            var cap = el.querySelector('.slide-cap span:last-child');
+            if (cap) cap.textContent = fmt(starts[i]);
+          });
+          showSlide(slideIndexAtTime(audio.currentTime));
+        }
         syncUi();
         var saved = 0;
         try {
@@ -714,6 +943,9 @@ module.exports = {
   safeMediaUrl,
   slideIndexAtTime,
   effectiveSlideStarts,
+  groupCoursesBySeries,
+  pickContinueCourse,
+  averageSlideStarts,
   parseDurationSec,
   fmtTime,
   DEFAULT_TITLE,

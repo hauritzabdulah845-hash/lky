@@ -12,7 +12,7 @@ const { renderInsightsListPage, renderArticleDetailPage } = require('./views/ins
 const { renderAdminPage } = require('./views/admin');
 const { renderDownloadPage } = require('./views/download');
 const { renderPrivacyPage } = require('./views/chrome');
-const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl } = require('./views/course');
+const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl, parseDurationSec, averageSlideStarts } = require('./views/course');
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 
@@ -308,6 +308,18 @@ function deleteMediaUrlIfUnreferenced(url, courses) {
   if (file) { try { fs.unlinkSync(file); } catch {} }
 }
 
+// PPT 默认同步：按课程时长平均分配每页起始时间（round(index*duration/pages)）。
+// 用户手动改过时间点（slidesManualTimes）时手动值优先，不自动重算。
+function recalcAverageSlideTimes(course) {
+  if (!course || course.slidesManualTimes) return;
+  const slides = Array.isArray(course.slides) ? course.slides : [];
+  if (!slides.length) return;
+  const durationSec = parseDurationSec(course.duration);
+  if (!(durationSec > 0)) return; // 时长未知：前台拿到音频真实时长后运行时平均分配
+  const starts = averageSlideStarts(slides.length, durationSec);
+  slides.forEach((sl, i) => { sl.start = starts[i]; });
+}
+
 function courseMediaUrls(course) {
   if (!course) return [];
   return [course.audioUrl, course.coverUrl, course.coursewareUrl,
@@ -397,6 +409,7 @@ function handleAudioUpload(req, res, settings, courseId) {
   }, (url, size) => {
     const previous = course.audioUrl;
     course.audioUrl = url;
+    recalcAverageSlideTimes(course); // 换音频后按时长重算平均翻页（手动时间优先）
     course.updatedAt = new Date().toISOString();
     const saved = store.saveCourses(courses);
     if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
@@ -436,6 +449,7 @@ function handleCourseImageUpload(req, res, settings, courseId, kind) {
     } else {
       slide = { id: 'slide-' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), url, start: null };
       course.slides = [...(course.slides || []), slide];
+      recalcAverageSlideTimes(course); // 上传课件后自动按时长平均分配，无需逐页填时间
     }
     course.updatedAt = new Date().toISOString();
     const saved = store.saveCourses(courses);
@@ -567,7 +581,11 @@ const server = http.createServer(async (req, res) => {
       const courses = store.getCourses(settings);
       const course = courses.find(c => c.id === courseId && (c.published !== false || isAuthed(req)));
       if (!course) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('课程不存在'));
-      return send(req, res, 200, 'text/html; charset=utf-8', renderCourseDetailPage(settings, course, courses));
+      // 前台详情浏览计数（「链客云光哥 · 创始人 · N 次浏览」）；后台预览不计数
+      const counted = course.published !== false && !isAuthed(req)
+        ? (store.incrementCourseViews(settings, course.id) || course)
+        : course;
+      return send(req, res, 200, 'text/html; charset=utf-8', renderCourseDetailPage(settings, counted, courses));
     }
     if ((pathname === '/privacy' || pathname === '/privacy/') && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(settings));
@@ -801,6 +819,7 @@ const server = http.createServer(async (req, res) => {
           }
           Object.assign(course, check, { updatedAt: now });
           if (!check.coursewareUrl) course.coursewareName = '';
+          recalcAverageSlideTimes(course);
         } else {
           course = {
             id: 'course-' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'),
@@ -872,6 +891,8 @@ const server = http.createServer(async (req, res) => {
         const withoutStart = course.slides.filter(sl => sl.start === null || sl.start === undefined);
         withStart.sort((a, b) => a.start - b.start);
         course.slides = [...withStart, ...withoutStart];
+        // 手动保存的时间点优先于自动平均；后台「平均分配」带 auto 标记，不锁死自动重算
+        course.slidesManualTimes = body.auto ? false : withStart.some(sl => sl.start > 0);
         course.updatedAt = new Date().toISOString();
         const saved = store.saveCourses(courses);
         return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
@@ -904,6 +925,44 @@ const server = http.createServer(async (req, res) => {
         const saved = store.saveCourses(courses);
         deleteMediaUrlIfUnreferenced(slide.url, saved);
         return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
+      }
+
+      // 批量导入课程：兼容名片后端 MediaContent 导出数组与 lky 自身格式。
+      // body 可为 {text: "<JSON字符串>", dryRun} / {items:[...], dryRun} / 直接数组（?dryRun=1 预览）。
+      if (pathname === '/api/admin/courses/import' && req.method === 'POST') {
+        let body;
+        try {
+          body = await parseBody(req, 2 * 1024 * 1024);
+        } catch {
+          return sendJson(req, res, 413, { ok: false, error: '导入内容过大（上限 2MB），请分批导入' });
+        }
+        let payload = body;
+        let dryRun = parsedUrl.searchParams.get('dryRun') === '1';
+        if (body && typeof body === 'object' && !Array.isArray(body)) {
+          if (body.dryRun) dryRun = true;
+          if (typeof body.text === 'string') {
+            if (body.text.length > 2 * 1024 * 1024) {
+              return sendJson(req, res, 413, { ok: false, error: '导入内容过大（上限 2MB），请分批导入' });
+            }
+            try {
+              payload = JSON.parse(body.text);
+            } catch {
+              return sendJson(req, res, 400, { ok: false, error: 'JSON 格式不合法，请检查粘贴/上传的内容' });
+            }
+          } else if (body.payload !== undefined) {
+            payload = body.payload;
+          }
+        }
+        const courses = store.getCourses(settings);
+        if (dryRun) {
+          const plan = store.planCourseImport(payload, courses);
+          if (plan.error) return sendJson(req, res, 400, { ok: false, error: plan.error });
+          return sendJson(req, res, 200, { ok: true, dryRun: true, report: plan.report });
+        }
+        const result = store.applyCourseImport(payload, courses);
+        if (result.error) return sendJson(req, res, 400, { ok: false, error: result.error });
+        const saved = store.saveCourses(result.courses);
+        return sendJson(req, res, 200, { ok: true, report: result.report, courses: saved });
       }
 
       if (pathname === '/api/admin/upload-audio' && req.method === 'POST') {
