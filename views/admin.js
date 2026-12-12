@@ -280,7 +280,8 @@ function renderAdminPage(settings) {
               <label>绑定二级域名（不含 https://）</label><input id="setDomain" class="input" placeholder="lky.zhixunsys.cn" />
               <label>官方微信号</label><input id="setWx" class="input" />
               <label>微信昵称</label><input id="setWxName" class="input" />
-              <label>首页产品截图 URL（推荐 16:10，如 1200×750；任意比例均完整显示、不拉伸）</label><input id="setHeroShot" class="input" placeholder="/public/uploads/ai-employee-cover.png" />
+              <label>AI 员工界面图 URL（推荐竖屏 390×780；默认 /public/shots/script-rewrite.svg）</label><input id="setHeroShot" class="input" placeholder="/public/shots/script-rewrite.svg" />
+              <label>智讯云播界面图 URL（Hero 手机框与工具区共用；推荐竖屏 390×780，默认 /public/shots/live-control.svg）</label><input id="setCloudShot" class="input" placeholder="/public/shots/live-control.svg" />
               <label>社群工具名称</label><input id="setApp" class="input" />
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
@@ -721,6 +722,7 @@ function renderAdminPage(settings) {
       document.getElementById('setWx').value = s.wechatId || '';
       document.getElementById('setWxName').value = s.wechatName || '';
       document.getElementById('setHeroShot').value = s.heroScreenshotUrl || '';
+      document.getElementById('setCloudShot').value = s.cloudLiveShotUrl || '';
       document.getElementById('setApp').value = s.communityApp || '';
       document.getElementById('setAfternoon').value = s.afternoonClass || '';
       document.getElementById('setEvening').value = s.eveningClass || '';
@@ -744,6 +746,7 @@ function renderAdminPage(settings) {
         wechatId: document.getElementById('setWx').value.trim(),
         wechatName: document.getElementById('setWxName').value.trim(),
         heroScreenshotUrl: document.getElementById('setHeroShot').value.trim(),
+        cloudLiveShotUrl: document.getElementById('setCloudShot').value.trim(),
         communityApp: document.getElementById('setApp').value.trim(),
         afternoonClass: document.getElementById('setAfternoon').value.trim(),
         eveningClass: document.getElementById('setEvening').value.trim(),

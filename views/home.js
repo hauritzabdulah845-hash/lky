@@ -13,7 +13,8 @@ function renderHomePage(settings, articles) {
   const wx = escapeHtml(settings.wechatId);
   const wxName = escapeHtml(settings.wechatName);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
-  const heroShot = escapeHtml(settings.heroScreenshotUrl || '/public/uploads/ai-employee-cover.png');
+  const heroShot = escapeHtml(settings.heroScreenshotUrl || '/public/shots/script-rewrite.svg');
+  const cloudShot = escapeHtml(settings.cloudLiveShotUrl || '/public/shots/live-control.svg');
   const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
   const product = {
     name: escapeHtml(settings.productName || '链客云产品体验'),
@@ -225,6 +226,40 @@ function renderHomePage(settings, articles) {
     .shot-bar i { width:11px;height:11px;border-radius:50%; background:rgba(148,163,184,.35); }
     .shot-bar span { margin-left:10px; font-size:12px; color:var(--muted); }
     .shot-frame img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; background:var(--bg-elev); }
+    /* PR1 Hero 舞台：新版中控手机框 + 青蓝极光 + 波形/弹幕微元素（克制科炫） */
+    .hero-stage { position:relative; display:flex; justify-content:center; padding:26px 0 10px; }
+    .hero-aurora { position:absolute; inset:-8% -12%; pointer-events:none; border-radius:50%;
+      background:conic-gradient(from 210deg at 50% 50%, rgba(45,212,191,.28), rgba(56,189,248,.10) 30%, rgba(34,197,94,.22) 55%, rgba(56,189,248,.08) 78%, rgba(45,212,191,.28));
+      filter:blur(46px); animation:aurora-drift 16s ease-in-out infinite alternate; }
+    @keyframes aurora-drift { from { transform:rotate(-4deg) scale(1); } to { transform:rotate(5deg) scale(1.08); } }
+    .phone-frame { position:relative; width:min(300px,78vw); border-radius:42px; padding:11px;
+      background:linear-gradient(160deg,#2b3a46,#0b141c 55%,#1d2c38);
+      box-shadow:0 34px 70px rgba(2,12,20,.55), 0 0 0 1px rgba(148,197,255,.22), inset 0 0 0 2px rgba(255,255,255,.06);
+      transform:perspective(1100px) rotateY(-7deg) rotateX(2deg); }
+    .phone-frame::before { content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%);
+      width:96px; height:22px; border-radius:12px; background:#0b141c; z-index:2; }
+    .phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:32px; background:#f3f7f5; }
+    .stage-chip { position:absolute; z-index:3; display:flex; align-items:center; gap:8px; padding:9px 13px;
+      border-radius:999px; font-size:12.5px; font-weight:700; color:#e6fff6;
+      background:rgba(8,32,34,.72); border:1px solid rgba(94,234,212,.35); backdrop-filter:blur(10px);
+      box-shadow:0 14px 34px rgba(2,12,20,.4); animation:chip-float 6s ease-in-out infinite alternate; }
+    .chip-wave { left:-6px; top:16%; } .chip-danmaku { right:-10px; bottom:20%; animation-delay:-3s; }
+    @keyframes chip-float { from { transform:translateY(-5px); } to { transform:translateY(6px); } }
+    .chip-wave .bars { display:inline-flex; align-items:center; gap:2.5px; height:16px; }
+    .chip-wave .bars i { width:3px; border-radius:2px; background:#2dd4bf; animation:bar-dance 1.1s ease-in-out infinite alternate; }
+    .chip-wave .bars i:nth-child(1){height:7px}.chip-wave .bars i:nth-child(2){height:14px;animation-delay:-.2s}
+    .chip-wave .bars i:nth-child(3){height:10px;animation-delay:-.4s}.chip-wave .bars i:nth-child(4){height:16px;animation-delay:-.6s}
+    .chip-wave .bars i:nth-child(5){height:8px;animation-delay:-.8s}
+    @keyframes bar-dance { from { transform:scaleY(.45); } to { transform:scaleY(1); } }
+    .shot-phone { display:flex; justify-content:center; padding:22px 0 0; background:radial-gradient(420px 240px at 50% 0%, rgba(45,212,191,.16), transparent 65%), var(--bg-elev); }
+    .shot-phone img { width:min(250px,72vw); aspect-ratio:390/700; object-fit:cover; object-position:top; border-radius:26px 26px 0 0;
+      box-shadow:0 22px 44px rgba(2,12,20,.45); background:#f3f7f5; }
+    .phone-back { position:absolute; width:min(240px,62vw); right:-4%; top:7%; opacity:.92; transform:perspective(1100px) rotateY(10deg) rotate(4deg); }
+    @media (max-width:900px){ .phone-back{display:none;} .phone-frame{transform:none;} .chip-wave{left:0;} .chip-danmaku{right:0;} }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-aurora, .stage-chip, .chip-wave .bars i { animation:none !important; }
+      .phone-frame { transform:none; }
+    }
     /* 内容PR2：创始人信任条 / 四环 / 方法论 / FAQ */
     .founder-strip { padding:34px 0 6px; }
     .founder-card { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;
@@ -334,9 +369,16 @@ function renderHomePage(settings, articles) {
           </div>
         </div>
 
-        <div class="shot-frame hero-shot">
-          <div class="shot-bar"><i></i><i></i><i></i><span>智讯云播</span></div>
-          <img src="/public/uploads/zhixun-cloud-live-h5.png?v=1" alt="智讯云播直播语音界面" width="1360" height="900" fetchpriority="high" />
+        <div class="hero-stage">
+          <div class="hero-aurora" aria-hidden="true"></div>
+          <div class="stage-chip chip-wave" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span>AI 语音播报中</div>
+          <div class="phone-frame phone-back" aria-hidden="true">
+            <img src="/public/shots/voice-clone.svg" alt="" width="390" height="780" loading="lazy" />
+          </div>
+          <div class="phone-frame">
+            <img src="${cloudShot}" alt="智讯云播新版直播中控界面" width="390" height="780" fetchpriority="high" />
+          </div>
+          <div class="stage-chip chip-danmaku" aria-hidden="true">弹幕已自动回复</div>
         </div>
       </div>
     </section>
@@ -529,13 +571,13 @@ function renderHomePage(settings, articles) {
           <ul class="story-points"><li>把常见问题整理成可复用的内容</li><li>按流程准备图文或视频脚本</li><li>重要信息由人工审核确认</li></ul>
         </div>
         <div class="shot-frame">
-          <div class="shot-bar"><i></i><i></i><i></i><span>智讯超级员工</span></div>
-          <img src="${heroShot}" alt="智讯超级员工" width="1200" height="750" loading="lazy" />
+          <div class="shot-bar"><i></i><i></i><i></i><span>话术改写 · 逐段生成</span></div>
+          <div class="shot-phone"><img src="${heroShot}" alt="智讯云播话术改写界面" width="390" height="780" loading="lazy" /></div>
         </div>
       </div>
       <div class="story-row reveal">
-        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>智讯云播</span></div>
-          <img src="/public/uploads/zhixun-cloud-live-h5.png?v=1" alt="智讯云播直播语音界面" width="1360" height="900" loading="lazy" /></div>
+        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>弹幕采集 · 只填链接</span></div>
+          <div class="shot-phone"><img src="/public/shots/danmaku.svg" alt="智讯云播弹幕采集界面" width="390" height="780" loading="lazy" /></div></div>
         <div>
           <div class="story-num">工具 02 · 智讯云播</div>
           <h3>让直播答疑更有准备</h3>

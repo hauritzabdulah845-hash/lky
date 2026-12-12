@@ -23,8 +23,8 @@ test('PR A 首页瘦身：删 STEP 面板、proof-strip、占位与示意控制�
 
 test('PR A Hero 用真实界面大图，CTA 收敛为两个动作', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('hero-shot'));
-  assert.ok(h.includes('/public/uploads/zhixun-cloud-live-h5.png'));
+  assert.ok(h.includes('hero-stage'));
+  assert.ok(h.includes('/public/shots/live-control.svg'));
   const primary = (h.match(/btn btn-primary" onclick="openQrModal\('免费学习'\)">免费学习</g) || []).length;
   const secondary = (h.match(/class="btn" onclick="openQrModal\('产品体验'\)">申请产品体验</g) || []).length;
   assert.ok(primary >= 2 && primary <= 4, `主 CTA ${primary} 处（导航/Hero/底部/移动栏）`);

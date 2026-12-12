@@ -82,15 +82,15 @@ after(() => server.close());
 
 test('首页展示 AI 员工与智讯云播截图且静态图片可访问', async () => {
   const settings = store.getSettings();
-  assert.strictEqual(settings.heroScreenshotUrl, '/public/uploads/ai-employee-cover.png');
+  assert.strictEqual(settings.heroScreenshotUrl, '/public/shots/script-rewrite.svg');
   const home = await fetch(base + '/');
   const html = await home.text();
-  const screenshots = [settings.heroScreenshotUrl, '/public/uploads/zhixun-cloud-live-h5.png'];
+  const screenshots = [settings.heroScreenshotUrl, settings.cloudLiveShotUrl];
   for (const src of screenshots) {
     assert.ok(html.includes(src), `首页应展示 ${src}`);
     const res = await fetch(base + src);
     assert.strictEqual(res.status, 200, src);
-    assert.strictEqual(res.headers.get('content-type'), 'image/png', src);
+    assert.ok((res.headers.get('content-type')||'').startsWith('image/'), src);
   }
 });
 
