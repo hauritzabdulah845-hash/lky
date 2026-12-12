@@ -526,7 +526,7 @@ function renderHomePage(settings, articles) {
     </section>
   </main>
 
-  ${renderSiteFooter(settings, { current: 'home', disclaimer: '说明：“把产品卖爆”是经营目标，不代表销量或收入保证；AI 工具用于辅助内容、直播答疑与服务跟进，实际结果受产品、市场与执行等因素影响。产品体验的范围、资格、数量与配送，以及课程场次与报名方式，以具体活动说明和正式产品资料为准。本站不作医疗疗效或固定收益承诺，健康问题请咨询专业医疗人员。' })}
+  ${renderSiteFooter(settings, { current: 'home' })}
 
   <!-- Mobile Bottom Sticky Bar -->
   <div class="mobile-bar">

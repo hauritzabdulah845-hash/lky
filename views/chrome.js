@@ -152,9 +152,10 @@ function renderSiteFooter(settings, options = {}) {
     ['privacy', '/privacy', '隐私政策']
   ].map(([key, href, label]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');
 
+  const disclaimer = options.disclaimer || '说明：本站内容用于学习与了解，不代表销量或收入保证，不作医疗疗效或固定收益承诺；产品、课程与工具的具体规则以正式资料、平台规则和开通时说明为准，健康问题请咨询专业医疗人员。';
   return `<footer>
     <div class="container">
-      ${options.disclaimer ? `<p class="disclaimer">${options.disclaimer}</p>` : ''}
+      <p class="disclaimer">${disclaimer}</p>
       <div class="footer-company">${companyItems}</div>
       <div class="footer-inner">
         <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
@@ -180,7 +181,7 @@ function renderPrivacyPage(settings) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>隐私政策 — ${escapeHtml(settings.siteTitle)}</title>
-  <meta name="description" content="${escapeHtml(settings.companyName)}隐私政策：说明本站浏览统计、本地会话标识、微信联系、安卓包下载与后台登录 Cookie 的实际处理方式。" />
+  <meta name="description" content="${escapeHtml(settings.companyName)}隐私政策：说明本站浏览统计、微信联系、安卓包下载与后台登录的实际处理方式。" />
   <link rel="canonical" href="${baseUrl(settings)}/privacy" />
   <style>${BASE_CSS}
     .privacy-main{max-width:860px;padding-top:44px;padding-bottom:56px}
@@ -199,12 +200,12 @@ function renderPrivacyPage(settings) {
   <main class="container privacy-main">
     <div class="tag-pill mb-3">隐私政策</div>
     <h1>我们如何处理你的信息</h1>
-    <p class="privacy-lead">运营主体：${escapeHtml(settings.companyName)}。本页按本站当前实际功能说明，不把没有发生的数据处理写进来。</p>
+    <p class="privacy-lead">运营主体：${escapeHtml(settings.companyName)}。生效日期：2026-12-12；最近更新：2026-12-12。本页按本站当前实际功能说明，不把没有发生的数据处理写进来。</p>
     <article class="card privacy-card">
-      <h2>1. 浏览统计与本地会话标识</h2>
-      <p>你浏览首页、知识库和文章时，本站会在浏览器 localStorage 中保存一个随机生成的会话标识（键名为 <code>zhixun_sid_v1</code>），用于区分同一浏览器的一次访问会话。</p>
-      <p>本站记录的统计事件包括访问时间、会话标识、事件类型、页面路径、页面或动作标签、设备类型（手机/电脑），以及链接中的 UTM 来源参数（utm_source、utm_medium、utm_campaign）或 ref/from/channel 来源标记；来源标记会保存在浏览器 localStorage（键名为 <code>zhixun_source_v1</code>），用于把后续页面浏览和按钮点击归到同一次推广来源。点击免费学习、申请产品体验、联系光哥免费试用、下载安卓版、文章入口、打开微信二维码和复制微信号等动作也会被记录，用于了解哪些内容和入口真正被使用。我们不通过这些统计收集姓名、手机号等个人信息。</p>
-      <p>你可以在浏览器设置中清除本站的本地存储；清除后，下次访问会生成新的会话标识。</p>
+      <h2>1. 浏览统计</h2>
+      <p>你浏览首页、知识库和文章时，本站会在你的浏览器里保存一个随机编号，用来把同一次访问中的页面浏览和按钮点击对应起来；它不包含你的姓名、手机号等个人信息。</p>
+      <p>我们会记录访问时间、看过哪些页面、点了哪些入口、使用的是手机还是电脑，以及你是从哪个推广链接或渠道进来的。点击免费学习、申请产品体验、联系光哥免费试用、下载安卓版、打开文章、打开微信二维码和复制微信号等动作也会被记录，目的是了解哪些内容和入口真正有人使用，方便改进页面；我们不通过这些统计收集姓名、手机号。</p>
+      <p>你可以在浏览器设置中清除本站保存的数据；清除后，下次访问会重新生成随机编号。</p>
 
       <h2>2. 你主动联系我们时</h2>
       <p>本站不通过网页表单收集姓名、手机号或身份证信息。页面提供官方微信二维码和微信号，只有你主动扫码、添加或复制后联系我们时，我们才会收到你在微信中发送的信息，并按免费学习、产品体验或智讯云播试用的沟通需要处理。</p>
@@ -212,8 +213,8 @@ function renderPrivacyPage(settings) {
       <h2>3. 安卓包与官方下载域名</h2>
       <p>智讯云播安卓安装包由官方下载域名 <strong>live.bfjzs.com</strong> 提供。点击下载、打开网页版或 PC 管理端后，你将进入该域名；安装 APP 后，APP 内的账号、权限和数据处理以产品内说明及开通时告知为准。下载前请确认浏览器地址属于该官方域名。</p>
 
-      <h2>4. 后台登录 Cookie</h2>
-      <p>普通访客浏览本站不需要登录。只有网站管理员登录后台时，本站才会设置名为 <code>zx_admin_token</code> 的登录 Cookie，用于保持后台会话；退出登录时会清除该 Cookie。</p>
+      <h2>4. 后台登录</h2>
+      <p>普通访客浏览本站不需要登录。只有网站管理员登录后台时，浏览器才会保存登录状态，方便管理员继续操作；退出登录后，该状态会被清除。</p>
 
       <h2>5. 第三方统计代码</h2>
       <p>本站管理员可以在后台配置第三方统计代码；如已启用，相关服务可能按其自身规则处理浏览信息。未配置时，本站只使用上述自有浏览统计。</p>
@@ -222,7 +223,7 @@ function renderPrivacyPage(settings) {
       <p>如需查询、更正或删除你主动提供的信息，或对本政策有疑问，请通过${contactText}联系我们。我们会结合你提供的信息核对处理。</p>
 
       <h2>7. 政策更新</h2>
-      <p>本站功能或数据处理方式变化时，我们会更新本页内容。下载、试用和产品体验的具体规则，仍以开通或申请时说明为准。</p>
+      <p>本站功能或数据处理方式变化时，我们会更新本页内容，并同步修改页面上方的最近更新日期。下载、试用和产品体验的具体规则，仍以开通或申请时说明为准。</p>
     </article>
   </main>
   ${renderSiteFooter(settings, { current: 'privacy' })}

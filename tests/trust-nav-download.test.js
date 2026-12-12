@@ -38,7 +38,11 @@ test('全站统一导航与页脚，访客页脚不露 llms 和后台', () => {
     assert.ok(html.includes('id="mobileNav"'), `${name}: mobile nav`);
     assert.ok(!html.includes('href="/llms.txt"'), `${name}: footer llms hidden`);
     assert.ok(!html.includes('站长后台'), `${name}: footer admin hidden`);
+    assert.equal((html.match(/class="disclaimer"/g) || []).length, 1, `${name}: one disclaimer`);
   }
+  const disclaimers = Object.values(publicPages(baseSettings)).map(html => html.match(/<p class="disclaimer">([^<]+)<\/p>/)[1]);
+  assert.ok(disclaimers.every(text => text === disclaimers[0]));
+  assert.ok(disclaimers[0].length < 130);
 });
 
 test('主体信息有值才展示，电话邮箱可点击且转义', () => {
@@ -57,9 +61,11 @@ test('主体信息有值才展示，电话邮箱可点击且转义', () => {
 
 test('隐私页按实际行为说明统计、微信、下载域名和后台 Cookie', () => {
   const html = renderPrivacyPage(baseSettings);
-  for (const k of ['zhixun_sid_v1', 'localStorage', '复制微信号', '主动扫码', 'live.bfjzs.com', 'zx_admin_token', '普通访客浏览本站不需要登录', '第三方统计代码']) {
+  for (const k of ['生效日期：2026-12-12', '最近更新：2026-12-12', '复制微信号', '主动扫码', 'live.bfjzs.com', '普通访客浏览本站不需要登录', '第三方统计代码']) {
     assert.ok(html.includes(k), k);
   }
+  const privacyBody = html.match(/<article class="card privacy-card">([\s\S]*?)<\/article>/)[1];
+  for (const gone of ['zhixun_sid_v1', 'zhixun_source_v1', 'zx_admin_token', 'localStorage', 'utm_source', 'Cookie']) assert.ok(!privacyBody.includes(gone), gone);
   const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.ok(server.includes("pathname === '/privacy'"));
   assert.ok(server.includes("pathname === '/llms.txt'"), 'llms 路由保留');
