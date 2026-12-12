@@ -18,11 +18,13 @@ const BASE_CSS = `
     --text-3: #cbd5e1;
     --muted: #94a3b8;
     --cyan: #38bdf8;
-    --indigo: #818cf8;
+    /* 强调色收敛为单一青色系；绿/红只作状态色 */
+    --indigo: #7dd3fc;
     --emerald: #34d399;
-    --amber: #fbbf24;
+    --amber: #94a3b8;
     --rose: #fb7185;
-    --grad-primary: linear-gradient(135deg, #0284c7, #4f46e5);
+    --accent: var(--cyan);
+    --grad-primary: linear-gradient(135deg, #0284c7, #0369a1);
     --grad-accent: linear-gradient(135deg, var(--cyan), var(--indigo));
     /* 间距 */
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
@@ -41,7 +43,8 @@ const BASE_CSS = `
     font-family: var(--font);
     background: var(--bg);
     color: var(--text);
-    line-height: 1.65;
+    font-size: 16.5px;
+    line-height: 1.7;
   }
   a { color: inherit; text-decoration: none; }
   img { max-width: 100%; }
@@ -73,7 +76,7 @@ const BASE_CSS = `
   .mb-2 { margin-bottom: var(--sp-2); } .mb-3 { margin-bottom: var(--sp-3); }
   .mb-4 { margin-bottom: var(--sp-4); } .mb-5 { margin-bottom: var(--sp-5); } .mb-6 { margin-bottom: var(--sp-6); }
   .w-full { width: 100%; }
-  .text-sm { font-size: 13px; } .text-xs { font-size: 12.5px; }
+  .text-sm { font-size: 14px; } .text-xs { font-size: 13px; }
   .scroll-x { overflow-x: auto; }
 
   /* 导航 */
@@ -93,7 +96,7 @@ const BASE_CSS = `
   /* 按钮 */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 9px 16px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+    min-height: 44px; padding: 10px 18px; border-radius: var(--radius-md); font-size: 15px; font-weight: 600;
     font-family: inherit; cursor: pointer;
     border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
     transition: border-color .2s ease, transform .2s ease, filter .2s ease;
@@ -107,23 +110,23 @@ const BASE_CSS = `
   .btn-primary:hover { filter: brightness(1.1); }
   .btn-ghost { background: transparent; }
   .btn-danger { border-color: rgba(251, 113, 133, 0.4); color: var(--rose); }
-  .btn-sm { padding: 5px 11px; font-size: 12.5px; border-radius: var(--radius-sm); }
+  .btn-sm { min-height: 38px; padding: 7px 13px; font-size: 13.5px; border-radius: var(--radius-sm); }
 
   /* 表单 */
   .input, .textarea, .select {
-    width: 100%; padding: 10px 12px; border-radius: var(--radius-md); font-size: 14px;
+    width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-md); font-size: 16px;
     background: var(--input-bg); border: 1px solid var(--border); color: var(--text);
     outline: none; font-family: inherit;
   }
   .input:focus, .textarea:focus, .select:focus { border-color: var(--cyan); }
   .textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
-  label.field-label { display: block; font-size: 13px; color: var(--muted); margin: var(--sp-3) 0 6px; font-weight: 600; }
-  .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  label.field-label { display: block; font-size: 14px; color: var(--muted); margin: var(--sp-3) 0 6px; font-weight: 600; }
+  .hint { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
   .pass-wrap { position: relative; }
   .pass-wrap .input { padding-right: 44px; }
   .eye-btn {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-    width: 34px; height: 34px; border: none; background: transparent; cursor: pointer;
+    width: 40px; height: 40px; border: none; background: transparent; cursor: pointer;
     border-radius: var(--radius-sm); opacity: 0.75; color: var(--muted);
     display: inline-flex; align-items: center; justify-content: center;
   }
@@ -143,7 +146,7 @@ const BASE_CSS = `
   .badge { padding: 2px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; }
   .badge-pub { background: rgba(52, 211, 153, 0.15); color: var(--emerald); }
   .badge-draft { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
   th { color: var(--muted); font-weight: 600; }
   .toast {

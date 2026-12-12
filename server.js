@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { URL } = require('url');
 
 const store = require('./lib/store');
@@ -53,9 +54,35 @@ function isHttps(req) {
   return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
 }
 
+const ASSET_VERSION = (() => {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf-8'));
+    return String(pkg.version || '1');
+  } catch { return '1'; }
+})();
+
+function acceptsGzip(req) {
+  return /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+}
+
+// 文本响应 gzip：HTML/CSS/JS/JSON/XML/TXT/SVG 压缩后体积通常降 60%+；
+// 小响应（<1KB）不压，避免无谓 CPU。带 Vary 防缓存串味。
 function send(req, res, status, contentType, body) {
-  res.writeHead(status, { 'Content-Type': contentType, ...securityHeaders(req) });
-  res.end(body);
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+  const compressible = /^(text\/|application\/(json|xml|javascript)|image\/svg)/.test(contentType);
+  if (compressible && buf.length >= 1024 && acceptsGzip(req)) {
+    const gz = zlib.gzipSync(buf, { level: 6 });
+    res.writeHead(status, {
+      'Content-Type': contentType,
+      'Content-Encoding': 'gzip',
+      'Content-Length': gz.length,
+      'Vary': 'Accept-Encoding',
+      ...securityHeaders(req)
+    });
+    return res.end(gz);
+  }
+  res.writeHead(status, { 'Content-Type': contentType, 'Content-Length': buf.length, 'Vary': 'Accept-Encoding', ...securityHeaders(req) });
+  res.end(buf);
 }
 
 function sendJson(req, res, status, obj) {
@@ -196,7 +223,29 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, 404, 'text/plain; charset=utf-8', 'Not Found');
       }
       const ext = path.extname(full).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'public, max-age=3600', ...securityHeaders(req) });
+      const versioned = parsedUrl.searchParams.has('v');
+      const etag = '"' + stat.size + '-' + Math.floor(stat.mtimeMs) + '"';
+      // 带 ?v=版本号 的静态资源长缓存一年 immutable；无版本号短缓存+ETag 协商
+      const cacheControl = versioned
+        ? 'public, max-age=31536000, immutable'
+        : 'public, max-age=3600, must-revalidate';
+      if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, { 'ETag': etag, 'Cache-Control': cacheControl, ...securityHeaders(req) });
+        return res.end();
+      }
+      const contentType = MIME[ext] || 'application/octet-stream';
+      if ((ext === '.svg' || ext === '.css' || ext === '.js') && acceptsGzip(req)) {
+        const gz = zlib.gzipSync(fs.readFileSync(full), { level: 6 });
+        res.writeHead(200, {
+          'Content-Type': contentType, 'Content-Encoding': 'gzip', 'Content-Length': gz.length,
+          'Cache-Control': cacheControl, 'ETag': etag, 'Vary': 'Accept-Encoding', ...securityHeaders(req)
+        });
+        return res.end(gz);
+      }
+      res.writeHead(200, {
+        'Content-Type': contentType, 'Content-Length': stat.size,
+        'Cache-Control': cacheControl, 'ETag': etag, ...securityHeaders(req)
+      });
       return fs.createReadStream(full).pipe(res);
     }
 
@@ -429,4 +478,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, SESSIONS, LOGIN_FAILS };
+module.exports = { server, SESSIONS, LOGIN_FAILS, ASSET_VERSION };

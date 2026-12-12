@@ -37,7 +37,7 @@ function renderAdminPage(settings) {
     .layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 60px); }
     .sidebar { background:var(--panel); border-right:1px solid var(--border); padding:16px 12px; display:flex; flex-direction:column; gap:6px; }
     .nav-item {
-      text-align:left; padding:10px 14px; border-radius:10px; border:none; background:transparent;
+      text-align:left; min-height:44px; padding:10px 14px; border-radius:10px; border:none; background:transparent;
       color:var(--muted); font-size:14px; font-weight:600; cursor:pointer;
     }
     .nav-item.active, .nav-item:hover { background:rgba(56,189,248,0.14); color:#fff; }
@@ -113,21 +113,21 @@ function renderAdminPage(settings) {
       </div>
     </header>
     <div class="layout">
-      <nav class="sidebar" aria-label="后台功能导航">
+      <nav class="sidebar" aria-label="后台功能导航" role="tablist" aria-orientation="vertical">
         <div class="nav-group">数据</div>
-        <button class="nav-item active" onclick="switchTab('analytics', this)">${icon('chart')} 全端浏览数据</button>
+        <button class="nav-item active" onclick="switchTab('analytics', this)" role="tab" id="tabbtn-analytics" aria-controls="tab-analytics" aria-selected="true" tabindex="0">${icon('chart')} 全端浏览数据</button>
         <div class="nav-group">内容</div>
-        <button class="nav-item" onclick="switchTab('articles', this)">${icon('pen')} GEO 文章管理</button>
-        <button class="nav-item" onclick="switchTab('editor', this)">${icon('doc')} 新建 / 编辑文章</button>
+        <button class="nav-item" onclick="switchTab('articles', this)" role="tab" id="tabbtn-articles" aria-controls="tab-articles" aria-selected="false" tabindex="-1">${icon('pen')} GEO 文章管理</button>
+        <button class="nav-item" onclick="switchTab('editor', this)" role="tab" id="tabbtn-editor" aria-controls="tab-editor" aria-selected="false" tabindex="-1">${icon('doc')} 新建 / 编辑文章</button>
         <div class="nav-group">站点</div>
-        <button class="nav-item" onclick="switchTab('settings', this)">${icon('gear')} 站点与二维码配置</button>
-        <button class="nav-item" onclick="switchTab('geo', this)">${icon('bot')} GEO 抓取自检</button>
-        <button class="nav-item" id="navPassword" onclick="switchTab('password', this)">${icon('lock')} 修改密码</button>
+        <button class="nav-item" onclick="switchTab('settings', this)" role="tab" id="tabbtn-settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1">${icon('gear')} 站点与二维码配置</button>
+        <button class="nav-item" onclick="switchTab('geo', this)" role="tab" id="tabbtn-geo" aria-controls="tab-geo" aria-selected="false" tabindex="-1">${icon('bot')} GEO 抓取自检</button>
+        <button class="nav-item" id="navPassword" onclick="switchTab('password', this)" role="tab" aria-controls="tab-password" aria-selected="false" tabindex="-1">${icon('lock')} 修改密码</button>
       </nav>
 
       <main class="main">
         <!-- Tab 1: Analytics -->
-        <section id="tab-analytics" class="tab-pane active">
+        <section id="tab-analytics" class="tab-pane active" role="tabpanel" aria-labelledby="tabbtn-analytics" tabindex="0">
           <div class="row-between pane-head">
             <h2>${icon('chart')} 全网多端实时浏览数据看板</h2>
             <div class="row">
@@ -172,7 +172,7 @@ function renderAdminPage(settings) {
         </section>
 
         <!-- Tab 2: Articles List -->
-        <section id="tab-articles" class="tab-pane">
+        <section id="tab-articles" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-articles" tabindex="0">
           <div class="row-between pane-head">
             <h2>${icon('pen')} GEO 知识库文章列表</h2>
             <button class="btn btn-primary" onclick="newArticle()">+ 发布新 GEO 文章</button>
@@ -201,7 +201,7 @@ function renderAdminPage(settings) {
         </section>
 
         <!-- Tab 3: Editor -->
-        <section id="tab-editor" class="tab-pane">
+        <section id="tab-editor" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-editor" tabindex="0">
           <div class="row-between pane-head">
             <h2 id="editorHeading">${icon('doc')} 发布新 GEO 文章</h2>
             <button class="btn" onclick="switchTab('articles', document.querySelectorAll('.nav-item')[1])">返回文章列表</button>
@@ -270,7 +270,7 @@ function renderAdminPage(settings) {
         </section>
 
         <!-- Tab 4: Settings -->
-        <section id="tab-settings" class="tab-pane">
+        <section id="tab-settings" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-settings" tabindex="0">
           <h2 class="pane-head">${icon('gear')} 站点配置、二级域名与微信二维码</h2>
           <div class="grid-2">
             <div class="card">
@@ -301,7 +301,7 @@ function renderAdminPage(settings) {
               <h3 class="mb-3">微信二维码在线更换</h3>
               <p class="text-sm muted mb-3">已内置您的「链客云光哥」真实二维码。后续如需更换新号，直接在此上传即可全站同步更新。</p>
               <div class="qr-preview-box">
-                <img id="qrPreview" src="/public/uploads/wechat-qr.jpg" alt="当前微信二维码预览" />
+                <img id="qrPreview" src="/public/uploads/wechat-qr.jpg" alt="当前微信二维码预览" width="888" height="1131" loading="lazy" />
               </div>
               <input type="file" id="qrFile" accept="image/*" class="input" />
               <button class="btn btn-primary w-full mt-3" onclick="uploadQr()">上传并替换全站二维码</button>
@@ -310,7 +310,7 @@ function renderAdminPage(settings) {
         </section>
 
         <!-- Tab 5: GEO Self Check -->
-        <section id="tab-geo" class="tab-pane">
+        <section id="tab-geo" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-geo" tabindex="0">
           <h2 class="pane-head">${icon('bot')} GEO 抓取文件实时预览</h2>
           <div class="card">
             <div class="row-between mb-3">
@@ -326,7 +326,7 @@ function renderAdminPage(settings) {
         </section>
 
         <!-- Tab 6: Change Password -->
-        <section id="tab-password" class="tab-pane">
+        <section id="tab-password" class="tab-pane" role="tabpanel" aria-labelledby="navPassword" tabindex="0">
           <h2 class="pane-head">${icon('lock')} 修改密码</h2>
           <div class="card mt-4">
             <h3 class="mb-2">${icon('lock','icon icon-sm')} 修改后台登录密码</h3>
@@ -420,14 +420,38 @@ function renderAdminPage(settings) {
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.remove('active');
+        n.setAttribute('aria-selected', 'false');
+        n.setAttribute('tabindex', '-1');
+      });
+      const target = btn || document.getElementById('tabbtn-' + id) || document.getElementById('navPassword');
+      if (target) {
+        target.classList.add('active');
+        target.setAttribute('aria-selected', 'true');
+        target.setAttribute('tabindex', '0');
+      }
       if (id === 'analytics') loadAnalytics();
       if (id === 'articles') loadArticles();
       if (id === 'settings') loadSettings();
       if (id === 'geo') loadGeoFiles();
       if (id === 'password') document.getElementById('chgCurrent').focus();
     }
+
+    document.querySelector('.sidebar').addEventListener('keydown', function (e) {
+      if (!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
+      const tabs = [...document.querySelectorAll('.nav-item[role="tab"]')];
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      let j = i;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') j = 0;
+      if (e.key === 'End') j = tabs.length - 1;
+      tabs[j].focus();
+      tabs[j].click();
+    });
 
     async function initAdmin() {
       try {
