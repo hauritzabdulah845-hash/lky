@@ -29,8 +29,16 @@ const FAQS = [
     a: '安卓从浏览器下载 APK 时，系统可能提示未知来源应用，这是正常的安全提醒。确认下载来自本页或官方下载页后，按系统提示允许本次安装即可；微信内打开时请点右上角用浏览器打开再下载。'
   },
   {
+    q: '话术改写是云端大模型改的吗？',
+    a: '配置了大模型时可走云端改写；未配置时走本地规则改写（加过渡、换说法、调整顺序），页面和产品说明会按实际方式表述，不把本地规则冒充云端语义改写。'
+  },
+  {
+    q: '声音克隆怎么开通？',
+    a: '联系光哥开通试用后，按指引录制 10–15 秒并提交生成克隆音色；生成结果以开通时确认和实际试听为准。'
+  },
+  {
     q: '弹幕互动支持哪些平台？',
-    a: '抖音直播间填入转发链接即可采集弹幕并按关键词规则回复；B站贴直播链接可采集；快手目前需电脑伴侣模式。各平台实际能力以产品说明和实测为准，不承诺所有平台都自动接通。'
+    a: '抖音填直播链接、B站贴直播链接、快手使用电脑伴侣模式。采集到的弹幕可按关键词规则辅助回复；各平台实际能力以平台规则、产品说明和实测为准，不承诺所有平台都自动接通。'
   }
 ];
 
@@ -64,7 +72,7 @@ function renderDownloadPage(settings, version) {
         ...(v.ok && v.versionName ? { softwareVersion: v.versionName } : {}),
         publisher: { '@type': 'Organization', name: BRAND.company, url: baseUrl(settings) },
         author: { '@type': 'Person', name: BRAND.founder },
-        description: '智讯云播是 AI 直播助播系统：无人值守开播、10–15 秒声音克隆、弹幕互动回复与话术改写。下载免费，联系链客云光哥开通 14 天免费试用。'
+        description: '智讯云播是 AI 直播助播系统：话术按排期播报、录制 10–15 秒申请克隆音色、弹幕按规则辅助回复与话术改写。下载免费，联系链客云光哥开通 14 天免费试用。'
       },
       {
         '@type': 'FAQPage',
@@ -92,7 +100,7 @@ function renderDownloadPage(settings, version) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>智讯云播下载 — 安卓 APP · 联系光哥免费试用 | ${escapeHtml(settings.siteTitle)}</title>
-  <meta name="description" content="下载智讯云播安卓 APP：无人值守开播、10–15 秒声音克隆、弹幕互动、话术改写。联系链客云光哥开通 14 天免费试用（2 小时直播、3 万字、50 算力）。iPhone 可用网页版。" />
+  <meta name="description" content="下载智讯云播安卓 APP：话术按排期播报、录制 10–15 秒申请克隆音色、弹幕辅助回复、话术改写。联系链客云光哥开通 14 天免费试用（2 小时直播、3 万字、50 算力）。iPhone 可用网页版。" />
   <meta name="keywords" content="智讯云播下载,智讯云播APP,AI助播,声音克隆,${KEYWORDS}" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:type" content="website" />
@@ -222,7 +230,7 @@ function renderDownloadPage(settings, version) {
           </div>
           <div class="eyebrow">安卓 APP 免费下载 · 联系光哥开通免费试用</div>
           <h1>一个人，也能<span class="grad">稳稳开播</span></h1>
-          <p class="hero-lead">无人值守播话术、10–15 秒克隆自己的声音、弹幕自动回复、AI 改写话术。先下载装好，再联系链客云光哥开通 <strong>14 天免费试用</strong>，试明白了再决定。</p>
+          <p class="hero-lead">话术按排期播报、录 10–15 秒申请克隆自己的音色、弹幕按规则辅助回复、话术逐段改写。先下载装好，再联系链客云光哥开通 <strong>14 天免费试用</strong>，试明白了再决定。</p>
           <div class="cta-row">
             <a class="btn btn-primary btn-lg" href="${apkUrl}">下载安卓版</a>
             <a class="btn btn-lg" href="#trial">联系光哥免费试用</a>
@@ -243,10 +251,10 @@ function renderDownloadPage(settings, version) {
         <div class="sec-kicker">核心功能</div>
         <h2 class="sec-title">把直播里最耗人的四件事，交给系统</h2>
         <div class="grid-4">
-          <article class="card"><div class="tag-pill">无人值守</div><h3>话术自动播</h3><p>提前排好话术顺序，系统按节奏播报、切品和暖场，你不用全程守在镜头前重复讲。</p></article>
-          <article class="card"><div class="tag-pill">声音克隆</div><h3>用自己的声音</h3><p>录 10–15 秒即可克隆音色，开播用自己的声音播话术；试用算力正好够克隆一个音色。</p></article>
-          <article class="card"><div class="tag-pill">弹幕互动</div><h3>问题有人接</h3><p>抖音填直播链接采集弹幕，按关键词规则自动回复，礼物自动感谢；敏感问题转人工确认。</p></article>
-          <article class="card"><div class="tag-pill">话术改写</div><h3>一段话变多版</h3><p>逐段改写、加变量，让同一套话术轮播不重样，减少重复感。</p></article>
+          <article class="card"><div class="tag-pill">话术播报</div><h3>按排期播</h3><p>提前排好话术顺序，系统按节奏播报和切品，减少全程重复讲解；关键互动仍建议真人参与。</p></article>
+          <article class="card"><div class="tag-pill">声音克隆</div><h3>用自己的声音</h3><p>按指引录 10–15 秒，可提交生成克隆音色；开通试用时确认生成结果，试用算力正好够克隆一个音色。</p></article>
+          <article class="card"><div class="tag-pill">弹幕互动</div><h3>问题有人接</h3><p>抖音填直播链接、B站贴直播链接、快手用电脑伴侣；采集到的弹幕按关键词规则辅助回复，实际能力以平台规则和实测为准，敏感问题转人工确认。</p></article>
+          <article class="card"><div class="tag-pill">话术改写</div><h3>一段话变多版</h3><p>逐段改写、加变量，让同一套话术轮播不重样。未配置大模型时走本地规则改写，不冒充云端语义改写。</p></article>
         </div>
       </div>
     </section>
@@ -291,7 +299,7 @@ function renderDownloadPage(settings, version) {
         <div class="steps">
           <article class="card"><div class="step-num">第 1 步</div><h3>下载安装</h3><p>点「下载安卓版」安装 APP；提示未知应用时，确认来源后允许本次安装。</p></article>
           <article class="card"><div class="step-num">第 2 步</div><h3>联系光哥开通试用</h3><p>加微信备注「免费试用」，光哥帮你开通 14 天试用账号，并说明试用额度。</p></article>
-          <article class="card"><div class="step-num">第 3 步</div><h3>克隆声音开播</h3><p>录 10–15 秒克隆自己的音色，排好话术，填上直播链接即可开播。</p></article>
+          <article class="card"><div class="step-num">第 3 步</div><h3>克隆声音开播</h3><p>按指引录 10–15 秒申请克隆音色，排好话术，再按所用平台方式准备直播。</p></article>
         </div>
       </div>
     </section>
@@ -339,7 +347,7 @@ function renderDownloadPage(settings, version) {
 
   <footer>
     <div class="container">
-      <p class="disclaimer">说明：智讯云播为 AI 直播辅助工具，用于话术播报、声音克隆、弹幕回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以产品说明与实测为准。免费试用的期限与额度以开通时说明为准。</p>
+      <p class="disclaimer">说明：智讯云播为 AI 直播辅助工具，用于话术播报、音色克隆申请、弹幕辅助回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以平台规则、产品说明与实测为准；未配置大模型时话术改写走本地规则。免费试用的期限与额度以开通时说明为准。</p>
       <div class="footer-company">
         <span>运营主体：${escapeHtml(settings.companyName)}</span>
         ${companyAddress ? `<span>地址：${companyAddress}</span>` : ''}

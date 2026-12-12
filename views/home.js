@@ -20,7 +20,7 @@ function renderHomePage(settings, articles) {
     intro: escapeHtml(settings.productIntro || '先了解产品资料与使用说明，再按规则申请体验；体验后有问题有人答疑、有反馈有记录。产品具体信息以正式产品资料为准。'),
     audience: escapeHtml(settings.productAudience || '适合想先了解再决定的人：没有销售经验、时间有限，或想先验证需求再投入的普通人与实体经营者。'),
     rules: escapeHtml(settings.productExperienceRules || '先免费学习，再咨询体验范围、资格、数量与配送安排；确认规则后再申请。体验与后续合作分别说明，不要求先购买。'),
-    tools: escapeHtml(settings.productToolRelation || '产品体验是核心，工具只做辅助：AI 员工辅助内容准备，智讯云播辅助直播答疑，链客云支持问题承接与服务跟进。')
+    tools: escapeHtml(settings.productToolRelation || '产品体验是核心，工具只做辅助：AI 内容辅助准备，智讯云播辅助直播答疑，链客云支持问题承接与服务跟进。')
   };
   const companyAddress = escapeHtml((settings.companyAddress || '').trim());
   const icpNumber = escapeHtml((settings.icpNumber || '').trim());
@@ -43,11 +43,11 @@ function renderHomePage(settings, articles) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>${escapeHtml(settings.siteTitle)} — 免费学习 · 产品体验 · 销售闭环</title>
-  <meta name="description" content="${escapeHtml(settings.companyName)}围绕免费学习、产品体验和持续服务，提供 AI 员工、智讯云播与私域运营工具，帮助用户减少外出奔波与重复讲解。" />
+  <meta name="description" content="${escapeHtml(settings.companyName)}围绕免费学习、产品体验和持续服务，提供 AI 内容辅助、智讯云播与私域运营工具，帮助用户减少外出奔波与重复讲解。" />
   <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:title" content="${escapeHtml(settings.siteTitle)} — 不出门，不开口，把产品卖爆" />
-  <meta property="og:description" content="免费学习、申请产品体验，用 AI 员工、智讯云播与私域服务工具，跑通从学习到服务的产品销售闭环。" />
+  <meta property="og:description" content="免费学习、申请产品体验，用 AI 内容辅助、智讯云播与私域服务工具，跑通从学习到服务的产品销售闭环。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
   <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
@@ -353,7 +353,7 @@ function renderHomePage(settings, articles) {
           <div class="eyebrow">免费学习 · 免费产品体验 · 工具协同</div>
           <h1>不出门，不开口，<br /><span class="grad">把产品卖爆</span></h1>
           <p class="hero-lead">
-            把销售拆成可以跟着学的步骤：先免费学习、申请产品体验，再用 AI 员工辅助内容、智讯云播辅助直播答疑、链客云支持服务跟进。<strong>少跑腿、少重复讲解，把时间留给真正需要的人。</strong>
+            把销售拆成可以跟着学的步骤：先免费学习、申请产品体验，再用 AI 内容辅助、智讯云播辅助直播答疑、链客云支持服务跟进。<strong>少跑腿、少重复讲解，把时间留给真正需要的人。</strong>
           </p>
           <div class="hero-ctas">
             <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
@@ -376,7 +376,7 @@ function renderHomePage(settings, articles) {
           <div class="phone-frame">
             <img src="${cloudShot}" alt="智讯云播新版直播中控界面" width="390" height="780" fetchpriority="high" />
           </div>
-          <div class="stage-chip chip-danmaku" aria-hidden="true">弹幕已自动回复</div>
+          <div class="stage-chip chip-danmaku" aria-hidden="true">弹幕辅助回复中</div>
         </div>
       </div>
     </section>
@@ -439,7 +439,7 @@ function renderHomePage(settings, articles) {
           <article class="card journey-step">
             <div class="step-index">第 3 步 · 工具协同</div>
             <h3>减少重复劳动</h3>
-            <p>AI 员工辅助内容准备，智讯云播辅助直播答疑，重要信息仍由人工核实。</p>
+            <p>AI 内容辅助准备，智讯云播辅助直播答疑，重要信息仍由人工核实。</p>
           </article>
           <article class="card journey-step" id="service">
             <div class="step-index">第 4 步 · 持续服务</div>
@@ -480,12 +480,12 @@ function renderHomePage(settings, articles) {
           <div class="story-num">智讯云播 · AI 直播助播</div>
           <h3>让直播答疑更有准备</h3>
           <p class="muted">提前整理常见问题和产品资料，直播时按标准流程回应；涉及个人健康或具体效果的问题，不替代专业诊疗，转由合适人员处理。</p>
-          <ul class="story-points"><li>预先准备常见问题与回答</li><li>提示需要人工确认的敏感问题</li><li>按实际产品能力选择使用方式</li></ul>
+          <ul class="story-points"><li>话术按排期播报，常见问题提前准备</li><li>抖音填直播链接、B站贴链接、快手用电脑伴侣；实际能力以平台规则和实测为准</li><li>未配置大模型时，话术改写走本地规则；敏感问题转人工确认</li></ul>
           <p style="margin-top:16px;"><a class="btn btn-primary" href="/download">下载智讯云播</a> <a class="text-link" href="/download#trial">联系光哥免费试用 →</a></p>
         </div>
       </div>
       <div class="grid-2">
-        <article class="card"><div class="tag-pill">AI 员工</div><h3>让内容准备更有章法</h3><p class="muted">围绕产品资料和经过确认的业务知识整理内容草稿，发布前由负责人核对事实和表达。</p></article>
+        <article class="card"><div class="tag-pill">AI 内容辅助</div><h3>让内容准备更有章法</h3><p class="muted">围绕产品资料和经过确认的业务知识整理内容草稿，发布前由负责人核对事实和表达。</p></article>
         <article class="card"><div class="tag-pill">链客云服务跟进</div><h3>把客户问题接起来</h3><p class="muted">在用户主动咨询或同意联系后提供资料、答疑和售后跟进，不以无差别群发或强迫购买代替服务。</p></article>
       </div>
     </div></section>
@@ -520,7 +520,7 @@ function renderHomePage(settings, articles) {
           <details class="faq-item"><summary>需要囤货吗？</summary><p>先了解产品供应、体验活动和合作规则，再按实际需求决定；不建议未验证需求前大量备货。产品体验与后续合作分别说明，申请前确认正式规则。</p></details>
           <details class="faq-item"><summary>要不要出门跑市场、开口推销？</summary><p>经营方向是减少线下奔波和重复介绍：可用内容、社群、线上答疑与 AI 工具辅助流程。但这不代表完全不用沟通，产品说明、实际答疑和售后仍需要人工负责。</p></details>
           <details class="faq-item"><summary>AI名片是什么？</summary><p>AI名片是链客云四环中的线上介绍与咨询入口，可用于让用户了解资料或提交问题。具体功能和接待方式见产品说明。</p></details>
-          <details class="faq-item"><summary>新人第一步应该做什么？</summary><p>先免费学习，了解产品信息、体验申请规则和服务流程；再结合自己的情况判断是否申请体验或继续合作。AI员工、智讯云播与链客云都是辅助环节。</p></details>
+          <details class="faq-item"><summary>新人第一步应该做什么？</summary><p>先免费学习，了解产品信息、体验申请规则和服务流程；再结合自己的情况判断是否申请体验或继续合作。AI 内容辅助、智讯云播与链客云都是辅助环节。</p></details>
           <details class="faq-item"><summary>我不会讲产品，能学吗？</summary><p>能。链客云不要求人人当讲师：先跟着公开课把产品资料和服务流程听懂，专业介绍由标准化素材、社群和线上会议承接，你负责真诚连接、陪听和跟进。学不会硬讲没关系，先把一套动作做熟。</p></details>
           <details class="faq-item"><summary>每天具体做什么？</summary><p>日常动作很朴素：给好友打标签分类、用统一素材做有针对性的触达、邀请感兴趣的人参加线上会议、陪听答疑、跟进体验反馈。遵守微信规则，不无差别群发、不骚扰，客户自愿了解再往下走。</p></details>
           <details class="faq-item"><summary>为什么要给好友打标签？</summary><p>打标签是为了精准分类、避免无差别打扰：不同的人关心的问题不一样，分好类才能把合适的资料发给合适的人。标签经营得越细，沟通越省力，客户也越不反感。</p></details>

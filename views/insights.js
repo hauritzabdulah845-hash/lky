@@ -115,7 +115,7 @@ function renderInsightsListPage(settings, articles) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实操文章与方法论 — ${escapeHtml(settings.siteTitle)}</title>
-  <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI助播、AI员工GEO获客实战指南。创始人链客云光哥。" />
+  <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI直播答疑、AI内容辅助与GEO实操指南。创始人链客云光哥。" />
   <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${baseUrl(settings)}/insights" />
   <meta property="og:title" content="实操文章与方法论｜链客云光哥" />
@@ -138,7 +138,7 @@ function renderInsightsListPage(settings, articles) {
   <main class="container page-main">
     <div class="tag-pill mb-3">链客云光哥 · 实操分享</div>
     <h1 class="page-title">把私域做成生意，靠的是方法</h1>
-    <p class="page-lead">这里都是我们自己踩过坑、跑通过的做法：怎么获客、怎么承接、怎么让普通人也能上手。挑一篇开始读。</p>
+    <p class="page-lead">这里记录我们踩过的坑和正在实践的做法：怎么让用户了解、怎么承接服务、怎么让普通人也能上手。挑一篇开始读。</p>
     ${filterBar}
     <div id="articleCards">${cards || '<div class="card">文章正在整理中，先去首页看看免费学习。</div>'}</div>
   </main>

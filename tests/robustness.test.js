@@ -80,7 +80,7 @@ before(async () => {
 });
 after(() => server.close());
 
-test('首页展示 AI 员工与智讯云播截图且静态图片可访问', async () => {
+test('首页展示智讯云播话术改写与直播中控截图且静态图片可访问', async () => {
   const settings = store.getSettings();
   assert.strictEqual(settings.heroScreenshotUrl, '/public/shots/script-rewrite.svg');
   const home = await fetch(base + '/');
