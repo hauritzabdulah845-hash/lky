@@ -47,7 +47,7 @@ const BASE_CSS = `
     line-height: 1.7;
   }
   a { color: inherit; text-decoration: none; }
-  img { max-width: 100%; }
+  img { max-width: 100%; height: auto; display: block; }
   .mono { font-family: var(--font-mono); }
   .muted { color: var(--muted); }
   .sr-only {
