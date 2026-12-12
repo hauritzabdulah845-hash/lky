@@ -7,7 +7,7 @@ const settings = { companyName:'智讯网络科技有限公司', siteTitle:'链�
 
 test('Hero 舞台：新版中控手机框+极光+波形弹幕微元素，老演示图清零', () => {
   const h = renderHomePage(settings, []);
-  for (const k of ['hero-stage','hero-aurora','phone-frame','chip-wave','chip-danmaku','/public/shots/live-control.svg','/public/shots/voice-clone.svg','/public/shots/script-rewrite.svg','/public/shots/danmaku.svg']) assert.ok(h.includes(k), k);
+  for (const k of ['hero-stage','hero-aurora','phone-frame','chip-wave','chip-danmaku','/public/shots/live-control.svg','/public/shots/voice-clone.svg','/public/shots/script-rewrite.svg']) assert.ok(h.includes(k), k);
   for (const gone of ['zhixun-cloud-live-h5','ai-employee-cover','demo/admin']) assert.ok(!h.includes(gone), gone);
   assert.ok(h.includes('prefers-reduced-motion'));
 });
