@@ -3,6 +3,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { baseUrl, KEYWORDS, safeJsonLd, BRAND } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
+const { renderSiteHeader, renderSiteFooter } = require('./chrome');
 
 const SHOTS = [
   { src: '/public/shots/live-control.svg', alt: '智讯云播新版直播中控界面', label: '直播中控 · 声波提词' },
@@ -37,6 +38,10 @@ const FAQS = [
     a: '联系光哥开通试用后，按指引录制 10–15 秒并提交生成克隆音色；生成结果以开通时确认和实际试听为准。'
   },
   {
+    q: 'APP 会要哪些权限？',
+    a: '安装和首次打开时，安卓系统会按功能提示授权；例如录制声音克隆素材需要麦克风。只在你使用对应功能时允许即可，也可以在手机系统设置里随时撤销。下载前可先看本站隐私政策。'
+  },
+  {
     q: '弹幕互动支持哪些平台？',
     a: '抖音填直播链接、B站贴直播链接、快手使用电脑伴侣模式。采集到的弹幕可按关键词规则辅助回复；各平台实际能力以平台规则、产品说明和实测为准，不承诺所有平台都自动接通。'
   }
@@ -49,13 +54,20 @@ function renderDownloadPage(settings, version) {
   const versionText = v.ok && v.versionName
     ? `当前版本 v${escapeHtml(v.versionName)}${v.versionCode ? `（${v.versionCode}）` : ''} · 安卓安装包`
     : '安卓安装包 · 点击下载最新版';
+  const apkSizeText = escapeHtml(String(v.apkSizeText || settings.apkSizeText || '').trim());
+  const apkUpdatedAt = escapeHtml(String(v.apkUpdatedAt || settings.apkUpdatedAt || '').trim());
+  const apkMinAndroid = escapeHtml(String(v.apkMinAndroid || settings.apkMinAndroid || '').trim());
+  const packageInfo = [
+    apkSizeText ? `安装包大小 ${apkSizeText}` : '',
+    apkUpdatedAt ? `更新日期 ${apkUpdatedAt}` : '',
+    apkMinAndroid ? `系统要求 ${apkMinAndroid} 及以上` : ''
+  ].filter(Boolean);
+  const packageInfoHtml = packageInfo.length ? `<p class="version-line">${packageInfo.join(' · ')}</p>` : '';
   const wx = escapeHtml(settings.wechatId);
   const wxName = escapeHtml(settings.wechatName || BRAND.founder);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
   const cloudShot = escapeHtml(settings.cloudLiveShotUrl || '/public/shots/live-control.svg');
   const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
-  const companyAddress = escapeHtml((settings.companyAddress || '').trim());
-  const icpNumber = escapeHtml((settings.icpNumber || '').trim());
   const canonical = `${baseUrl(settings)}/download`;
 
   const jsonLd = safeJsonLd({
@@ -194,31 +206,7 @@ function renderDownloadPage(settings, version) {
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="/" class="brand"><span class="brand-dot"></span><span>${escapeHtml(settings.siteTitle)}</span></a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="/#journey">闭环怎么跑</a>
-        <a href="/#classes">免费学习</a>
-        <a href="/#tools">工具支持</a>
-        <a href="/download" aria-current="page">下载</a>
-        <a href="/insights">实操知识库</a>
-      </nav>
-      <div class="row">
-        <a class="btn btn-primary" href="#trial">联系光哥免费试用</a>
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" onclick="toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-        </button>
-      </div>
-    </div>
-    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
-      <a href="/">首页</a>
-      <a href="/#tools">工具支持</a>
-      <a href="/download" aria-current="page">下载智讯云播</a>
-      <a href="/insights">实操知识库</a>
-      <a href="#trial">联系光哥免费试用</a>
-    </nav>
-  </header>
+  ${renderSiteHeader(settings, { current: 'download', actionHtml: '<a class="btn btn-primary" href="#trial">联系光哥免费试用</a>' })}
 
   <main>
     <section>
@@ -236,6 +224,8 @@ function renderDownloadPage(settings, version) {
             <a class="btn btn-lg" href="#trial">联系光哥免费试用</a>
           </div>
           <p class="version-line">${versionText} · <a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a> · iPhone 请用<a class="text-link" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">网页版</a></p>
+          ${packageInfoHtml}
+          <p class="version-line">安卓包由官方下载域名 <strong>live.bfjzs.com</strong> 提供，下载前请核对浏览器地址。权限与数据处理见<a class="text-link" href="/privacy">隐私政策</a>。</p>
         </div>
         <div class="hero-stage">
           <div class="hero-aurora" aria-hidden="true"></div>
@@ -277,7 +267,8 @@ function renderDownloadPage(settings, version) {
           <article class="card dl-card">
             <div class="tag-pill">安卓手机</div>
             <h3>下载 APP</h3>
-            <p>${versionText}。微信内打开请先用浏览器打开本页再下载。</p>
+            <p>${versionText}${packageInfo.length ? ` · ${packageInfo.join(' · ')}` : ''}。微信内打开请先用浏览器打开本页再下载。</p>
+            <p>官方下载域名：live.bfjzs.com · <a class="text-link" href="/privacy">隐私政策</a></p>
             <a class="btn btn-primary btn-lg" href="${apkUrl}">下载安卓版</a>
             <div class="dl-qr"><img src="/public/download-qr.svg" alt="扫码打开智讯云播官方下载页" width="168" height="168" loading="lazy" /></div>
             <p>电脑上看本页时，手机扫码下载</p>
@@ -345,24 +336,7 @@ function renderDownloadPage(settings, version) {
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <p class="disclaimer">说明：智讯云播为 AI 直播辅助工具，用于话术播报、音色克隆申请、弹幕辅助回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以平台规则、产品说明与实测为准；未配置大模型时话术改写走本地规则。免费试用的期限与额度以开通时说明为准。</p>
-      <div class="footer-company">
-        <span>运营主体：${escapeHtml(settings.companyName)}</span>
-        ${companyAddress ? `<span>地址：${companyAddress}</span>` : ''}
-        ${icpNumber ? `<span>${icpNumber}</span>` : ''}
-      </div>
-      <div class="footer-inner">
-        <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
-        <div class="row">
-          <a href="/">首页</a>
-          <a href="/download" aria-current="page">下载智讯云播</a>
-          <a href="/insights">实操知识库</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  ${renderSiteFooter(settings, { current: 'download', disclaimer: '说明：智讯云播为 AI 直播辅助工具，用于话术播报、音色克隆申请、弹幕辅助回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以平台规则、产品说明与实测为准；未配置大模型时话术改写走本地规则。免费试用的期限与额度以开通时说明为准。' })}
 
   <script>
     const WECHAT_ID = ${JSON.stringify(settings.wechatId)};

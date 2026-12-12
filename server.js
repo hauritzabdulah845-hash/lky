@@ -11,6 +11,7 @@ const { renderHomePage } = require('./views/home');
 const { renderInsightsListPage, renderArticleDetailPage } = require('./views/insights');
 const { renderAdminPage } = require('./views/admin');
 const { renderDownloadPage } = require('./views/download');
+const { renderPrivacyPage } = require('./views/chrome');
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 
@@ -273,6 +274,9 @@ const server = http.createServer(async (req, res) => {
       const version = await getAppVersion();
       return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(settings, version));
     }
+    if ((pathname === '/privacy' || pathname === '/privacy/') && req.method === 'GET') {
+      return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(settings));
+    }
     if (pathname === '/insights' && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderInsightsListPage(settings, articles));
     }
@@ -440,6 +444,12 @@ const server = http.createServer(async (req, res) => {
           productToolRelation: typeof body.productToolRelation === 'string' ? body.productToolRelation.trim().slice(0, 600) : (settings.productToolRelation || ''),
           companyAddress: typeof body.companyAddress === 'string' ? body.companyAddress.trim().slice(0, 200) : (settings.companyAddress || ''),
           icpNumber: typeof body.icpNumber === 'string' ? body.icpNumber.trim().slice(0, 80) : (settings.icpNumber || ''),
+          publicSecurityNumber: typeof body.publicSecurityNumber === 'string' ? body.publicSecurityNumber.trim().slice(0, 80) : (settings.publicSecurityNumber || ''),
+          contactPhone: typeof body.contactPhone === 'string' ? body.contactPhone.trim().slice(0, 40) : (settings.contactPhone || ''),
+          contactEmail: typeof body.contactEmail === 'string' ? body.contactEmail.trim().slice(0, 120) : (settings.contactEmail || ''),
+          apkSizeText: typeof body.apkSizeText === 'string' ? body.apkSizeText.trim().slice(0, 40) : (settings.apkSizeText || ''),
+          apkUpdatedAt: typeof body.apkUpdatedAt === 'string' ? body.apkUpdatedAt.trim().slice(0, 40) : (settings.apkUpdatedAt || ''),
+          apkMinAndroid: typeof body.apkMinAndroid === 'string' ? body.apkMinAndroid.trim().slice(0, 40) : (settings.apkMinAndroid || ''),
           customAnalyticsScript: body.customAnalyticsScript || ''
         };
         if (body.newPassword) {

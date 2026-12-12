@@ -292,7 +292,13 @@ function renderAdminPage(settings) {
               <label>体验规则</label><textarea id="setProductRules" class="textarea textarea-sm"></textarea>
               <label>与工具的关系</label><textarea id="setProductTools" class="textarea textarea-sm"></textarea>
               <label>公司地址（页脚展示，填真实地址后生效）</label><input id="setCompanyAddress" class="input" />
-              <label>备案号（页脚展示，填真实备案号后生效）</label><input id="setIcpNumber" class="input" />
+              <label>ICP备案号（页脚展示，填真实备案号后生效）</label><input id="setIcpNumber" class="input" />
+              <label>公安备案号（页脚展示，填真实备案号后生效）</label><input id="setPublicSecurityNumber" class="input" />
+              <label>联系电话（页脚展示，留空不展示）</label><input id="setContactPhone" class="input" />
+              <label>联系邮箱（页脚展示，留空不展示）</label><input id="setContactEmail" class="input" />
+              <label>安卓安装包大小（下载页展示，如 86 MB；不确定就留空）</label><input id="setApkSizeText" class="input" />
+              <label>安卓包更新日期（下载页展示；版本接口提供时自动优先）</label><input id="setApkUpdatedAt" class="input" />
+              <label>最低安卓版本（下载页展示，如 Android 8.0；不确定就留空）</label><input id="setApkMinAndroid" class="input" />
               <label>第三方统计代码（可选，粘贴百度统计 / 51.LA 的 &lt;script&gt;）</label>
               <textarea id="setScript" class="textarea textarea-sm"></textarea>
               <button class="btn btn-primary w-full mt-4" onclick="saveSiteSettings()">保存所有配置</button>
@@ -734,6 +740,12 @@ function renderAdminPage(settings) {
       document.getElementById('setProductTools').value = s.productToolRelation || '';
       document.getElementById('setCompanyAddress').value = s.companyAddress || '';
       document.getElementById('setIcpNumber').value = s.icpNumber || '';
+      document.getElementById('setPublicSecurityNumber').value = s.publicSecurityNumber || '';
+      document.getElementById('setContactPhone').value = s.contactPhone || '';
+      document.getElementById('setContactEmail').value = s.contactEmail || '';
+      document.getElementById('setApkSizeText').value = s.apkSizeText || '';
+      document.getElementById('setApkUpdatedAt').value = s.apkUpdatedAt || '';
+      document.getElementById('setApkMinAndroid').value = s.apkMinAndroid || '';
       document.getElementById('setScript').value = s.customAnalyticsScript || '';
       document.getElementById('qrPreview').src = (s.qrUrl || '/public/uploads/wechat-qr.jpg') + '?t=' + Date.now();
     }
@@ -758,6 +770,12 @@ function renderAdminPage(settings) {
         productToolRelation: document.getElementById('setProductTools').value.trim(),
         companyAddress: document.getElementById('setCompanyAddress').value.trim(),
         icpNumber: document.getElementById('setIcpNumber').value.trim(),
+        publicSecurityNumber: document.getElementById('setPublicSecurityNumber').value.trim(),
+        contactPhone: document.getElementById('setContactPhone').value.trim(),
+        contactEmail: document.getElementById('setContactEmail').value.trim(),
+        apkSizeText: document.getElementById('setApkSizeText').value.trim(),
+        apkUpdatedAt: document.getElementById('setApkUpdatedAt').value.trim(),
+        apkMinAndroid: document.getElementById('setApkMinAndroid').value.trim(),
         customAnalyticsScript: document.getElementById('setScript').value
       };
       const res = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify(payload) });

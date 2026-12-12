@@ -12,11 +12,11 @@ test('栅格使用 minmax(0,1fr) 防撑破', () => {
   assert.match(read('views/insights.js'), /minmax\(min\(240px,100%\),1fr\)/);
 });
 
-test('知识库顶栏小屏隐藏次按钮、nav 用 min-height', () => {
+test('知识库统一顶栏小屏收进菜单、nav 用 min-height', () => {
   const s = read('views/insights.js');
   assert.match(s, /\.nav-inner \{ min-height:60px/);
-  assert.match(s, /max-width:640px\)\{\.nav-secondary\{display:none\}/);
-  assert.match(s, /class="btn nav-secondary"/);
+  assert.match(s, /renderSiteHeader\(settings, \{ current: 'insights' \}\)/);
+  assert.match(s, /renderSiteFooter\(settings, \{ current: 'insights' \}\)/);
 });
 
 test('后台 main min-width:0、表格 scroll-x、登录框边距', () => {

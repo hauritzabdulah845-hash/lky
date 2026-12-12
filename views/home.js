@@ -1,6 +1,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { buildHomeJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
+const { renderSiteHeader, renderSiteFooter } = require('./chrome');
 
 function renderHomePage(settings, articles) {
   const HOME_ARTICLE_SLUGS = ['39-boxes-lesson-private-domain','private-domain-1-0-2-0','product-usage-faq'];
@@ -22,8 +23,6 @@ function renderHomePage(settings, articles) {
     rules: escapeHtml(settings.productExperienceRules || '先免费学习，再咨询体验范围、资格、数量与配送安排；确认规则后再申请。体验与后续合作分别说明，不要求先购买。'),
     tools: escapeHtml(settings.productToolRelation || '产品体验是核心，工具只做辅助：AI 内容辅助准备，智讯云播辅助直播答疑，链客云支持问题承接与服务跟进。')
   };
-  const companyAddress = escapeHtml((settings.companyAddress || '').trim());
-  const icpNumber = escapeHtml((settings.icpNumber || '').trim());
 
   const cardHtml = a => `
     <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
@@ -312,37 +311,7 @@ function renderHomePage(settings, articles) {
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="/" class="brand">
-        <span class="brand-dot"></span>
-        <span>${escapeHtml(settings.siteTitle)}</span>
-      </a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#journey">闭环怎么跑</a>
-        <a href="#classes">免费学习</a>
-        <a href="#product">产品体验</a>
-        <a href="#tools">工具支持</a>
-        <a href="/download">下载</a>
-        <a href="/insights">实操知识库</a>
-      </nav>
-      <div class="nav-actions">
-        <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" onclick="toggleMenu()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-        </button>
-      </div>
-    </div>
-    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
-      <a href="#journey">闭环怎么跑</a>
-      <a href="#classes">免费学习</a>
-      <a href="#product">产品体验</a>
-      <a href="#tools">工具支持</a>
-      <a href="/download">下载智讯云播</a>
-      <a href="/insights">实操知识库</a>
-      <a href="#faq">常见问题</a>
-    </nav>
-  </header>
+  ${renderSiteHeader(settings, { current: 'home', actionHtml: `<button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>` })}
 
   <main>
     <!-- Hero -->
@@ -555,27 +524,7 @@ function renderHomePage(settings, articles) {
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <p class="disclaimer">说明：“把产品卖爆”是经营目标，不代表销量或收入保证；AI 工具用于辅助内容、直播答疑与服务跟进，实际结果受产品、市场与执行等因素影响。产品体验的范围、资格、数量与配送，以及课程场次与报名方式，以具体活动说明和正式产品资料为准。本站不作医疗疗效或固定收益承诺，健康问题请咨询专业医疗人员。</p>
-    </div>
-    <div class="container">
-      <div class="footer-company">
-        <span>运营主体：${escapeHtml(settings.companyName)}</span>
-        ${companyAddress ? `<span>地址：${companyAddress}</span>` : ''}
-        ${icpNumber ? `<span>${icpNumber}</span>` : ''}
-      </div>
-    </div>
-    <div class="container footer-inner">
-      <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
-      <div class="row">
-        <a href="/download">下载智讯云播</a>
-        <a href="/insights">实操知识库</a>
-        <a href="/llms.txt" target="_blank">/llms.txt</a>
-        <a href="/admin">站长后台</a>
-      </div>
-    </div>
-  </footer>
+  ${renderSiteFooter(settings, { current: 'home', disclaimer: '说明：“把产品卖爆”是经营目标，不代表销量或收入保证；AI 工具用于辅助内容、直播答疑与服务跟进，实际结果受产品、市场与执行等因素影响。产品体验的范围、资格、数量与配送，以及课程场次与报名方式，以具体活动说明和正式产品资料为准。本站不作医疗疗效或固定收益承诺，健康问题请咨询专业医疗人员。' })}
 
   <!-- Mobile Bottom Sticky Bar -->
   <div class="mobile-bar">
