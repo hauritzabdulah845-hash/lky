@@ -336,7 +336,7 @@ function renderDownloadPage(settings, version) {
     </section>
   </main>
 
-  ${renderSiteFooter(settings, { current: 'download', disclaimer: '说明：智讯云播为 AI 直播辅助工具，用于话术播报、音色克隆申请、弹幕辅助回复与话术改写；实际效果受产品、平台规则与执行等因素影响，不承诺销量或收入。弹幕采集能力因平台而异，以平台规则、产品说明与实测为准；未配置大模型时话术改写走本地规则。免费试用的期限与额度以开通时说明为准。' })}
+  ${renderSiteFooter(settings, { current: 'download' })}
 
   ${SITE_ANALYTICS_SCRIPT}
   ${SITE_CHROME_SCRIPT}

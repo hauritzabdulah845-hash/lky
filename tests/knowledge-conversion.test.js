@@ -54,7 +54,16 @@ test('知识库筛选带数量、桌面多列、卡片有封面与点击埋点',
 });
 
 test('封面映射不误导，后台自定义封面可覆盖且校验地址', () => {
-  assert.equal(getArticleCover(article('ai-employees-geo-public-traffic', '工具实操'), settings).src, '/public/shots/script-rewrite.svg');
+  const geoCover = getArticleCover(article('ai-employees-geo-public-traffic', '工具实操'), settings);
+  assert.equal(geoCover.kind, 'text');
+  assert.ok(geoCover.title.includes('让 AI 先读懂'));
+  assert.ok(!renderArticleCover(article('ai-employees-geo-public-traffic', '工具实操'), settings).includes('script-rewrite.svg'));
+  assert.notEqual(
+    getArticleCover(article('founder-story-ai-private-domain', '创始人与方法论'), settings).position,
+    getArticleCover(article('value-marketing-talent-system', '创始人与方法论'), settings).position
+  );
+  const textCover = renderArticleCover(article('private-domain-1-0-2-0', '私域增长'), settings);
+  for (const k of ['cover-topline', 'cover-brand', 'cover-footline', 'cover-mark', '普通人的私域经营路径']) assert.ok(textCover.includes(k), k);
   assert.equal(getArticleCover(article('product-usage-faq', '产品使用'), settings).kind, 'text');
   const custom = article('custom', '私域增长', { coverUrl: 'https://example.com/cover.jpg', coverAlt: '自定义封面' });
   assert.deepEqual(getArticleCover(custom, settings), { kind: 'image', src: 'https://example.com/cover.jpg', alt: '自定义封面' });
@@ -105,7 +114,10 @@ test('后台有四分类、封面字段和漏斗表；隐私页同步来源统�
   assert.ok(admin.includes('id="artCoverUrl"') && admin.includes('id="artCoverAlt"'));
   assert.ok(admin.includes('id="funnelTable"') && admin.includes('转化漏斗'));
   const privacy = renderPrivacyPage(settings);
-  assert.ok(privacy.includes('utm_source') && privacy.includes('zhixun_source_v1'));
+  const privacyBody = privacy.match(/<article class="card privacy-card">([\s\S]*?)<\/article>/)[1];
+  assert.ok(privacy.includes('生效日期：2026-12-12') && privacy.includes('最近更新：2026-12-12'));
+  assert.ok(privacyBody.includes('从哪个推广链接或渠道进来'));
+  for (const gone of ['zhixun_sid_v1', 'zhixun_source_v1', 'zx_admin_token', 'localStorage', 'utm_source']) assert.ok(!privacyBody.includes(gone), gone);
   assert.ok(privacy.includes('下载安卓版') && privacy.includes('不通过这些统计收集姓名、手机号'));
 });
 
