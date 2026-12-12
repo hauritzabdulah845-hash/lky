@@ -7,7 +7,9 @@ const SHARED_STYLES = BASE_CSS + `
     background:radial-gradient(800px 420px at 15% 0%,rgba(56,189,248,0.12),transparent 60%),var(--bg);
     line-height:1.8; padding-bottom:64px;
   }
-  .nav-inner { height:60px; }
+  .nav-inner { min-height:60px; padding-top:8px; padding-bottom:8px; }
+  .md-img{border-radius:12px;margin:16px 0}
+  @media (max-width:640px){.nav-secondary{display:none}.brand{font-size:14px}}
   .summary-box {
     background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3);
     border-radius:14px; padding:18px; margin:20px 0; font-size:14.5px; color:#e2e8f0;
@@ -32,7 +34,7 @@ const SHARED_STYLES = BASE_CSS + `
   .cta-box {
     margin-top:28px; background:linear-gradient(135deg,rgba(14,165,233,0.12),rgba(99,102,241,0.12));
     border:1px solid rgba(56,189,248,0.32); border-radius:18px; padding:22px;
-    display:grid; grid-template-columns:1.2fr 0.8fr; gap:18px; align-items:center;
+    display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,0.8fr); gap:18px; align-items:center;
   }
   .qr-white { background:#fff; color:#0f172a; border-radius:14px; padding:14px; text-align:center; max-width:220px; margin:0 auto; }
   .qr-white img { width:100%; height:auto; max-width:180px; object-fit:contain; border-radius:8px; display:block; margin:0 auto 6px; }
@@ -62,7 +64,7 @@ const SHARED_STYLES = BASE_CSS + `
   .toc a:hover{background:rgba(56,189,248,.1);color:#fff}
   .toc a.lv3{padding-left:20px;font-size:13px;color:var(--muted)}
   .toc a.lv4{padding-left:32px;font-size:12.5px;color:var(--muted)}
-  .prev-next{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .prev-next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
   .prev-next a{display:block}
   .prev-next .pn-label{font-size:12px;color:var(--muted);margin-bottom:6px}
   .prev-next .pn-title{font-weight:700;line-height:1.45}
@@ -77,7 +79,7 @@ const SHARED_STYLES = BASE_CSS + `
   .filter-btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-3);font-size:15px;cursor:pointer}
   .filter-btn[aria-pressed="true"]{background:var(--cyan);color:#082f3f;font-weight:700;border-color:var(--cyan)}
   .related{margin-top:28px}.related h2{font-size:21px;margin-bottom:14px}
-  .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
   .toc summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
   @media (max-width:900px){.toc{order:0}}
 `;
@@ -128,7 +130,7 @@ function renderInsightsListPage(settings, articles) {
     <div class="container nav-inner">
       <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
       <div class="row">
-        <a href="/" class="btn">返回首页</a>
+        <a href="/" class="btn nav-secondary">返回首页</a>
         <a href="/#learning" class="btn btn-primary">免费学习</a>
       </div>
     </div>
@@ -218,7 +220,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
     <div class="container nav-inner">
       <a href="/" class="brand"><span class="brand-dot"></span>${escapeHtml(settings.siteTitle)}</a>
       <div class="row">
-        <a href="/insights" class="btn">全部文章</a>
+        <a href="/insights" class="btn nav-secondary">全部文章</a>
         <a href="/" class="btn btn-primary">返回官网首页</a>
       </div>
     </div>

@@ -104,7 +104,7 @@ function renderHomePage(settings, articles) {
       color: var(--cyan); background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.28); margin-bottom: 18px;
     }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,0.95fr); gap: 28px; align-items: center; }
     .hero h1 {
       font-size: clamp(28px, 4.2vw, 46px); line-height: 1.22; letter-spacing: -0.02em;
       margin-bottom: 16px;
@@ -156,7 +156,7 @@ function renderHomePage(settings, articles) {
     .qr-section {
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.12));
       border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 20px;
-      padding: 28px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: center;
+      padding: 28px; display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,0.8fr); gap: 24px; align-items: center;
     }
     .qr-card-white {
       background: #ffffff; color: #0f172a; border-radius: 16px;
@@ -211,7 +211,7 @@ function renderHomePage(settings, articles) {
     .hero .container { position:relative; z-index:1; }
     .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height:1.14; }
     .hero h1 .grad { background: var(--grad-accent); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .story-row { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:center; padding:34px 0; }
+    .story-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:center; padding:34px 0; }
     .story-row + .story-row { border-top:1px solid var(--border); }
     .story-num { font-size:13px; font-weight:800; color:var(--cyan); letter-spacing:2px; margin-bottom:10px; }
     .story-row h3 { font-size:clamp(22px,3vw,30px); line-height:1.3; margin-bottom:12px; }
@@ -236,15 +236,15 @@ function renderHomePage(settings, articles) {
     .founder-photo { width:150px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
     .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
     .founder-main { flex:1 1 320px; }
-    .product-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
-    .case-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
+    .product-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--sp-4); }
+    .case-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--sp-4); }
     .case-steps { list-style:none; margin:12px 0 0; display:grid; gap:8px; color:var(--muted); font-size:15.5px; }
     .case-steps li { padding-left:22px; position:relative; }
     .case-steps li::before { content:''; position:absolute; left:0; top:8px; width:12px; height:7px;
       border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
     .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
     @media (max-width: 760px) { .product-grid, .case-grid { grid-template-columns:1fr; } .founder-photo { width:120px; } }
-    .ring-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-4); margin-bottom:28px; }
+    .ring-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-4); margin-bottom:28px; }
     .ring-card { position:relative; }
     .ring-num { font-size:12px; font-weight:800; letter-spacing:2px; color:var(--cyan); margin-bottom:8px; }
     .ring-card h3 { margin-bottom:8px; }
@@ -253,7 +253,7 @@ function renderHomePage(settings, articles) {
     .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
     .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
     .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
-    @media (max-width: 900px) { .ring-grid { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 900px) { .ring-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
     @media (max-width: 560px) { .ring-grid { grid-template-columns:1fr; } }
     html.js .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
     html.js .reveal.in { opacity:1; transform:none; }

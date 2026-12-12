@@ -25,27 +25,27 @@ function renderAdminPage(settings) {
 
     /* Login Gate */
     #loginBox {
-      max-width:390px; margin:110px auto; background:var(--panel);
+      width:calc(100% - 32px); max-width:390px; margin:110px auto; background:var(--panel);
       border:1px solid var(--border); border-radius:18px; padding:28px;
     }
     #appShell { display:none; }
     .topbar {
-      height:60px; background:var(--panel); border-bottom:1px solid var(--border);
+      min-height:60px; flex-wrap:wrap; gap:8px; padding-top:8px; padding-bottom:8px; background:var(--panel); border-bottom:1px solid var(--border);
       display:flex; align-items:center; justify-content:space-between; padding:0 20px;
       position:sticky; top:0; z-index:20;
     }
-    .layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 60px); }
+    .layout { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:calc(100vh - 60px); }
     .sidebar { background:var(--panel); border-right:1px solid var(--border); padding:16px 12px; display:flex; flex-direction:column; gap:6px; }
     .nav-item {
       text-align:left; min-height:44px; padding:10px 14px; border-radius:10px; border:none; background:transparent;
       color:var(--muted); font-size:14px; font-weight:600; cursor:pointer;
     }
     .nav-item.active, .nav-item:hover { background:rgba(56,189,248,0.14); color:#fff; }
-    .main { padding:24px; max-width:1100px; width:100%; }
+    .main { padding:24px; max-width:1100px; width:100%; min-width:0; }
     .tab-pane { display:none; }
     .tab-pane.active { display:block; }
 
-    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
     .kpi { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
     .kpi-label { font-size:12.5px; color:var(--muted); }
     .kpi-val { font-size:28px; font-weight:700; color:var(--cyan); margin-top:4px; }
@@ -67,7 +67,7 @@ function renderAdminPage(settings) {
     .list-tools .input, .list-tools .select { width:auto; }
     .list-tools .search { flex:1; min-width:200px; }
     .pager { display:flex; align-items:center; gap:12px; justify-content:flex-end; margin-top:12px; font-size:13px; color:var(--muted); }
-    .editor-split { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+    .editor-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
     .preview-pane { background:var(--input-bg); border:1px solid var(--border); border-radius:12px; padding:16px 20px; min-height:280px; max-height:560px; overflow:auto; line-height:1.8; }
     .preview-pane h2 { font-size:19px; margin:14px 0 8px; } .preview-pane h3 { font-size:16px; margin:12px 0 6px; }
     .preview-pane p { margin:8px 0; color:var(--text-2); } .preview-pane ul, .preview-pane ol { margin:8px 0 8px 20px; }
@@ -153,11 +153,11 @@ function renderAdminPage(settings) {
             <div class="card">
               <h3 class="mb-3">来源渠道 & 设备分布</h3>
               <div id="deviceSummary" class="device-summary"></div>
-              <table id="refTable"><thead><tr><th>来源渠道</th><th>访问次</th></tr></thead><tbody></tbody></table>
+              <div class="scroll-x"><table id="refTable"><thead><tr><th>来源渠道</th><th>访问次</th></tr></thead><tbody></tbody></table></div>
             </div>
             <div class="card">
               <h3 class="mb-3">热门模块 & 页面热度</h3>
-              <table id="pageTable"><thead><tr><th>页面 / 交互动作</th><th>次数</th></tr></thead><tbody></tbody></table>
+              <div class="scroll-x"><table id="pageTable"><thead><tr><th>页面 / 交互动作</th><th>次数</th></tr></thead><tbody></tbody></table></div>
             </div>
           </div>
           <div class="card">
@@ -610,7 +610,7 @@ function renderAdminPage(settings) {
           .map(c => '<' + (i === 0 ? 'th' : 'td') + '>' + inline(c.trim()) + '</' + (i === 0 ? 'th' : 'td') + '>').join('') + '</tr>').join('') + '</table>';
         table = [];
       };
-      const inline = t => esc(t).replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>').replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
+      const inline = t => esc(t).replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+|\/[^\s)]*)\)/g, '<img src=\"$2\" alt=\"$1\" loading=\"lazy\" />').replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>').replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
       for (const line of lines) {
         const t = line.trim();
         if (t.startsWith('|')) { table.push(t); continue; }
