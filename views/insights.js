@@ -1,9 +1,10 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, SITE_CHROME_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { ARTICLE_CATEGORIES, canonicalCategory, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
-const SHARED_STYLES = BASE_CSS + `
+const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
   body {
     background:radial-gradient(800px 420px at 15% 0%,rgba(56,189,248,0.12),transparent 60%),var(--bg);
     line-height:1.8;
@@ -40,7 +41,11 @@ const SHARED_STYLES = BASE_CSS + `
   .qr-white { background:#fff; color:#0f172a; border-radius:14px; padding:14px; text-align:center; max-width:220px; margin:0 auto; }
   .qr-white img { width:100%; height:auto; max-width:180px; object-fit:contain; border-radius:8px; display:block; margin:0 auto 6px; }
 
-  .page-main{max-width:920px;padding-top:40px}
+  .page-main{max-width:1160px;padding-top:40px}
+  .article-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .article-grid .card-link{margin-bottom:0;height:100%}
+  @media (max-width:980px){.article-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.article-grid{grid-template-columns:minmax(0,1fr)}}
   .page-title{font-size:clamp(26px,4vw,38px);line-height:1.25;margin-bottom:10px}
   .page-lead{color:var(--muted);margin-bottom:26px}
   .card-link{display:block;margin-bottom:16px;transition:.2s}
@@ -96,19 +101,28 @@ function truncateSummary(text, max = 90) {
 
 function renderInsightsListPage(settings, articles) {
   const published = articles.filter(a => a.status === 'published');
-  const categories = [...new Set(published.map(a => a.category || '方法论'))];
-  const filterBar = categories.length > 1 ? `<div class="filter-bar" role="group" aria-label="按分类筛选文章">
-    <button type="button" class="filter-btn" data-filter="全部" aria-pressed="true">全部</button>
-    ${categories.map(c => `<button type="button" class="filter-btn" data-filter="${escapeHtml(c)}" aria-pressed="false">${escapeHtml(c)}</button>`).join('')}
+  const counts = {};
+  for (const a of published) {
+    const c = canonicalCategory(a);
+    counts[c] = (counts[c] || 0) + 1;
+  }
+  const extraCategories = Object.keys(counts).filter(c => !ARTICLE_CATEGORIES.includes(c));
+  const categories = [...ARTICLE_CATEGORIES.filter(c => counts[c]), ...extraCategories];
+  const filterBar = categories.length ? `<div class="filter-bar" role="group" aria-label="按分类筛选文章">
+    <button type="button" class="filter-btn" data-filter="全部" aria-pressed="true">全部（${published.length}）</button>
+    ${categories.map(c => `<button type="button" class="filter-btn" data-filter="${escapeHtml(c)}" aria-pressed="false">${escapeHtml(c)}（${counts[c]}）</button>`).join('')}
   </div>` : '';
-  const cards = published.map(a => `
-    <a class="card card-link" data-category="${escapeHtml(a.category || '方法论')}" href="/insights/${encodeURIComponent(a.slug)}">
-      <div class="card-meta"><span class="tag-pill">${escapeHtml(a.category || '方法论')}</span><span class="meta-text">约 ${readingMinutes(a)} 分钟读完</span><span class="meta-text">链客云光哥</span></div>
+  const cards = published.map(a => {
+    const category = canonicalCategory(a);
+    return `
+    <a class="card card-link" data-category="${escapeHtml(category)}" data-track="article_click" data-track-label="${escapeHtml(a.slug)}" href="/insights/${encodeURIComponent(a.slug)}">
+      ${renderArticleCover(a, settings)}
+      <div class="card-meta"><span class="tag-pill">${escapeHtml(category)}</span><span class="meta-text">约 ${readingMinutes(a)} 分钟读完</span><span class="meta-text">链客云光哥</span></div>
       <h2 class="article-title">${escapeHtml(a.title)}</h2>
       <p class="article-summary">${escapeHtml(truncateSummary(a.summary))}</p>
       <div class="read-more">读这篇 →</div>
-    </a>
-  `).join('');
+    </a>`;
+  }).join('');
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -133,12 +147,13 @@ function renderInsightsListPage(settings, articles) {
     <h1 class="page-title">把私域做成生意，靠的是方法</h1>
     <p class="page-lead">这里记录我们踩过的坑和正在实践的做法：怎么让用户了解、怎么承接服务、怎么让普通人也能上手。挑一篇开始读。</p>
     ${filterBar}
-    <div id="articleCards">${cards || '<div class="card">文章正在整理中，先去首页看看免费学习。</div>'}</div>
+    <div id="articleCards" class="article-grid">${cards || '<div class="card">文章正在整理中，先去首页看看免费学习。</div>'}</div>
   </main>
   ${renderSiteFooter(settings, { current: 'insights' })}
+  ${SITE_ANALYTICS_SCRIPT}
   ${SITE_CHROME_SCRIPT}
   <script>
-    fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:localStorage.getItem('zhixun_sid_v1')||'anon',type:'pageview',path:'/insights',label:'文章列表',device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
+    lkyPageview('文章列表');
     document.querySelectorAll('.filter-btn').forEach(function(btn){btn.addEventListener('click',function(){
       document.querySelectorAll('.filter-btn').forEach(function(b){b.setAttribute('aria-pressed','false')});
       btn.setAttribute('aria-pressed','true');
@@ -169,11 +184,12 @@ function renderArticleDetailPage(settings, article, articles = []) {
     ${next ? `<a class="card pn-next" href="/insights/${encodeURIComponent(next.slug)}"><div class="pn-label">下一篇 →</div><div class="pn-title">${escapeHtml(next.title)}</div></a>` : '<span></span>'}
   </nav>` : '';
   const related = published.filter(a => a.slug !== article.slug)
-    .sort((x, y) => ((y.category === article.category) - (x.category === article.category)))
+    .sort((x, y) => ((canonicalCategory(y) === canonicalCategory(article)) - (canonicalCategory(x) === canonicalCategory(article))))
     .slice(0, 3);
   const relatedHtml = related.length ? `<section class="related" aria-label="相关文章"><h2>接着读</h2><div class="related-grid">
-    ${related.map(a => `<a class="card card-link" href="/insights/${encodeURIComponent(a.slug)}">
-      <div class="card-meta"><span class="tag-pill">${escapeHtml(a.category || '方法论')}</span><span class="meta-text">约 ${readingMinutes(a)} 分钟</span></div>
+    ${related.map(a => `<a class="card card-link" data-track="article_click" data-track-label="${escapeHtml(a.slug)}" href="/insights/${encodeURIComponent(a.slug)}">
+      ${renderArticleCover(a, settings)}
+      <div class="card-meta"><span class="tag-pill">${escapeHtml(canonicalCategory(a))}</span><span class="meta-text">约 ${readingMinutes(a)} 分钟</span></div>
       <h3 class="article-title">${escapeHtml(a.title)}</h3>
       <p class="article-summary">${escapeHtml(truncateSummary(a.summary, 70))}</p></a>`).join('')}
   </div></section>` : '';
@@ -188,6 +204,8 @@ function renderArticleDetailPage(settings, article, articles = []) {
   const wx = escapeHtml(settings.wechatId);
   const wxName = escapeHtml(settings.wechatName);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
+  const cover = getArticleCover(article, settings);
+  const ogImage = cover.kind === 'image' ? (cover.src.startsWith('http') ? cover.src : baseUrl(settings) + cover.src) : '';
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -205,6 +223,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
   <meta property="og:url" content="${canonical}" />
   <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
   <meta property="og:locale" content="zh_CN" />
+  ${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}" />` : ''}
   <script type="application/ld+json">${jsonLd}</script>
   <style>${SHARED_STYLES}</style>
   ${settings.customAnalyticsScript || ''}
@@ -217,7 +236,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
     <div class="article-layout">
     <article class="card">
       <div class="article-meta">
-        <span class="tag-pill">${escapeHtml(article.category || '方法论')}</span>
+        <span class="tag-pill">${escapeHtml(canonicalCategory(article))}</span>
         <span class="meta-text">约 ${readingMinutes(article)} 分钟读完</span>
         <span class="meta-text">作者：链客云光哥 · ${escapeHtml(settings.companyName)}</span>
         <span class="meta-text">更新于 ${escapeHtml((article.updatedAt || article.createdAt || '').slice(0, 10))}</span>
@@ -249,8 +268,8 @@ function renderArticleDetailPage(settings, article, articles = []) {
         <p class="cta-desc">
           添加「${wxName}」微信 <strong>${wx}</strong>，备注「免费学习」，我们把学习安排和产品体验方式发给你。
         </p>
-        <button class="btn btn-primary" onclick="copyWx()">免费学习 · 复制微信号：${wx}</button>
-        <a class="btn" href="/#product">申请产品体验</a>
+        <button class="btn btn-primary" data-track="article_cta" data-track-label="免费学习" onclick="copyWx()">免费学习 · 复制微信号：${wx}</button>
+        <a class="btn" data-track="article_cta" data-track-label="申请产品体验" href="/#product">申请产品体验</a>
       </div>
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
@@ -260,10 +279,10 @@ function renderArticleDetailPage(settings, article, articles = []) {
     </div>
   </main>
   ${renderSiteFooter(settings, { current: 'insights' })}
+  ${SITE_ANALYTICS_SCRIPT}
   ${SITE_CHROME_SCRIPT}
   <script>
-    const sid = localStorage.getItem('zhixun_sid_v1') || 'anon';
-    fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid,type:'pageview',path:location.pathname,label:${JSON.stringify(article.title)},device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
+    lkyPageview(${JSON.stringify(article.title)});
     (function progress() {
       const bar = document.getElementById('readProgress');
       const onScroll = () => {
@@ -273,7 +292,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
       addEventListener('scroll', onScroll, { passive: true }); onScroll();
     })();
     function copyWx() {
-      fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid,type:'copy_wechat',path:location.pathname,label:'文章页复制微信',device:/Mobile/i.test(navigator.userAgent)?'mobile':'desktop'})});
+      lkyTrack('copy_wechat', '文章页复制微信');
       if (navigator.clipboard) navigator.clipboard.writeText(${JSON.stringify(settings.wechatId)}).then(()=>alert('已复制微信号：'+${JSON.stringify(settings.wechatId)}));
     }
   </script>

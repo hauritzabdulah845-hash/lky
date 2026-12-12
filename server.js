@@ -344,9 +344,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/api/admin/analytics/export.csv' && req.method === 'GET') {
         const { events } = store.getAnalytics();
-        const header = '时间,访客ID,设备,动作,页面,详情,来源\n';
+        const header = '时间,访客ID,设备,动作,页面,详情,来源,媒介,活动,原始来源\n';
         const rows = events.map(e =>
-          [e.ts, e.sid, e.device, e.type, e.path, e.label, e.ref]
+          [e.ts, e.sid, e.device, e.type, e.path, e.label, e.source || e.ref, e.medium, e.campaign, e.ref]
             .map(v => store.csvCell(v)).join(',')
         ).join('\n');
         res.writeHead(200, {
@@ -368,7 +368,9 @@ const server = http.createServer(async (req, res) => {
         const fields = {
           title: check.title,
           slug: check.slug,
-          category: String(body.category || 'GEO 洞察').slice(0, 60),
+          category: check.category,
+          coverUrl: check.coverUrl,
+          coverAlt: check.coverAlt,
           ctaType: body.ctaType || 'ai',
           summary: body.summary || '',
           content: body.content || '',

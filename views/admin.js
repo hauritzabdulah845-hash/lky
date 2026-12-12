@@ -1,4 +1,6 @@
 const { BASE_CSS, icon } = require('./design');
+const { ARTICLE_CATEGORIES } = require('../lib/article-meta');
+const { escapeHtml } = require('../lib/markdown');
 
 function renderAdminPage(settings) {
   return `<!DOCTYPE html>
@@ -142,6 +144,10 @@ function renderAdminPage(settings) {
             <div class="kpi"><div class="kpi-label">扫码弹窗 / 复制微信</div><div class="kpi-val" id="kConv">0</div></div>
           </div>
           <div class="card">
+            <h3 class="mb-3">转化漏斗（独立访客转化率以页面浏览访客为分母）</h3>
+            <div class="scroll-x"><table id="funnelTable"><thead><tr><th>动作</th><th>次数</th><th>独立访客</th><th>转化率</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
             <h3 class="mb-3">近 14 天浏览趋势</h3>
             <div class="chart-legend">
               <span><span class="legend-dot" style="background:var(--cyan)"></span>浏览量 PV（折线）</span>
@@ -221,7 +227,7 @@ function renderAdminPage(settings) {
             <div class="grid-2">
               <div>
                 <label>文章分类</label>
-                <input id="artCat" class="input" placeholder="例：智讯云播 · AI助播" value="链客云私域 · GEO洞察" />
+                <select id="artCat" class="select">${ARTICLE_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
               </div>
               <div>
                 <label>文末转化钩子</label>
@@ -231,6 +237,17 @@ function renderAdminPage(settings) {
                   <option value="health">健康类文章（文末统一免费学习/产品体验）</option>
                   <option value="live">学习类文章（文末统一免费学习/产品体验）</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label>封面图地址（可选，留空用默认封面）</label>
+                <input id="artCoverUrl" class="input" placeholder="例：/public/shots/live-control.svg 或 https://…" />
+              </div>
+              <div>
+                <label>封面图说明 Alt（可选）</label>
+                <input id="artCoverAlt" class="input" placeholder="准确描述封面内容" />
               </div>
             </div>
 
@@ -474,6 +491,9 @@ function renderAdminPage(settings) {
       document.getElementById('kTodayUv').textContent = d.todayUv;
       document.getElementById('kTotalPv').textContent = d.totalPv;
       document.getElementById('kConv').textContent = d.qrOpens + ' / ' + d.wechatCopies;
+      document.querySelector('#funnelTable tbody').innerHTML = (d.funnel || []).map(f =>
+        '<tr><td>' + esc(f.label) + '</td><td>' + esc(f.count) + '</td><td>' + esc(f.sessions) + '</td><td>' + esc(f.conversionRate) + '%</td></tr>'
+      ).join('') || '<tr><td colspan="4">暂无数据</td></tr>';
       renderTrend(d.daily || []);
       document.getElementById('deviceSummary').textContent = '移动端访问：' + d.devices.mobile + ' 次   |   电脑端访问：' + d.devices.desktop + ' 次';
 
@@ -481,7 +501,7 @@ function renderAdminPage(settings) {
       const combined = [...(d.topModules || []), ...(d.topPages || [])].slice(0, 10);
       document.querySelector('#pageTable tbody').innerHTML = combined.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
       document.querySelector('#recentTable tbody').innerHTML = (d.recent || []).slice(0, 40).map(e =>
-        '<tr><td>' + esc(String(e.ts || '').replace('T',' ').slice(5,16)) + '</td><td>' + (e.device === 'mobile' ? '手机' : '电脑') + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.label || e.path) + '</td><td>' + esc(e.ref) + '</td></tr>'
+        '<tr><td>' + esc(String(e.ts || '').replace('T',' ').slice(5,16)) + '</td><td>' + (e.device === 'mobile' ? '手机' : '电脑') + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.label || e.path) + '</td><td>' + esc([e.source || e.ref, e.medium, e.campaign].filter(Boolean).join(' / ')) + '</td></tr>'
       ).join('') || '<tr><td colspan="5">暂无访客记录</td></tr>';
     }
 
@@ -553,10 +573,20 @@ function renderAdminPage(settings) {
       document.getElementById('artNext').disabled = artPage >= pages;
     }
 
+    function setCategoryValue(value) {
+      const select = document.getElementById('artCat');
+      if (value && ![...select.options].some(o => o.value === value)) {
+        const option = document.createElement('option');
+        option.value = value; option.textContent = value + '（旧分类）';
+        select.appendChild(option);
+      }
+      select.value = value || '私域增长';
+    }
+
     function newArticle() {
       document.getElementById('editorHeading').textContent = '发布新 GEO 文章';
-      ['artId','artTitle','artSlug','artSummary','artContent'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('artCat').value = '链客云私域 · GEO洞察';
+      ['artId','artTitle','artSlug','artSummary','artContent','artCoverUrl','artCoverAlt'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('artCat').value = '私域增长';
       document.getElementById('artCta').value = 'ai';
       document.getElementById('artStatus').value = 'published';
       setFaqs([]); setSaveState('');
@@ -572,7 +602,9 @@ function renderAdminPage(settings) {
       document.getElementById('artId').value = a.id;
       document.getElementById('artTitle').value = a.title || '';
       document.getElementById('artSlug').value = a.slug || '';
-      document.getElementById('artCat').value = a.category || '';
+      setCategoryValue(a.category || '私域增长');
+      document.getElementById('artCoverUrl').value = a.coverUrl || '';
+      document.getElementById('artCoverAlt').value = a.coverAlt || '';
       document.getElementById('artCta').value = a.ctaType || 'ai';
       document.getElementById('artSummary').value = a.summary || '';
       document.getElementById('artContent').value = a.content || '';
@@ -649,6 +681,8 @@ function renderAdminPage(settings) {
             title: document.getElementById('artTitle').value,
             slug: document.getElementById('artSlug').value,
             category: document.getElementById('artCat').value,
+            coverUrl: document.getElementById('artCoverUrl').value,
+            coverAlt: document.getElementById('artCoverAlt').value,
             summary: document.getElementById('artSummary').value,
             content: document.getElementById('artContent').value,
             ctaType: document.getElementById('artCta').value,
@@ -668,7 +702,9 @@ function renderAdminPage(settings) {
         if (!d || (!d.title && !d.summary && !d.content)) return false;
         document.getElementById('artTitle').value = d.title || '';
         document.getElementById('artSlug').value = d.slug || '';
-        document.getElementById('artCat').value = d.category || '';
+        setCategoryValue(d.category || '私域增长');
+        document.getElementById('artCoverUrl').value = d.coverUrl || '';
+        document.getElementById('artCoverAlt').value = d.coverAlt || '';
         document.getElementById('artSummary').value = d.summary || '';
         document.getElementById('artContent').value = d.content || '';
         if (['ai', 'business', 'health', 'live'].includes(d.ctaType)) document.getElementById('artCta').value = d.ctaType;
@@ -699,6 +735,8 @@ function renderAdminPage(settings) {
         title,
         slug: document.getElementById('artSlug').value.trim(),
         category: document.getElementById('artCat').value.trim(),
+        coverUrl: document.getElementById('artCoverUrl').value.trim(),
+        coverAlt: document.getElementById('artCoverAlt').value.trim(),
         ctaType: document.getElementById('artCta').value,
         summary,
         content,
