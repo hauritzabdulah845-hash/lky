@@ -1,5 +1,6 @@
 # 运行时数据与密钥不进仓库
 data/settings.json
 data/*.tmp
+data/uploads/
 .env
 node_modules/
