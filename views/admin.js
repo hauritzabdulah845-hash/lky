@@ -330,6 +330,22 @@ function renderAdminPage(settings) {
               <input type="file" id="qrFile" accept="image/*" class="input" />
               <button class="btn btn-primary w-full mt-3" onclick="uploadQr()">上传并替换全站二维码</button>
             </div>
+
+            <div class="card">
+              <h3 class="mb-3">新人第一课音频课（/course）</h3>
+              <p class="text-sm muted mb-3">上传音频后，网站「新人第一课」页自动上线播放；也可以直接填 https 音频直链。支持 mp3 / m4a / aac / wav / ogg，最大 120MB。</p>
+              <label>课程标题</label><input id="setAudioTitle" class="input" />
+              <label>课程副标题</label><input id="setAudioSubtitle" class="input" />
+              <label>时长（如 37:10）</label><input id="setAudioDuration" class="input" />
+              <label>课程介绍（留空用默认介绍）</label><textarea id="setAudioIntro" class="textarea textarea-sm"></textarea>
+              <label>音频地址（上传后自动填入，也可填 https 直链；留空显示「即将上线」）</label><input id="setAudioUrl" class="input" placeholder="/media/audio-course-xxx.mp3" />
+              <button class="btn btn-primary w-full mt-3" onclick="saveSiteSettings()">保存音频课配置</button>
+              <label>上传音频文件</label>
+              <input type="file" id="audioFile" accept=".mp3,.m4a,.aac,.wav,.ogg,audio/*" class="input" />
+              <button class="btn btn-primary w-full mt-3" id="audioUploadBtn" onclick="uploadAudio()">上传音频并上线</button>
+              <p class="hint" id="audioUploadState" role="status" aria-live="polite"></p>
+              <p class="hint"><a href="/course" target="_blank" rel="noopener">打开新人第一课页预览 →</a></p>
+            </div>
           </div>
         </section>
 
@@ -785,6 +801,11 @@ function renderAdminPage(settings) {
       document.getElementById('setApkUpdatedAt').value = s.apkUpdatedAt || '';
       document.getElementById('setApkMinAndroid').value = s.apkMinAndroid || '';
       document.getElementById('setScript').value = s.customAnalyticsScript || '';
+      document.getElementById('setAudioTitle').value = s.audioCourseTitle || '';
+      document.getElementById('setAudioSubtitle').value = s.audioCourseSubtitle || '';
+      document.getElementById('setAudioDuration').value = s.audioCourseDuration || '';
+      document.getElementById('setAudioIntro').value = s.audioCourseIntro || '';
+      document.getElementById('setAudioUrl').value = s.audioCourseUrl || '';
       document.getElementById('qrPreview').src = (s.qrUrl || '/public/uploads/wechat-qr.jpg') + '?t=' + Date.now();
     }
 
@@ -814,11 +835,48 @@ function renderAdminPage(settings) {
         apkSizeText: document.getElementById('setApkSizeText').value.trim(),
         apkUpdatedAt: document.getElementById('setApkUpdatedAt').value.trim(),
         apkMinAndroid: document.getElementById('setApkMinAndroid').value.trim(),
+        audioCourseTitle: document.getElementById('setAudioTitle').value.trim(),
+        audioCourseSubtitle: document.getElementById('setAudioSubtitle').value.trim(),
+        audioCourseDuration: document.getElementById('setAudioDuration').value.trim(),
+        audioCourseIntro: document.getElementById('setAudioIntro').value.trim(),
+        audioCourseUrl: document.getElementById('setAudioUrl').value.trim(),
         customAnalyticsScript: document.getElementById('setScript').value
       };
       const res = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify(payload) });
       if (res.ok) {
         toast('站点配置已保存生效！');
+      } else {
+        alert(res.error || '保存失败，请稍后重试');
+      }
+    }
+
+    async function uploadAudio() {
+      const file = document.getElementById('audioFile').files[0];
+      if (!file) return alert('请先选择音频文件（mp3 / m4a / aac / wav / ogg）');
+      if (file.size > 120 * 1024 * 1024) return alert('音频文件不能超过 120MB');
+      const btn = document.getElementById('audioUploadBtn');
+      const state = document.getElementById('audioUploadState');
+      btn.disabled = true;
+      state.textContent = '正在上传 ' + file.name + '（' + (file.size / 1024 / 1024).toFixed(1) + ' MB），请不要关闭页面…';
+      try {
+        const res = await api('/api/admin/upload-audio', {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+          body: file
+        });
+        if (res.ok) {
+          document.getElementById('setAudioUrl').value = res.url;
+          state.textContent = '上传成功，音频课已上线：' + res.url;
+          toast('音频课已上线！打开 /course 即可收听');
+        } else {
+          state.textContent = '';
+          alert(res.error || '上传失败，请稍后重试');
+        }
+      } catch (e) {
+        state.textContent = '';
+        alert('上传失败，请检查网络后重试');
+      } finally {
+        btn.disabled = false;
       }
     }
 

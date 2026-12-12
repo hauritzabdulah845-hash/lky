@@ -12,11 +12,16 @@ const { renderInsightsListPage, renderArticleDetailPage } = require('./views/ins
 const { renderAdminPage } = require('./views/admin');
 const { renderDownloadPage } = require('./views/download');
 const { renderPrivacyPage } = require('./views/chrome');
+const { renderCoursePage, safeAudioUrl } = require('./views/course');
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
+// 后台上传的音频放 data/uploads（部署保留 data/，不随代码覆盖丢失）
+const MEDIA_DIR = path.join(store.DATA_DIR, 'uploads');
+const AUDIO_MAX_BYTES = 120 * 1024 * 1024;
+const AUDIO_EXTS = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
 const SESSIONS = new Map(); // token -> expireTimestamp
 
 const MIME = {
@@ -41,6 +46,7 @@ function securityHeaders(req) {
       "script-src 'self' 'unsafe-inline' https:",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
+      "media-src 'self' https:",
       "connect-src 'self' https:",
       "font-src 'self' data:",
       "frame-ancestors 'none'",
@@ -211,6 +217,144 @@ function resolvePublicFile(rel) {
   }
 }
 
+// /media/* 只服务 data/uploads 下的音频文件，realpath 防目录穿越与符号链接外逃
+function resolveMediaFile(rel) {
+  try {
+    if (!AUDIO_EXTS[path.extname(rel).toLowerCase()]) return null;
+    const root = fs.realpathSync(MEDIA_DIR);
+    const file = fs.realpathSync(path.resolve(root, rel));
+    const relative = path.relative(root, file);
+    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
+    return file;
+  } catch {
+    return null;
+  }
+}
+
+// 音频文件服务：支持 Range（拖动进度/断点续播）与 ETag
+function serveMedia(req, res, pathname) {
+  const rel = pathname.replace(/^\/media\//, '');
+  const full = resolveMediaFile(rel);
+  let stat;
+  try { if (full) stat = fs.statSync(full); } catch {}
+  if (!full || !stat || !stat.isFile()) {
+    return send(req, res, 404, 'text/plain; charset=utf-8', 'Not Found');
+  }
+  const contentType = AUDIO_EXTS[path.extname(full).toLowerCase()];
+  const etag = '"' + stat.size + '-' + Math.floor(stat.mtimeMs) + '"';
+  const baseHeaders = {
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=3600, must-revalidate',
+    'ETag': etag,
+    ...securityHeaders(req)
+  };
+  const range = String(req.headers.range || '').match(/^bytes=(\d*)-(\d*)$/);
+  if (range && (range[1] !== '' || range[2] !== '')) {
+    let start;
+    let end;
+    if (range[1] === '') {
+      const suffix = Number(range[2]);
+      if (!suffix) {
+        res.writeHead(416, { 'Content-Range': `bytes */${stat.size}`, ...securityHeaders(req) });
+        return res.end();
+      }
+      start = Math.max(0, stat.size - suffix);
+      end = stat.size - 1;
+    } else {
+      start = Number(range[1]);
+      end = range[2] === '' ? stat.size - 1 : Math.min(Number(range[2]), stat.size - 1);
+    }
+    if (start > end || start >= stat.size) {
+      res.writeHead(416, { 'Content-Range': `bytes */${stat.size}`, ...securityHeaders(req) });
+      return res.end();
+    }
+    res.writeHead(206, {
+      ...baseHeaders,
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Content-Length': end - start + 1
+    });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(full, { start, end }).pipe(res);
+  }
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, { 'ETag': etag, 'Cache-Control': baseHeaders['Cache-Control'], ...securityHeaders(req) });
+    return res.end();
+  }
+  res.writeHead(200, { ...baseHeaders, 'Content-Length': stat.size });
+  if (req.method === 'HEAD') return res.end();
+  return fs.createReadStream(full).pipe(res);
+}
+
+// 后台上传音频：原始文件流落盘 data/uploads，验扩展名+文件头+大小，成功后写入 settings
+function handleAudioUpload(req, res, settings) {
+  const rawName = safeDecode(String(req.headers['x-filename'] || ''));
+  const ext = path.extname(rawName).toLowerCase();
+  if (!AUDIO_EXTS[ext]) {
+    req.resume();
+    return sendJson(req, res, 400, { ok: false, error: '只支持 mp3 / m4a / aac / wav / ogg 音频文件' });
+  }
+  const declared = Number(req.headers['content-length'] || 0);
+  if (declared > AUDIO_MAX_BYTES) {
+    req.resume();
+    return sendJson(req, res, 413, { ok: false, error: '音频文件不能超过 120MB' });
+  }
+  fs.mkdirSync(MEDIA_DIR, { recursive: true });
+  const tmpPath = path.join(MEDIA_DIR, `.tmp-audio-${crypto.randomBytes(8).toString('hex')}`);
+  const out = fs.createWriteStream(tmpPath);
+  let size = 0;
+  let head = Buffer.alloc(0);
+  let failed = false;
+  const cleanup = () => { try { fs.unlinkSync(tmpPath); } catch {} };
+  req.on('data', chunk => {
+    if (failed) return;
+    size += chunk.length;
+    if (head.length < 16) head = Buffer.concat([head, chunk]).subarray(0, 16);
+    if (size > AUDIO_MAX_BYTES) {
+      failed = true;
+      out.destroy();
+      cleanup();
+      sendJson(req, res, 413, { ok: false, error: '音频文件不能超过 120MB' });
+      req.destroy();
+      return;
+    }
+    out.write(chunk);
+  });
+  req.on('error', () => { if (!failed) { failed = true; out.destroy(); cleanup(); } });
+  req.on('end', () => {
+    if (failed) return;
+    out.end(() => {
+      if (size === 0) {
+        cleanup();
+        return sendJson(req, res, 400, { ok: false, error: '音频文件为空，请重新选择文件上传' });
+      }
+      const detected = store.detectAudioType(head);
+      const allowed = { mp3: ['.mp3'], m4a: ['.m4a', '.aac'], aac: ['.aac'], wav: ['.wav'], ogg: ['.ogg'] };
+      if (!detected || !allowed[detected].includes(ext)) {
+        cleanup();
+        return sendJson(req, res, 400, { ok: false, error: '音频内容与扩展名不一致，请上传真实的 mp3/m4a/aac/wav/ogg 文件' });
+      }
+      const filename = `audio-course-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}${ext}`;
+      const finalPath = path.join(MEDIA_DIR, filename);
+      try {
+        fs.renameSync(tmpPath, finalPath);
+      } catch {
+        cleanup();
+        return sendJson(req, res, 500, { ok: false, error: '音频保存失败，请稍后重试' });
+      }
+      const url = `/media/${filename}`;
+      const previous = String(settings.audioCourseUrl || '');
+      store.saveSettings({ audioCourseUrl: url });
+      // 清理上一份站内上传的旧音频，避免 data/uploads 越积越大
+      if (previous.startsWith('/media/') && previous !== url) {
+        const oldFile = resolveMediaFile(previous.replace(/^\/media\//, ''));
+        if (oldFile) { try { fs.unlinkSync(oldFile); } catch {} }
+      }
+      return sendJson(req, res, 200, { ok: true, url, size });
+    });
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -252,6 +396,11 @@ const server = http.createServer(async (req, res) => {
       return fs.createReadStream(full).pipe(res);
     }
 
+    // 1.5 上传音频文件 (/media/*，支持 Range)
+    if (pathname.startsWith('/media/') && (req.method === 'GET' || req.method === 'HEAD')) {
+      return serveMedia(req, res, pathname);
+    }
+
     const settings = store.getSettings();
     const articles = store.getArticles();
 
@@ -273,6 +422,9 @@ const server = http.createServer(async (req, res) => {
     if ((pathname === '/download' || pathname === '/download/') && req.method === 'GET') {
       const version = await getAppVersion();
       return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(settings, version));
+    }
+    if ((pathname === '/course' || pathname === '/course/') && req.method === 'GET') {
+      return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(settings));
     }
     if ((pathname === '/privacy' || pathname === '/privacy/') && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(settings));
@@ -452,8 +604,16 @@ const server = http.createServer(async (req, res) => {
           apkSizeText: typeof body.apkSizeText === 'string' ? body.apkSizeText.trim().slice(0, 40) : (settings.apkSizeText || ''),
           apkUpdatedAt: typeof body.apkUpdatedAt === 'string' ? body.apkUpdatedAt.trim().slice(0, 40) : (settings.apkUpdatedAt || ''),
           apkMinAndroid: typeof body.apkMinAndroid === 'string' ? body.apkMinAndroid.trim().slice(0, 40) : (settings.apkMinAndroid || ''),
+          audioCourseTitle: typeof body.audioCourseTitle === 'string' ? body.audioCourseTitle.trim().slice(0, 120) : (settings.audioCourseTitle || ''),
+          audioCourseSubtitle: typeof body.audioCourseSubtitle === 'string' ? body.audioCourseSubtitle.trim().slice(0, 200) : (settings.audioCourseSubtitle || ''),
+          audioCourseDuration: typeof body.audioCourseDuration === 'string' ? body.audioCourseDuration.trim().slice(0, 20) : (settings.audioCourseDuration || ''),
+          audioCourseIntro: typeof body.audioCourseIntro === 'string' ? body.audioCourseIntro.trim().slice(0, 1000) : (settings.audioCourseIntro || ''),
+          audioCourseUrl: typeof body.audioCourseUrl === 'string' ? body.audioCourseUrl.trim().slice(0, 500) : (settings.audioCourseUrl || ''),
           customAnalyticsScript: body.customAnalyticsScript || ''
         };
+        if (update.audioCourseUrl && !safeAudioUrl(update.audioCourseUrl)) {
+          return sendJson(req, res, 400, { ok: false, error: '音频地址只支持站内 /media/ 路径或 https:// 直链' });
+        }
         if (body.newPassword) {
           return sendJson(req, res, 400, { ok: false, error: '修改密码请使用「修改后台登录密码」功能（需验证当前密码）' });
         }
@@ -476,6 +636,10 @@ const server = http.createServer(async (req, res) => {
         const qrUrl = `/public/uploads/${filename}`;
         store.saveSettings({ qrUrl });
         return sendJson(req, res, 200, { ok: true, qrUrl });
+      }
+
+      if (pathname === '/api/admin/upload-audio' && req.method === 'POST') {
+        return handleAudioUpload(req, res, settings);
       }
     }
 
