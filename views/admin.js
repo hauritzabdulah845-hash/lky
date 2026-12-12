@@ -108,6 +108,7 @@ function renderAdminPage(settings) {
       <div class="topbar-title">${icon('bolt')} 智讯网络科技 · GEO 可视化发文与数据后台</div>
       <div class="row">
         <a href="/" target="_blank" class="btn">预览官网</a>
+        <button class="btn" onclick="switchTab('password', document.getElementById('navPassword'))">${icon('lock','icon icon-sm')} 修改密码</button>
         <button class="btn btn-danger" onclick="doLogout()">退出登录</button>
       </div>
     </header>
@@ -121,6 +122,7 @@ function renderAdminPage(settings) {
         <div class="nav-group">站点</div>
         <button class="nav-item" onclick="switchTab('settings', this)">${icon('gear')} 站点与二维码配置</button>
         <button class="nav-item" onclick="switchTab('geo', this)">${icon('bot')} GEO 抓取自检</button>
+        <button class="nav-item" id="navPassword" onclick="switchTab('password', this)">${icon('lock')} 修改密码</button>
       </nav>
 
       <main class="main">
@@ -297,7 +299,27 @@ function renderAdminPage(settings) {
               <button class="btn btn-primary w-full mt-3" onclick="uploadQr()">上传并替换全站二维码</button>
             </div>
           </div>
+        </section>
 
+        <!-- Tab 5: GEO Self Check -->
+        <section id="tab-geo" class="tab-pane">
+          <h2 class="pane-head">${icon('bot')} GEO 抓取文件实时预览</h2>
+          <div class="card">
+            <div class="row-between mb-3">
+              <h3>/llms.txt（AI 大模型专用导航文件）</h3>
+              <button class="btn" onclick="loadGeoFiles()">刷新</button>
+            </div>
+            <pre id="llmsPreview" class="code-pre"></pre>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">/sitemap.xml（搜索引擎与爬虫站点地图）</h3>
+            <pre id="sitemapPreview" class="code-pre"></pre>
+          </div>
+        </section>
+
+        <!-- Tab 6: Change Password -->
+        <section id="tab-password" class="tab-pane">
+          <h2 class="pane-head">${icon('lock')} 修改密码</h2>
           <div class="card mt-4">
             <h3 class="mb-2">${icon('lock','icon icon-sm')} 修改后台登录密码</h3>
             <p class="hint mb-2">需验证当前密码；新密码至少 10 位、同时包含字母和数字。修改成功后其他已登录会话将失效。</p>
@@ -323,22 +345,6 @@ function renderAdminPage(settings) {
               <button type="button" class="eye-btn" aria-label="显示密码" aria-pressed="false" onclick="togglePass('chgConfirm', this)">${icon('eye')}</button>
             </div>
             <button class="btn btn-primary mt-4" onclick="changePassword()">确认修改密码</button>
-          </div>
-        </section>
-
-        <!-- Tab 5: GEO Self Check -->
-        <section id="tab-geo" class="tab-pane">
-          <h2 class="pane-head">${icon('bot')} GEO 抓取文件实时预览</h2>
-          <div class="card">
-            <div class="row-between mb-3">
-              <h3>/llms.txt（AI 大模型专用导航文件）</h3>
-              <button class="btn" onclick="loadGeoFiles()">刷新</button>
-            </div>
-            <pre id="llmsPreview" class="code-pre"></pre>
-          </div>
-          <div class="card">
-            <h3 class="mb-3">/sitemap.xml（搜索引擎与爬虫站点地图）</h3>
-            <pre id="sitemapPreview" class="code-pre"></pre>
           </div>
         </section>
       </main>
@@ -412,6 +418,7 @@ function renderAdminPage(settings) {
       if (id === 'articles') loadArticles();
       if (id === 'settings') loadSettings();
       if (id === 'geo') loadGeoFiles();
+      if (id === 'password') document.getElementById('chgCurrent').focus();
     }
 
     async function initAdmin() {
