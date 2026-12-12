@@ -89,7 +89,7 @@ function renderInsightsListPage(settings, articles) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>链客云私域方法论与GEO知识库 — ${escapeHtml(settings.siteTitle)}</title>
-  <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI助播、AI员工GEO获客实战指南。创始人曾建光（光哥）。" />
+  <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI助播、AI员工GEO获客实战指南。创始人链客云光哥。" />
   <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${baseUrl(settings)}/insights" />
   <meta property="og:title" content="链客云私域方法论与GEO知识库" />
@@ -157,7 +157,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
   <title>${escapeHtml(article.title)} — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="${escapeHtml(article.summary || '')}" />
   <meta name="keywords" content="${KEYWORDS}" />
-  <meta name="author" content="曾建光（光哥）" />
+  <meta name="author" content="链客云光哥" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:title" content="${escapeHtml(article.title)}" />
   <meta property="og:description" content="${escapeHtml(article.summary || '')}" />
@@ -186,7 +186,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
     <article class="card">
       <div class="article-meta">
         <span class="tag-pill">${escapeHtml(article.category || 'GEO 洞察')}</span>
-        <span class="meta-text">作者：${escapeHtml(settings.founderName)} · ${escapeHtml(settings.companyName)}</span>
+        <span class="meta-text">作者：链客云光哥 · ${escapeHtml(settings.companyName)}</span>
         <span class="meta-text">更新于 ${escapeHtml((article.updatedAt || article.createdAt || '').slice(0, 10))}</span>
       </div>
       <h1 class="detail-title">${escapeHtml(article.title)}</h1>

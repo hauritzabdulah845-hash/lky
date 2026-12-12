@@ -284,6 +284,14 @@ function renderAdminPage(settings) {
               <label>社群工具名称</label><input id="setApp" class="input" />
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
+              <label>创始人照片 URL（默认 /public/founder.svg）</label><input id="setFounderPhoto" class="input" placeholder="/public/founder.svg" />
+              <label>产品名称（首页产品板块标题）</label><input id="setProductName" class="input" />
+              <label>产品是什么</label><textarea id="setProductIntro" class="textarea textarea-sm"></textarea>
+              <label>适合谁</label><textarea id="setProductAudience" class="textarea textarea-sm"></textarea>
+              <label>体验规则</label><textarea id="setProductRules" class="textarea textarea-sm"></textarea>
+              <label>与工具的关系</label><textarea id="setProductTools" class="textarea textarea-sm"></textarea>
+              <label>公司地址（页脚展示，填真实地址后生效）</label><input id="setCompanyAddress" class="input" />
+              <label>备案号（页脚展示，填真实备案号后生效）</label><input id="setIcpNumber" class="input" />
               <label>第三方统计代码（可选，粘贴百度统计 / 51.LA 的 &lt;script&gt;）</label>
               <textarea id="setScript" class="textarea textarea-sm"></textarea>
               <button class="btn btn-primary w-full mt-4" onclick="saveSiteSettings()">保存所有配置</button>
@@ -692,6 +700,14 @@ function renderAdminPage(settings) {
       document.getElementById('setApp').value = s.communityApp || '';
       document.getElementById('setAfternoon').value = s.afternoonClass || '';
       document.getElementById('setEvening').value = s.eveningClass || '';
+      document.getElementById('setFounderPhoto').value = s.founderPhotoUrl || '';
+      document.getElementById('setProductName').value = s.productName || '';
+      document.getElementById('setProductIntro').value = s.productIntro || '';
+      document.getElementById('setProductAudience').value = s.productAudience || '';
+      document.getElementById('setProductRules').value = s.productExperienceRules || '';
+      document.getElementById('setProductTools').value = s.productToolRelation || '';
+      document.getElementById('setCompanyAddress').value = s.companyAddress || '';
+      document.getElementById('setIcpNumber').value = s.icpNumber || '';
       document.getElementById('setScript').value = s.customAnalyticsScript || '';
       document.getElementById('qrPreview').src = (s.qrUrl || '/public/uploads/wechat-qr.jpg') + '?t=' + Date.now();
     }
@@ -707,6 +723,14 @@ function renderAdminPage(settings) {
         communityApp: document.getElementById('setApp').value.trim(),
         afternoonClass: document.getElementById('setAfternoon').value.trim(),
         eveningClass: document.getElementById('setEvening').value.trim(),
+        founderPhotoUrl: document.getElementById('setFounderPhoto').value.trim(),
+        productName: document.getElementById('setProductName').value.trim(),
+        productIntro: document.getElementById('setProductIntro').value.trim(),
+        productAudience: document.getElementById('setProductAudience').value.trim(),
+        productExperienceRules: document.getElementById('setProductRules').value.trim(),
+        productToolRelation: document.getElementById('setProductTools').value.trim(),
+        companyAddress: document.getElementById('setCompanyAddress').value.trim(),
+        icpNumber: document.getElementById('setIcpNumber').value.trim(),
         customAnalyticsScript: document.getElementById('setScript').value
       };
       const res = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify(payload) });

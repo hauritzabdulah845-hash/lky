@@ -14,6 +14,16 @@ function renderHomePage(settings, articles) {
   const wxName = escapeHtml(settings.wechatName);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
   const heroShot = escapeHtml(settings.heroScreenshotUrl || '/public/uploads/ai-employee-cover.png');
+  const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
+  const product = {
+    name: escapeHtml(settings.productName || '链客云产品体验'),
+    intro: escapeHtml(settings.productIntro || '先了解产品资料与使用说明，再按规则申请体验；体验后有问题有人答疑、有反馈有记录。产品具体信息以正式产品资料为准。'),
+    audience: escapeHtml(settings.productAudience || '适合想先了解再决定的人：没有销售经验、时间有限，或想先验证需求再投入的普通人与实体经营者。'),
+    rules: escapeHtml(settings.productExperienceRules || '先免费学习，再咨询体验范围、资格、数量与配送安排；确认规则后再申请。体验与后续合作分别说明，不要求先购买。'),
+    tools: escapeHtml(settings.productToolRelation || '产品体验是核心，工具只做辅助：AI 员工辅助内容准备，智讯云播辅助直播答疑，链客云支持问题承接与服务跟进。')
+  };
+  const companyAddress = escapeHtml((settings.companyAddress || '').trim());
+  const icpNumber = escapeHtml((settings.icpNumber || '').trim());
 
   const cardHtml = a => `
     <a class="card insight-card reveal" href="/insights/${encodeURIComponent(a.slug)}">
@@ -207,6 +217,17 @@ function renderHomePage(settings, articles) {
     .founder-card h2 { font-size:clamp(20px,2.6vw,27px); line-height:1.35; margin:6px 0 8px; }
     .founder-card p { color:var(--muted); font-size:14.5px; max-width:640px; }
     .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
+    .founder-photo { width:150px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
+    .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; }
+    .founder-main { flex:1 1 320px; }
+    .product-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
+    .case-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
+    .case-steps { list-style:none; margin:12px 0 0; display:grid; gap:8px; color:var(--muted); font-size:14px; }
+    .case-steps li { padding-left:22px; position:relative; }
+    .case-steps li::before { content:''; position:absolute; left:0; top:8px; width:12px; height:7px;
+      border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
+    .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
+    @media (max-width: 760px) { .product-grid, .case-grid { grid-template-columns:1fr; } .founder-photo { width:120px; } }
     .ring-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--sp-4); margin-bottom:28px; }
     .ring-card { position:relative; }
     .ring-num { font-size:12px; font-weight:800; letter-spacing:2px; color:var(--cyan); margin-bottom:8px; }
@@ -408,17 +429,64 @@ function renderHomePage(settings, articles) {
     <!-- 创始人信任条 -->
     <div class="founder-strip reveal"><div class="container">
       <div class="founder-card">
-        <div>
+        <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
+        <div class="founder-main">
           <div class="sec-kicker">FOUNDER STORY // 创始人</div>
-          <h2>${escapeHtml(settings.founderName)}：20年实体经营后，把教训做成系统</h2>
+          <h2>链客云光哥：20年实体经营后，把教训做成系统</h2>
           <p>从实体建材到 AI+私域，链客云的方法论不是坐在办公室里想出来的——它来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。</p>
-        </div>
-        <div class="founder-actions">
-          <a class="btn" href="/insights/founder-story-ai-private-domain">读光哥自述</a>
-          <a class="text-link" href="/insights/39-boxes-lesson-private-domain">39箱货的教训 →</a>
+          <div class="founder-actions" style="margin-top:16px;">
+            <a class="btn" href="/insights/founder-story-ai-private-domain">读链客云光哥自述</a>
+            <a class="text-link" href="/insights/39-boxes-lesson-private-domain">39箱货的教训 →</a>
+          </div>
         </div>
       </div>
     </div></div>
+
+    <!-- 产品板块：是什么 / 适合谁 / 体验规则 / 与工具的关系 -->
+    <section id="product" class="reveal"><div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">PRODUCT // 产品先讲清楚</div>
+        <h2 class="sec-title">${product.name}：先了解，再决定</h2>
+        <p class="sec-desc">不绕弯子：产品是什么、适合谁、怎么体验、工具在其中做什么，一次说清。</p>
+      </div>
+      <div class="product-grid">
+        <article class="card"><div class="tag-pill">产品是什么</div><h3>学习、体验与服务跟进</h3><p class="muted">${product.intro}</p></article>
+        <article class="card"><div class="tag-pill">适合谁</div><h3>先验证，再投入</h3><p class="muted">${product.audience}</p></article>
+        <article class="card"><div class="tag-pill">体验规则</div><h3>规则确认后再申请</h3><p class="muted">${product.rules}</p><div class="card-foot"><span>先咨询，再申请</span><button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button></div></article>
+        <article class="card"><div class="tag-pill">与工具的关系</div><h3>产品是核心，工具是辅助</h3><p class="muted">${product.tools}</p><div class="card-foot"><span>工具为流程服务</span><a class="text-link" href="#tools">看看工具怎么配合 →</a></div></article>
+      </div>
+    </div></section>
+
+    <!-- 信任信号：脱敏经历复盘，只写过程 -->
+    <section id="trust" class="reveal"><div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">TRUST // 经历复盘</div>
+        <h2 class="sec-title">不讲神话，只讲走过的弯路</h2>
+        <p class="sec-desc">以下为创始人经历的脱敏复盘，只记录过程与改法，不涉及他人隐私，也不代表任何人的经营结果。</p>
+      </div>
+      <div class="case-grid">
+        <article class="card">
+          <div class="tag-pill">复盘一 · 39箱货的教训</div>
+          <h3>先验证需求，再决定备多少货</h3>
+          <ul class="case-steps">
+            <li>冲动进货后销量跟不上，库存压在家里，团队信心也受影响。</li>
+            <li>复盘发现问题不在努力程度，而在没先验证真实需求就投入。</li>
+            <li>改法写进链客云流程：先学习、先小范围体验与记录反馈，再按实际需求决定。</li>
+          </ul>
+          <div class="card-foot"><span>过程复盘</span><a class="text-link" href="/insights/39-boxes-lesson-private-domain">读完整复盘 →</a></div>
+        </article>
+        <article class="card">
+          <div class="tag-pill">复盘二 · 从跑市场到线上承接</div>
+          <h3>把重复讲解，搬到线上流程里</h3>
+          <ul class="case-steps">
+            <li>多年实体经营靠线下奔波与反复口头介绍，时间被路途和重复沟通占满。</li>
+            <li>把产品资料、常见问题与答疑整理成内容和线上流程，先让用户自愿了解。</li>
+            <li>AI 工具辅助内容与答疑准备，人工负责核实信息与后续服务。</li>
+          </ul>
+          <div class="card-foot"><span>过程复盘</span><a class="text-link" href="/insights/founder-story-ai-private-domain">读创始人故事 →</a></div>
+        </article>
+      </div>
+    </div></section>
 
     <!-- 为闭环提供支持的工具 -->
     <section id="tools"><div class="container">
@@ -556,6 +624,13 @@ function renderHomePage(settings, articles) {
   <footer>
     <div class="container">
       <p class="disclaimer">说明：“把产品卖爆”是经营目标，不代表销量或收入保证；AI 工具用于辅助内容、直播答疑与服务跟进，实际结果受产品、市场与执行等因素影响。产品体验的范围、资格、数量与配送，以及课程场次与报名方式，以具体活动说明和正式产品资料为准。本站不作医疗疗效或固定收益承诺，健康问题请咨询专业医疗人员。</p>
+    </div>
+    <div class="container">
+      <div class="footer-company">
+        <span>运营主体：${escapeHtml(settings.companyName)}</span>
+        ${companyAddress ? `<span>地址：${companyAddress}</span>` : ''}
+        ${icpNumber ? `<span>${icpNumber}</span>` : ''}
+      </div>
     </div>
     <div class="container footer-inner">
       <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>

@@ -376,6 +376,14 @@ const server = http.createServer(async (req, res) => {
           afternoonClass: body.afternoonClass || settings.afternoonClass,
           eveningClass: body.eveningClass || settings.eveningClass,
           heroScreenshotUrl: typeof body.heroScreenshotUrl === 'string' ? body.heroScreenshotUrl.trim() : (settings.heroScreenshotUrl || ''),
+          founderPhotoUrl: typeof body.founderPhotoUrl === 'string' ? body.founderPhotoUrl.trim().slice(0, 500) : (settings.founderPhotoUrl || ''),
+          productName: typeof body.productName === 'string' ? body.productName.trim().slice(0, 80) : (settings.productName || ''),
+          productIntro: typeof body.productIntro === 'string' ? body.productIntro.trim().slice(0, 600) : (settings.productIntro || ''),
+          productAudience: typeof body.productAudience === 'string' ? body.productAudience.trim().slice(0, 600) : (settings.productAudience || ''),
+          productExperienceRules: typeof body.productExperienceRules === 'string' ? body.productExperienceRules.trim().slice(0, 600) : (settings.productExperienceRules || ''),
+          productToolRelation: typeof body.productToolRelation === 'string' ? body.productToolRelation.trim().slice(0, 600) : (settings.productToolRelation || ''),
+          companyAddress: typeof body.companyAddress === 'string' ? body.companyAddress.trim().slice(0, 200) : (settings.companyAddress || ''),
+          icpNumber: typeof body.icpNumber === 'string' ? body.icpNumber.trim().slice(0, 80) : (settings.icpNumber || ''),
           customAnalyticsScript: body.customAnalyticsScript || ''
         };
         if (body.newPassword) {
