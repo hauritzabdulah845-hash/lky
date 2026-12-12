@@ -16,7 +16,7 @@ const version = { ok: true, versionName: '9.9.9', versionCode: 999, apkUrl: 'htt
 
 test('下载页：直链最新包+动态版本+四卡+四图+安装三步', () => {
   const h = renderDownloadPage(settings, version);
-  for (const k of ['智讯云播', '下载安卓版', 'https://live.bfjzs.com/download/app-9.9.9.apk', 'v9.9.9', '无人值守', '声音克隆', '弹幕互动', '话术改写',
+  for (const k of ['智讯云播', '下载安卓版', 'https://live.bfjzs.com/download/app-9.9.9.apk', 'v9.9.9', '话术播报', '声音克隆', '弹幕互动', '话术改写',
     '/public/shots/live-control.svg', '/public/shots/script-rewrite.svg', '/public/shots/voice-clone.svg', '/public/shots/danmaku.svg',
     '/public/download-qr.svg', 'https://live.bfjzs.com/h5', 'PC 管理端', '第 1 步', '第 3 步', '官方下载页']) {
     assert.ok(h.includes(k), k);
