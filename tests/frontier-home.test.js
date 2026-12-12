@@ -17,10 +17,22 @@ const articles = [
   { slug: 'c', title: '丙文', summary: 's', category: 'GEO', status: 'draft', content: '# 丙', faqs: [] }
 ];
 
-test('首页 Hero 光晕/网格/数字滚动/社会证明/三段叙事', () => {
+test('首页围绕免费学习、产品体验和销售服务闭环展开', () => {
   const h = renderHomePage(settings, articles);
-  for (const k of ['hero-orb', 'data-count="4"', 'proof-strip', 'STEP 01', 'STEP 02', 'STEP 03',
-    'IntersectionObserver', 'prefers-reduced-motion', 'reveal']) assert.ok(h.includes(k), k);
+  for (const k of [
+    'hero-orb', '不出门，不开口，', '把产品卖爆', '免费开始学习', '申请免费领产品',
+    'id="journey"', 'id="learning"', 'id="experience"', 'id="tools"', 'id="classes"',
+    '持续服务', '产品领取的范围、资格、数量和配送等规则', '页面内的交互示意',
+    'proof-strip', 'STEP 01', 'STEP 02', 'STEP 03', 'STEP 04',
+    'IntersectionObserver', 'prefers-reduced-motion', 'reveal'
+  ]) assert.ok(h.includes(k), k);
+  for (const outdatedClaim of ['AI公域获客 ×', '180ms', '稳赚不赔', '自动导流回复', '预约今日公开课']) {
+    assert.ok(!h.includes(outdatedClaim), outdatedClaim);
+  }
+  const ids = [...h.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size, '首页 id 属性不重复');
+  const targets = [...h.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  for (const target of targets) assert.ok(ids.includes(target), `锚点 #${target} 有对应内容`);
 });
 
 test('截图位可配置：留空占位、填入展示', () => {
