@@ -345,6 +345,7 @@ function renderHomePage(settings, articles) {
         <a href="#classes">免费学习</a>
         <a href="#experience">产品体验</a>
         <a href="#tools">工具支持</a>
+        <a href="/download">下载</a>
         <a href="/insights">实操知识库</a>
       </nav>
       <div class="nav-actions">
@@ -359,6 +360,7 @@ function renderHomePage(settings, articles) {
       <a href="#classes">免费学习</a>
       <a href="#product">产品体验</a>
       <a href="#tools">工具支持</a>
+      <a href="/download">下载智讯云播</a>
       <a href="/insights">实操知识库</a>
       <a href="#faq">常见问题</a>
     </nav>
@@ -601,6 +603,7 @@ function renderHomePage(settings, articles) {
           <h3>让直播答疑更有准备</h3>
           <p class="muted">提前整理常见问题和产品资料，直播时按标准流程回应；涉及个人健康或具体效果的问题，不替代专业诊疗，转由合适人员处理。</p>
           <ul class="story-points"><li>预先准备常见问题与回答</li><li>提示需要人工确认的敏感问题</li><li>按实际产品能力选择使用方式</li></ul>
+          <p style="margin-top:16px;"><a class="btn btn-primary" href="/download">下载智讯云播</a> <a class="text-link" href="/download#trial">联系光哥免费试用 →</a></p>
         </div>
       </div>
       <div class="story-row single reveal">
@@ -721,6 +724,7 @@ function renderHomePage(settings, articles) {
     <div class="container footer-inner">
       <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
       <div class="row">
+        <a href="/download">下载智讯云播</a>
         <a href="/insights">实操知识库</a>
         <a href="/llms.txt" target="_blank">/llms.txt</a>
         <a href="/admin">站长后台</a>
