@@ -35,7 +35,7 @@ const SHARED_STYLES = BASE_CSS + `
     display:grid; grid-template-columns:1.2fr 0.8fr; gap:18px; align-items:center;
   }
   .qr-white { background:#fff; color:#0f172a; border-radius:14px; padding:14px; text-align:center; max-width:220px; margin:0 auto; }
-  .qr-white img { width:100%; max-width:180px; border-radius:8px; display:block; margin:0 auto 6px; }
+  .qr-white img { width:100%; height:auto; max-width:180px; object-fit:contain; border-radius:8px; display:block; margin:0 auto 6px; }
 
   .page-main{max-width:920px;padding-top:40px}
   .page-title{font-size:clamp(26px,4vw,38px);line-height:1.25;margin-bottom:10px}

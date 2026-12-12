@@ -124,7 +124,7 @@ function renderHomePage(settings, articles) {
     .journey-step .text-link { align-self: flex-start; margin-top: 14px; }
     .text-link { background:none; border:0; padding:10px 2px; min-height:44px; display:inline-flex; align-items:center; font:inherit; font-weight:600; color:var(--cyan); cursor:pointer; text-align:left; }
     .text-link:hover { text-decoration:underline; }
-    .hero-shot img { aspect-ratio:1360/900; object-fit:cover; }
+    .hero-shot img { width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; background:var(--bg-elev); }
     .disclaimer { max-width:860px; margin:0 auto 18px; color:var(--muted); font-size:13px; line-height:1.7; text-align:center; }
     .story-row.single { grid-template-columns:minmax(0,720px); }
 
@@ -163,7 +163,7 @@ function renderHomePage(settings, articles) {
       padding: 16px; text-align: center; max-width: 260px; margin: 0 auto;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .qr-card-white img { width: 100%; max-width: 210px; border-radius: 10px; display: block; margin: 0 auto 8px; }
+    .qr-card-white img { width: 100%; height: auto; max-width: 210px; object-fit: contain; border-radius: 10px; display: block; margin: 0 auto 8px; }
     .qr-wx-id { font-weight: 700; font-size: 15px; color: #0f172a; }
     .qr-wx-sub { font-size: 12px; color: #475569; }
 
@@ -224,7 +224,7 @@ function renderHomePage(settings, articles) {
     .shot-bar { display:flex; gap:7px; padding:11px 14px; border-bottom:1px solid var(--border); align-items:center; }
     .shot-bar i { width:11px;height:11px;border-radius:50%; background:rgba(148,163,184,.35); }
     .shot-bar span { margin-left:10px; font-size:12px; color:var(--muted); }
-    .shot-frame img { display:block; width:100%; }
+    .shot-frame img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; background:var(--bg-elev); }
     /* 内容PR2：创始人信任条 / 四环 / 方法论 / FAQ */
     .founder-strip { padding:34px 0 6px; }
     .founder-card { display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; justify-content:space-between;
@@ -234,7 +234,7 @@ function renderHomePage(settings, articles) {
     .founder-card p { color:var(--muted); font-size:16px; max-width:640px; }
     .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
     .founder-photo { width:150px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
-    .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; }
+    .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
     .founder-main { flex:1 1 320px; }
     .product-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
     .case-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
@@ -530,7 +530,7 @@ function renderHomePage(settings, articles) {
         </div>
         <div class="shot-frame">
           <div class="shot-bar"><i></i><i></i><i></i><span>智讯超级员工</span></div>
-          <img src="${heroShot}" alt="智讯超级员工" width="1200" height="630" loading="lazy" />
+          <img src="${heroShot}" alt="智讯超级员工" width="1200" height="750" loading="lazy" />
         </div>
       </div>
       <div class="story-row reveal">

@@ -19,7 +19,7 @@ function renderAdminPage(settings) {
     .card h3, .pane-head h2 { display:flex; align-items:center; gap:8px; }
     .textarea-sm { min-height:80px; }
     .qr-preview-box { background:#fff; padding:14px; border-radius:14px; max-width:240px; margin:0 auto 14px; text-align:center; }
-    .qr-preview-box img { width:100%; border-radius:8px; }
+    .qr-preview-box img { width:100%; height:auto; object-fit:contain; border-radius:8px; }
     .select-auto { width:150px; }
     .device-summary { font-size:13.5px; color:var(--cyan); margin-bottom:10px; }
 
@@ -280,11 +280,11 @@ function renderAdminPage(settings) {
               <label>绑定二级域名（不含 https://）</label><input id="setDomain" class="input" placeholder="lky.zhixunsys.cn" />
               <label>官方微信号</label><input id="setWx" class="input" />
               <label>微信昵称</label><input id="setWxName" class="input" />
-              <label>首页产品截图 URL（默认展示智讯超级员工封面；留空显示占位框）</label><input id="setHeroShot" class="input" placeholder="/public/uploads/ai-employee-cover.png" />
+              <label>首页产品截图 URL（推荐 16:10，如 1200×750；任意比例均完整显示、不拉伸）</label><input id="setHeroShot" class="input" placeholder="/public/uploads/ai-employee-cover.png" />
               <label>社群工具名称</label><input id="setApp" class="input" />
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
-              <label>创始人照片 URL（默认 /public/founder.svg）</label><input id="setFounderPhoto" class="input" placeholder="/public/founder.svg" />
+              <label>创始人照片 URL（推荐 4:5 竖图，如 640×800；默认 /public/founder.svg）</label><input id="setFounderPhoto" class="input" placeholder="/public/founder.svg" />
               <label>产品名称（首页产品板块标题）</label><input id="setProductName" class="input" />
               <label>产品是什么</label><textarea id="setProductIntro" class="textarea textarea-sm"></textarea>
               <label>适合谁</label><textarea id="setProductAudience" class="textarea textarea-sm"></textarea>
@@ -299,7 +299,7 @@ function renderAdminPage(settings) {
 
             <div class="card">
               <h3 class="mb-3">微信二维码在线更换</h3>
-              <p class="text-sm muted mb-3">已内置您的「链客云光哥」真实二维码。后续如需更换新号，直接在此上传即可全站同步更新。</p>
+              <p class="text-sm muted mb-3">已内置您的「链客云光哥」真实二维码。后续如需更换新号，直接在此上传即可全站同步更新；请上传未裁切的原图，页面会按原比例显示、不拉伸。</p>
               <div class="qr-preview-box">
                 <img id="qrPreview" src="/public/uploads/wechat-qr.jpg" alt="当前微信二维码预览" width="888" height="1131" loading="lazy" />
               </div>
