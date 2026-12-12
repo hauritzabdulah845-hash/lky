@@ -29,8 +29,8 @@ test('PR C 弹窗 Esc 关闭与焦点陷阱', () => {
 test('PR C 后台 tabs 语义与键盘导航', () => {
   const a = renderAdminPage(settings());
   assert.ok(a.includes('role="tablist"'));
-  assert.strictEqual((a.match(/aria-controls="tab-/g) || []).length, 6);
-  assert.strictEqual((a.match(/role="tabpanel"/g) || []).length, 6);
+  assert.strictEqual((a.match(/aria-controls="tab-/g) || []).length, 7); // 含音频课程管理 tab
+  assert.strictEqual((a.match(/role="tabpanel"/g) || []).length, 7);
   assert.ok(a.includes('aria-selected="true"'));
   assert.ok(a.includes('ArrowDown'));
   assert.ok(!a.includes('id="navPassword" onclick="switchTab(\'password\', this)" role="tab" id='));

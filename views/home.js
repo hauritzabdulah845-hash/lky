@@ -401,7 +401,7 @@ function renderHomePage(settings, articles) {
             <div class="step-index">第 1 步 · 免费学习</div>
             <h3>先把方法学明白</h3>
             <p>按产品基础、销售流程、工具实操三个主题学习，公开课和实操答疑一起安排。</p>
-            <p style="margin-top:12px;"><a class="text-link" href="/course" data-track="cta_click" data-track-label="首页新人第一课音频课">先听新人第一课：双赛道、双金矿（约37分钟）→</a></p>
+            <p style="margin-top:12px;"><a class="text-link" href="/course" data-track="cta_click" data-track-label="首页音频课程">先听音频课程：新人第一课·双赛道、双金矿（约37分钟，PPT同步）→</a></p>
           </article>
           <article class="card journey-step" id="experience">
             <div class="step-index">第 2 步 · 产品体验</div>
