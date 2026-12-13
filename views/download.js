@@ -149,13 +149,11 @@ function renderDownloadPage(settings, version) {
     .btn-lg { min-height:54px; padding:14px 28px; font-size:17px; border-radius:14px; }
     .version-line { color:var(--muted); font-size:14px; margin-top:14px; }
     .hero-stage { position:relative; display:flex; justify-content:center; padding:20px 0 6px; }
-    .hero-aurora { position:absolute; inset:-10% -6% auto; height:78%; pointer-events:none;
-      background:radial-gradient(52% 62% at 50% 38%, rgba(37,99,235,0.20), rgba(96,165,250,0.08) 55%, transparent 75%); filter:blur(6px); }
     .phone-frame { position:relative; width:min(300px,78vw); border-radius:42px; padding:11px;
-      background:linear-gradient(160deg,#1e293b,#0b1120); border:1px solid rgba(148,197,255,0.35);
-      box-shadow:0 30px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14); }
+      background:#FFFFFF; border:1px solid #DCE7F5;
+      box-shadow:0 24px 48px rgba(20,35,59,.14); }
     .phone-frame::before { content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%);
-      width:96px; height:22px; border-radius:0 0 14px 14px; background:#0b1120; z-index:2; }
+      width:96px; height:22px; border-radius:0 0 14px 14px; background:#E2E8F0; z-index:2; }
     .phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:32px; background:#f3f7f5; }
     .sec-kicker { color:var(--cyan); font-size:13px; font-weight:700; letter-spacing:.14em; margin-bottom:10px; }
     .sec-title { font-size:clamp(28px,4vw,40px); line-height:1.25; letter-spacing:-0.01em; font-weight:750; margin-bottom:12px; }
@@ -167,8 +165,8 @@ function renderDownloadPage(settings, version) {
     .card p { color:var(--muted); font-size:15.5px; }
     .shots-scroll { display:flex; gap:20px; overflow-x:auto; padding:28px 4px 14px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
     .shot-card { flex:0 0 auto; width:min(230px,68vw); scroll-snap-align:center; text-align:center; }
-    .shot-phone { border-radius:34px; padding:9px; background:linear-gradient(160deg,#1e293b,#0b1120);
-      border:1px solid rgba(148,197,255,0.30); box-shadow:0 22px 48px rgba(0,0,0,0.45); }
+    .shot-phone { border-radius:34px; padding:9px; background:#FFFFFF;
+      border:1px solid #DCE7F5; box-shadow:0 16px 36px rgba(20,35,59,.12); }
     .shot-phone img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:26px; background:#f3f7f5; }
     .shot-card figcaption { color:var(--muted); font-size:14px; margin-top:12px; }
     .dl-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-4); margin-top:32px; }
@@ -202,13 +200,13 @@ function renderDownloadPage(settings, version) {
     .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
     .disclaimer { font-size:13px; line-height:1.7; margin-bottom:14px; }
     .text-link { color:var(--cyan); font-weight:600; }
-    /* 下载页版式对齐：与首页/知识库统一容器、标题层级、卡片与间距；产品舞台光晕保留 */
+    /* 下载页版式对齐：全浅色统一容器、标题层级、白色卡片与间距 */
     body{background:#F8FAFC;color:#14233B}
     .container{width:min(100% - 40px,1160px)}
     section{padding:clamp(44px,6vw,76px) 0}
     .sec-title{color:#14233B;line-height:1.25}
     .sec-desc,.hero-lead,.version-line{color:#64748B}
-    .dl-card{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(234,242,255,.5) 52%,rgba(255,255,255,.9));color:#14233B;border:1px solid rgba(20,35,59,.10);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 24px rgba(20,35,59,.045)}
+    .dl-card{background:#FFFFFF;color:#14233B;border:1px solid #E2E8F0;border-radius:18px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .qr-card-white{box-shadow:0 8px 24px rgba(20,35,59,.10);border:1px solid #E2E8F0}
     .qr-wx-id{color:#14233B}.qr-wx-sub{color:#64748B}
     @media(max-width:600px){.container{width:min(100% - 32px,1160px)}section{padding:40px 0}}
@@ -238,7 +236,6 @@ function renderDownloadPage(settings, version) {
           <p class="version-line">安卓包由官方下载域名 <strong>live.bfjzs.com</strong> 提供，下载前请核对浏览器地址。权限与数据处理见<a class="text-link" href="/privacy">隐私政策</a>。</p>
         </div>
         <div class="hero-stage">
-          <div class="hero-aurora" aria-hidden="true"></div>
           <div class="phone-frame">
             <img src="${cloudShot}" alt="智讯云播新版直播中控界面" width="390" height="780" fetchpriority="high" />
           </div>

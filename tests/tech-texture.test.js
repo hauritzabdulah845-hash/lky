@@ -4,13 +4,13 @@ const { renderHomePage } = require('../views/home');
 const { BASE_CSS } = require('../views/design');
 const settings = { companyName:'智讯网络科技有限公司', siteTitle:'链客云', domain:'example.com', protocol:'https', wechatId:'WX1', wechatName:'链客云光哥', qrUrl:'/q.jpg', communityApp:'享脉', afternoonClass:'下午', eveningClass:'晚间', founderName:'链客云光哥', founderBio:'简介', customAnalyticsScript:'' };
 
-test('玻璃卡片：渐变描边+内高光，小屏关 backdrop 保流畅', () => {
-  assert.ok(BASE_CSS.includes('backdrop-filter: blur(8px) saturate(140%)'));
-  assert.ok(BASE_CSS.includes('inset 0 1px 0 rgba(255,255,255,0.9)'));
-  assert.ok(BASE_CSS.includes('@media (max-width: 900px)') && BASE_CSS.includes('backdrop-filter: none'));
+test('全浅色卡片：白色底+浅描边+克制阴影，无玻璃模糊', () => {
+  assert.ok(BASE_CSS.includes('background: #FFFFFF;'));
+  assert.ok(BASE_CSS.includes('box-shadow: 0 8px 24px rgba(20,35,59,0.05)'));
+  assert.ok(!BASE_CSS.includes('backdrop-filter'));
 });
 
-test('明暗交替：创始人与方法论为浅色段，署名链客云光哥', () => {
+test('全浅色段落：创始人与方法论为浅色段，署名链客云光哥', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('founder-strip section-light'));
   assert.ok(h.includes('id="methodology" class="section-light'));

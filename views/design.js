@@ -96,20 +96,20 @@ const BASE_CSS = `
   /* 导航 */
   .nav {
     position: sticky; top: 0; z-index: 40;
-    backdrop-filter: blur(14px);
-    background: rgba(255, 255, 255, 0.92);
+    background: #FFFFFF;
     border-bottom: 1px solid var(--border);
   }
   .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: var(--sp-3); }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 15px; letter-spacing: .2px; }
   .brand-dot {
     width: 10px; height: 10px; border-radius: 50%; flex: none;
-    background: var(--grad-accent); box-shadow: 0 0 12px var(--cyan);
+    background: var(--brand);
   }
 
   .nav-links { display:flex; align-items:center; gap:20px; font-size:15px; color:var(--muted); }
   .nav-links a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; }
-  .nav-links a:hover, .nav-links a[aria-current="page"] { color:var(--text); }
+  .nav-links a:hover { color:var(--text); }
+  .nav-links a[aria-current="page"] { color:var(--brand); font-weight:700; box-shadow:inset 0 -2px 0 var(--brand); }
   .nav-actions { display:flex; align-items:center; gap:10px; flex:none; }
   .menu-btn { display:none; width:44px; height:44px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elev); color:var(--text); cursor:pointer; }
   .menu-btn svg { width:22px; height:22px; }
@@ -117,6 +117,7 @@ const BASE_CSS = `
   .mobile-nav.open { display:grid; }
   .mobile-nav a { display:flex; align-items:center; min-height:48px; border-bottom:1px solid rgba(20,35,59,.08); color:var(--text-3); }
   .mobile-nav a:last-child { border-bottom:0; }
+  .mobile-nav a[aria-current="page"] { color:var(--brand); font-weight:700; background:var(--brand-soft); }
   footer { border-top:1px solid var(--border); padding:28px 0; margin-top:32px; font-size:14px; color:var(--muted); }
   .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
   .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
@@ -166,17 +167,12 @@ const BASE_CSS = `
   .eye-btn[aria-pressed="true"] { opacity: 1; color: var(--cyan); }
 
   /* 卡片 / 徽章 / 表格 */
-  /* 玻璃卡片：渐变底 + 顶部内高光 + 细描边；小屏关 backdrop 滤镜保低端机流畅 */
+  /* 全浅色卡片：白色底 + 浅描边 + 克制阴影 */
   .card {
-    background: linear-gradient(160deg, rgba(255,255,255,0.92), rgba(234,242,255,0.55) 46%, rgba(255,255,255,0.88));
-    border: 1px solid rgba(20,35,59,0.10);
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     border-radius: var(--radius); padding: var(--sp-5);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 34px rgba(20,35,59,0.07);
-    backdrop-filter: blur(8px) saturate(140%);
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
-  }
-  @media (max-width: 900px) {
-    .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    box-shadow: 0 8px 24px rgba(20,35,59,0.05);
   }
   .tag-pill {
     display: inline-block; align-self: flex-start;
@@ -191,7 +187,7 @@ const BASE_CSS = `
   th { color: var(--muted); font-weight: 600; }
   .toast {
     position: fixed; top: 18px; z-index: 100;
-    background: #14233B; color: #FFFFFF; font-weight: 700; font-size: 13.5px;
+    background: #2563EB; color: #FFFFFF; font-weight: 700; font-size: 13.5px;
     padding: 10px 18px; border-radius: var(--radius-pill); display: none;
     box-shadow: 0 8px 24px rgba(20, 35, 59, 0.22);
   }
@@ -228,7 +224,7 @@ function icon(name, cls = 'icon') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
-// 404 页：与全站浅色令牌 + 舞台光晕对齐（此前是裸 HTML）
+// 404 页：与全站全浅色令牌对齐
 function renderNotFoundPage(message = '页面未找到') {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -238,10 +234,9 @@ function renderNotFoundPage(message = '页面未找到') {
   <title>404 ${message}</title>
   <style>${BASE_CSS}
     body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--sp-5);
-      background: radial-gradient(800px 420px at 15% 0%, rgba(37,99,235,0.10), transparent 60%), var(--bg); }
+      background: var(--bg); }
     .not-found { text-align: center; max-width: 440px; }
-    .not-found .code { font-size: 72px; font-weight: 800; letter-spacing: -0.03em;
-      background: var(--grad-accent); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .not-found .code { font-size: 72px; font-weight: 800; letter-spacing: -0.03em; color:#2563EB; }
     .not-found h1 { font-size: 22px; margin: var(--sp-2) 0; }
     .not-found p { color: var(--muted); margin-bottom: var(--sp-5); }
   </style>

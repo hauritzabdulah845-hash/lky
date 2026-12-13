@@ -19,18 +19,18 @@ test('共享令牌：底色/深海蓝/品牌蓝/浅蓝/次级蓝统一，绿琥�
   assert.match(css, /--amber: #D97706/);
 });
 
-test('玻璃卡片与导航保留科炫材质，不压成全平浅色', () => {
+test('全浅色卡片与导航：白色卡片+克制阴影，无玻璃/模糊材质', () => {
   const css = read('views/design.js');
-  assert.match(css, /\.card \{[^}]*linear-gradient\(160deg, rgba\(255,255,255,0\.92\)/);
-  assert.match(css, /backdrop-filter: blur\(8px\) saturate\(140%\)/);
-  assert.match(css, /\.nav \{[^}]*backdrop-filter: blur\(14px\)/);
+  assert.match(css, /\.card \{\s*background: #FFFFFF;/);
+  assert.doesNotMatch(css, /backdrop-filter/);
+  assert.match(css, /\.nav \{[^}]*background: #FFFFFF;/);
   assert.match(css, /\.tag-pill \{[^}]*color: #2563EB; background: #EAF2FF/);
 });
 
-test('首页保留深海蓝 Hero 舞台与极光，内容段跟随浅色令牌', () => {
+test('首页全浅色首屏：浅底+深海蓝标题，无深色舞台/极光/光晕', () => {
   const css = read('views/home.js');
-  assert.match(css, /\.hero \{[^}]*linear-gradient\(180deg, #14233B, #0F1D33\)/);
-  assert.match(css, /\.hero-aurora \{[^}]*conic-gradient\(from 210deg/);
+  assert.match(css, /\.hero \{[^}]*linear-gradient\(180deg, #F8FAFC 0%, #EAF2FF 100%\)/);
+  assert.doesNotMatch(css, /hero-aurora|hero-orb|#0F1D33|conic-gradient/);
   assert.match(css, /\.section-light \{ background:linear-gradient\(180deg,#F8FAFC,#EAF2FF\)/);
   assert.match(css, /\.modal \{\s*background: #FFFFFF; color: #14233B/);
 });
@@ -38,21 +38,21 @@ test('首页保留深海蓝 Hero 舞台与极光，内容段跟随浅色令牌',
 test('课程页：容器/主视觉/卡片/状态标签与共享主题一致，媒体画面保留深色', () => {
   const css = read('views/course.js');
   assert.match(css, /\.course-main\{width:min\(100% - 40px, 1040px\)/);
-  assert.match(css, /\.course-hero,\.detail-hero\{background:radial-gradient/);
+  assert.match(css, /\.course-hero,\.detail-hero\{background:linear-gradient\(180deg,#F8FAFC,#EAF2FF\)/);
   assert.match(css, /\.course-card,\.continue-card,\.stage-card,\.player-card/);
   assert.match(css, /\.status-live\{background:#E8F7EF;color:#167447\}/);
   assert.match(css, /\.status-soon\{background:#FFF5DB;color:#946200\}/);
-  assert.match(css, /\.stage-wrap\{[^}]*background:#0a101d/);
+  assert.match(css, /\.stage-wrap\{[^}]*background:#FFFFFF/);
   assert.match(css, /\.lightbox\{[^}]*background:rgba\(2,6,16,\.94\)/);
 });
 
-test('下载页：容器/标题/下载卡片/二维码区统一，手机舞台保留', () => {
+test('下载页：全浅色容器/标题/白色下载卡片/浅色手机框', () => {
   const css = read('views/download.js');
   assert.match(css, /\.container\{width:min\(100% - 40px,1160px\)\}/);
-  assert.match(css, /\.dl-card\{background:linear-gradient/);
+  assert.match(css, /\.dl-card\{background:#FFFFFF/);
   assert.match(css, /\.qr-wx-id\{color:#14233B\}/);
-  assert.match(css, /\.hero-aurora \{[^}]*rgba\(37,99,235,0\.20\)/);
-  assert.match(css, /\.phone-frame \{[^}]*linear-gradient\(160deg,#1e293b,#0b1120\)/);
+  assert.doesNotMatch(css, /hero-aurora|#0b1120|#1e293b/);
+  assert.match(css, /\.phone-frame \{[^}]*background:#FFFFFF/);
 });
 
 test('知识库与隐私页标题/正文对齐深海蓝，CTA 用浅蓝', () => {
@@ -79,6 +79,6 @@ test('旧深色底与旧青色强调色无残留（媒体画面除外）', () =>
     'views/download.js', 'views/admin.js', 'views/chrome.js'];
   for (const f of files) {
     const css = read(f);
-    assert.doesNotMatch(css, /#38bdf8|#7dd3fc|56,\s?189,\s?248|#0284c7|#0369a1|#05070d|#0c111d|#0d1322|#11192c|#070b14/i, f);
+    assert.doesNotMatch(css, /#38bdf8|#7dd3fc|56,\s?189,\s?248|#0284c7|#0369a1|#05070d|#0c111d|#0d1322|#11192c|#070b14|#0b1120|#0b141c|#0a101d|#0F1D33|hero-aurora|hero-orb|backdrop-filter/i, f);
   }
 });

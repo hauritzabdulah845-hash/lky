@@ -6,7 +6,7 @@ const { ARTICLE_CATEGORIES, canonicalCategory, getArticleCover, renderArticleCov
 
 const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
   body {
-    background:radial-gradient(800px 420px at 15% 0%,rgba(37,99,235,0.08),transparent 60%),var(--bg);
+    background:var(--bg);
     line-height:1.8;
   }
   .nav-inner { min-height:60px; padding-top:8px; padding-bottom:8px; }

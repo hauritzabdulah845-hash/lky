@@ -20,7 +20,7 @@ const articles = [
 test('首页围绕免费学习、产品体验和销售服务闭环展开', () => {
   const h = renderHomePage(settings, articles);
   for (const k of [
-    'hero-orb', '不出门，不开口，', '把产品卖爆', '免费学习', '申请产品体验', 'hero-stage', '/public/shots/live-control.svg',
+    '不出门，不开口，', '把产品卖爆', '免费学习', '申请产品体验', 'hero-stage', '/public/shots/live-control.svg',
     'id="journey"', 'id="learning"', 'id="experience"', 'id="tools"', 'id="classes"',
     '持续服务', '不代表销量或收入保证', 'class="disclaimer"',
     '第 1 步', '第 2 步', '第 3 步', '第 4 步',
