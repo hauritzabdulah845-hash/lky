@@ -55,7 +55,7 @@ test('首页弱化产品、保留创始人信任复盘', () => {
   assert.ok(h.includes('id="trust"'));
   assert.ok(h.includes('39箱货的教训'));
   assert.ok(h.includes('脱敏复盘'));
-  assert.ok(h.includes('链客云学习群') && !h.includes('享脉学习群'));
+  assert.ok(h.includes('享脉学习群'), '享脉为用户确认的真实学习群名称');
 });
 
 test('PR B 页脚主体信息：公司常显，地址/备案配置后才显', () => {

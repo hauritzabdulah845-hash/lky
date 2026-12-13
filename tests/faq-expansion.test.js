@@ -39,5 +39,5 @@ test('GEO 同步：llms/sitemap 含产品 FAQ 文章，首页 JSON-LD 同步方�
   assert.ok(geo.generateLlmsTxt(settings, CONTENT_ARTICLES).includes('/insights/product-usage-faq'));
   assert.ok(geo.generateSitemapXml(settings, CONTENT_ARTICLES).includes('/insights/product-usage-faq'));
   const ld = geo.buildHomeJsonLd(settings);
-  for (const q of ['免费学习真的免费吗', '添加微信后会直接进群吗', '链客云学习群', '是否必须参与后续商业合作']) assert.ok(ld.includes(q), q);
+  for (const q of ['免费学习真的免费吗', '添加微信后会直接进群吗', '享脉学习群', '是否必须参与后续商业合作']) assert.ok(ld.includes(q), q);
 });

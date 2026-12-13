@@ -24,10 +24,10 @@ test('首页方法型漏斗顺序：首屏→痛点→免费学习→流程→�
 
 test('转化流程与 CTA 统一，弹窗说明不会自动进群', () => {
   const h = renderHomePage(settings, []);
-  for (const k of ['添加老师微信', '老师一对一沟通', '自愿邀请进入链客云学习群', '免费学习与持续带教',
+  for (const k of ['添加老师微信', '老师一对一沟通', '自愿邀请进入享脉学习群', '免费学习与持续带教',
     '领取学习指引', '备注“免费学习”', '不会自动进群', '不需要立即作出合作决定',
-    '征得你同意后再邀请进链客云学习群']) assert.ok(h.includes(k), k);
-  assert.ok(!h.includes('享脉'));
+    '征得你同意后再邀请进享脉学习群']) assert.ok(h.includes(k), k);
+  assert.ok(h.includes('享脉学习群'), '享脉为用户确认的真实学习群名称');
   assert.ok(h.includes('链客云光哥'));
 });
 

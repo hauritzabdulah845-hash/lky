@@ -398,7 +398,7 @@ function renderHomePage(settings, articles) {
         <div class="journey-grid journey-four">
           <article class="card journey-step"><div class="step-index">STEP 01</div><h3>添加老师微信</h3><p>扫码后添加老师，备注“免费学习”，领取入门学习指引。</p></article>
           <article class="card journey-step"><div class="step-index">STEP 02</div><h3>老师一对一沟通</h3><p>由链客云光哥先了解你的基础、关注点和想解决的问题，再说明适合的学习内容。</p></article>
-          <article class="card journey-step"><div class="step-index">STEP 03</div><h3>自愿邀请进入链客云学习群</h3><p>如果你愿意继续系统学习，老师再介绍链客云学习群，并征得你的同意后邀请加入。</p></article>
+          <article class="card journey-step"><div class="step-index">STEP 03</div><h3>自愿邀请进入享脉学习群</h3><p>如果你愿意继续系统学习，老师再介绍享脉学习群，并征得你的同意后邀请加入。</p></article>
           <article class="card journey-step"><div class="step-index">STEP 04</div><h3>免费学习与持续带教</h3><p>通过课程、实操练习、集中答疑和经验交流，逐步学习并解决实际问题。</p></article>
         </div>
         <p class="journey-assurance">你可以只了解方法，也可以按自己的节奏学习；是否加入社群、是否了解后续合作，均由你自主决定。</p>
@@ -443,7 +443,7 @@ function renderHomePage(settings, articles) {
         <div class="sec-head centered-head"><div class="sec-kicker">常见问题</div><h2 class="sec-title">你可能还想了解这些</h2></div>
         <div class="faq-list">
           <details class="faq-item"><summary>免费学习真的免费吗？</summary><p>入门方法学习与约定范围内的教学由团队免费提供。若后续涉及其他服务、工具或商业合作，会另行说明具体内容和可能产生的费用，由你自行判断。</p></details>
-          <details class="faq-item"><summary>添加微信后会直接进群吗？</summary><p>不会。先由老师一对一了解你的情况，说明学习内容；只有在你愿意的情况下，老师才会邀请你加入链客云学习群。</p></details>
+          <details class="faq-item"><summary>添加微信后会直接进群吗？</summary><p>不会。先由老师一对一了解你的情况，说明学习内容；只有在你愿意的情况下，老师才会邀请你加入享脉学习群。</p></details>
           <details class="faq-item"><summary>我没有销售经验，可以学吗？</summary><p>可以从基础内容开始。学习会从客户梳理、需求沟通、内容表达和服务流程等基础动作入手，不要求你一开始就能独立讲解。</p></details>
           <details class="faq-item"><summary>“不开口”是不是完全不用沟通？</summary><p>不是。它强调减少重复讲解和个人硬推销，通过标准内容、专业讲解与团队协作提高效率。真实需求沟通和客户服务仍然需要有人负责。</p></details>
           <details class="faq-item"><summary>加入学习群后要做什么？</summary><p>按照自己的时间参加课程、阅读资料、练习基础动作，有问题可以在约定的学习渠道提问。是否继续参与由你自主决定。</p></details>
@@ -455,7 +455,7 @@ function renderHomePage(settings, articles) {
     <section class="final-cta-section">
       <div class="container">
         <div class="qr-section qr-section-clean">
-          <div><div class="sec-kicker">从一次真实沟通开始</div><h2 class="sec-title">想学这套方法？<br />先添加老师微信</h2><p class="sec-desc">添加后备注“免费学习”。老师会先与你一对一沟通，了解你的情况并发送学习指引；如果你愿意继续，再邀请你进入链客云学习群。</p><div class="hero-ctas"><button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button><button class="btn btn-ghost" onclick="copyWechat()">复制微信号：${wx}</button></div><p class="qr-small-note">不会自动进群，不需要立即作出合作决定。</p></div>
+          <div><div class="sec-kicker">从一次真实沟通开始</div><h2 class="sec-title">想学这套方法？<br />先添加老师微信</h2><p class="sec-desc">添加后备注“免费学习”。老师会先与你一对一沟通，了解你的情况并发送学习指引；如果你愿意继续，再邀请你进入享脉学习群。</p><div class="hero-ctas"><button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button><button class="btn btn-ghost" onclick="copyWechat()">复制微信号：${wx}</button></div><p class="qr-small-note">不会自动进群，不需要立即作出合作决定。</p></div>
           <div class="qr-card-white"><img src="${qrUrl}" alt="${wxName} 微信个人二维码" width="888" height="1131" loading="lazy" /><div class="qr-wx-id">${wxName}</div><div class="qr-wx-sub">微信扫码添加老师</div></div>
         </div>
       </div>
@@ -475,7 +475,7 @@ function renderHomePage(settings, articles) {
       <button class="modal-close" onclick="closeQrModal()" aria-label="关闭弹窗">×</button>
       <div class="tag-pill" style="margin:0 auto 10px;">免费学习 · 一对一沟通</div>
       <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加老师微信，领取免费学习指引</h3>
-      <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。老师会先一对一沟通，征得你同意后再邀请进链客云学习群。</p>
+      <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。老师会先一对一沟通，征得你同意后再邀请进享脉学习群。</p>
       <div class="qr-card-white" style="margin-bottom:14px;">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
         <div class="qr-wx-id">${wxName} · ${wx}</div>
