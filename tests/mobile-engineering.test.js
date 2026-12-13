@@ -9,12 +9,12 @@ const store = require('../lib/store');
 
 function settings() { return { ...store.getSettings(), siteTitle: '链客云', companyName: '智讯网络科技有限公司', wechatId: 'wx', wechatName: '链客云光哥' }; }
 
-test('PR C 移动端导航：汉堡菜单可达知识库/工具/FAQ', () => {
+test('PR C 移动端导航：汉堡菜单可达方法/学习/知识库/FAQ', () => {
   const h = renderHomePage(settings(), []);
   assert.ok(h.includes('id="menuBtn"'));
   assert.ok(h.includes('aria-expanded="false"'));
   assert.ok(h.includes('id="mobileNav"'));
-  for (const href of ['href="/insights"', 'href="#tools"', 'href="#faq"', 'href="#product"']) assert.ok(h.includes(href), href);
+  for (const href of ['href="/insights"', 'href="#method"', 'href="#learning"', 'href="#journey"', 'href="#faq"']) assert.ok(h.includes(href), href);
   assert.ok(h.includes('function toggleMenu()'));
 });
 

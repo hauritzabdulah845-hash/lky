@@ -19,30 +19,32 @@ test('首页创始人信任条：履历一句 + 自述/39箱入口', () => {
   assert.ok(h.includes('/insights/39-boxes-lesson-private-domain'));
 });
 
-test('私域四环合并进四步路径，不再单独堆卡', () => {
+test('方法型漏斗：痛点→免费学习→学习流程四步', () => {
   const h = renderHomePage(settings, articles);
-  for (const k of ['私域、社群、AI名片和线上会议', 'id="private-domain"']) {
+  for (const k of ['id="method"', 'id="learning"', 'id="journey"', '添加老师微信', '老师一对一沟通', '链客云学习群', '免费学习与持续带教']) {
     assert.ok(h.includes(k), k);
   }
+  assert.ok(h.indexOf('id="method"') < h.indexOf('id="learning"'));
+  assert.ok(h.indexOf('id="learning"') < h.indexOf('id="journey"'));
 });
 
 test('方法论与知识库合并，首页最多展示3篇', () => {
   const h = renderHomePage(settings, articles);
-  assert.ok(h.includes('id="methodology"') && h.includes('先把经营想清楚'));
-  assert.ok(h.includes('id="insights"'));
-  assert.equal((h.match(/insight-card/g) || []).length, 3);
-  for (const slug of ['39-boxes-lesson-private-domain', 'private-domain-1-0-2-0', 'product-usage-faq']) {
+  assert.ok(h.includes('id="methodology"') && h.includes('先理解方法，再开始练习'));
+  assert.equal((h.match(/class="card insight-card/g) || []).length, 3);
+  for (const slug of ['39-boxes-lesson-private-domain', 'private-domain-1-0-2-0', 'four-dimensions-good-business']) {
     assert.ok(h.includes(`/insights/${slug}`), slug);
   }
   assert.ok(h.includes('href="/insights"'));
 });
 
-test('新人FAQ五问可见且同步FAQ Schema，口径合规', () => {
+test('方法型FAQ可见且同步FAQ Schema，口径合规', () => {
   const h = renderHomePage(settings, articles);
-  for (const q of ['我微信好友不多，能开始吗？', '需要囤货吗？', '要不要出门跑市场、开口推销？', 'AI名片是什么？', '新人第一步应该做什么？']) {
+  for (const q of ['免费学习真的免费吗？', '添加微信后会直接进群吗？', '我没有销售经验，可以学吗？', '加入学习群后要做什么？', '是否必须参与后续商业合作？']) {
     assert.ok(h.includes(q), q);
   }
-  assert.ok(h.includes('微信好友不多，能开始做链客云私域吗？')); // JSON-LD
+  assert.ok(h.includes('链客云学习群')); // JSON-LD 同步
+  assert.ok(!h.includes('享脉学习群') && !h.includes('享脉群'));
   for (const banned of ['鼎赢', '联盟私域', '85%', '420元', '保证赚钱']) {
     assert.ok(!h.includes(banned), banned);
   }

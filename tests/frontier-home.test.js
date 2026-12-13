@@ -17,13 +17,14 @@ const articles = [
   { slug: 'c', title: '丙文', summary: 's', category: 'GEO', status: 'draft', content: '# 丙', faqs: [] }
 ];
 
-test('首页围绕免费学习、产品体验和销售服务闭环展开', () => {
+test('首页围绕方法型获客漏斗展开，产品弱化', () => {
   const h = renderHomePage(settings, articles);
   for (const k of [
-    '不出门，不开口，', '把产品卖爆', '免费学习', '申请产品体验', 'hero-stage', '/public/shots/live-control.svg',
-    'id="journey"', 'id="learning"', 'id="experience"', 'id="tools"', 'id="classes"',
-    '持续服务', '不代表销量或收入保证', 'class="disclaimer"',
-    '第 1 步', '第 2 步', '第 3 步', '第 4 步',
+    '不出门，不开口，', '把产品卖爆的方法', '添加老师微信', '领取学习指引', 'hero-visual',
+    'AI 辅助分析与内容', '内容连接客户', '私域沟通与学习', '持续服务与复盘',
+    'id="method"', 'id="learning"', 'id="journey"', 'id="methodology"', 'id="faq"',
+    '不会自动进群', '不代表销量或收入保证', 'class="disclaimer"',
+    'STEP 01', 'STEP 02', 'STEP 03', 'STEP 04',
     'IntersectionObserver', 'prefers-reduced-motion', 'reveal'
   ]) assert.ok(h.includes(k), k);
   for (const outdatedClaim of ['AI公域获客 ×', '180ms', '稳赚不赔', '自动导流回复', '预约今日公开课']) {
@@ -35,12 +36,12 @@ test('首页围绕免费学习、产品体验和销售服务闭环展开', () =>
   for (const target of targets) assert.ok(ids.includes(target), `锚点 #${target} 有对应内容`);
 });
 
-test('截图位可配置：留空用默认真实图、填入展示', () => {
+test('首页首屏流程卡替代产品截图，弱化产品展示', () => {
   const d = renderHomePage(settings, articles);
   assert.ok(!d.includes('shot-placeholder'));
-  assert.ok(d.includes('/public/shots/script-rewrite.svg'));
-  const h = renderHomePage({ ...settings, heroScreenshotUrl: '/public/uploads/p.png' }, articles);
-  assert.ok(h.includes('/public/uploads/p.png'));
+  assert.ok(d.includes('hero-visual') && d.includes('visual-flow'));
+  assert.ok(!d.includes('/public/shots/script-rewrite.svg'));
+  assert.ok(!d.includes('四籽油') && !d.includes('申请产品体验'));
 });
 
 test('文章页 TOC 锚点与标题 id 一致、进度条、上下篇跳过草稿', () => {

@@ -49,16 +49,13 @@ test('PR1 创始人信任条用选定客厅站立照（4:5、宽高防 CLS、后
   assert.ok(custom.includes('src="/custom-founder.jpg"'));
 });
 
-test('PR1 产品提前讲清四籽油/极睡与信任复盘', () => {
+test('首页弱化产品、保留创始人信任复盘', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('id="product"'));
-  for (const k of ['四籽油', '极睡', '286 元/瓶', '220 元/瓶', '190 元/瓶', '160 元/瓶', '适合谁', '体验规则', '购买后一个月内可申请退货', '食品不能代替药品']) assert.ok(h.includes(k), k);
-  assert.ok(h.indexOf('id="product"') < h.indexOf('id="journey"'), '产品应在四步路径之前');
+  for (const k of ['四籽油', '极睡', '286 元/瓶', '申请产品体验', 'id="product"']) assert.ok(!h.includes(k), k);
   assert.ok(h.includes('id="trust"'));
   assert.ok(h.includes('39箱货的教训'));
   assert.ok(h.includes('脱敏复盘'));
-  const custom = renderHomePage({ ...settings, productName: '示例产品', productIntro: '示例介绍' }, []);
-  assert.ok(custom.includes('示例产品') && custom.includes('示例介绍'));
+  assert.ok(h.includes('链客云学习群') && !h.includes('享脉学习群'));
 });
 
 test('PR B 页脚主体信息：公司常显，地址/备案配置后才显', () => {

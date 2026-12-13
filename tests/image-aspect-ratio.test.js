@@ -11,11 +11,11 @@ test('图片防变形：全局 img 保持比例', () => {
   assert.ok(BASE_CSS.includes('img { max-width: 100%; height: auto; display: block; }'));
 });
 
-test('图片防变形：Hero 与工具截图 contain 不裁字不拉伸', () => {
+test('图片防变形：首页流程卡无产品截图，文章封面与二维码保比例', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('.phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top;'));
-  assert.ok(h.includes('.shot-frame img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:contain;'));
-  assert.ok(h.includes('width="390" height="780"'));
+  assert.ok(h.includes('hero-visual'));
+  assert.ok(!h.includes('phone-frame'));
+  assert.ok(h.includes('width="888" height="1131"'));
 });
 
 test('图片防变形：创始人照片顶部对齐、二维码原比例', () => {

@@ -79,7 +79,7 @@ test('首页、下载页、文章页关键转化事件齐全', () => {
   const articles = [article('39-boxes-lesson-private-domain', '创始人与方法论')];
   const home = renderHomePage(settings, articles);
   assert.ok(home.includes("track('cta_click', topic)"));
-  assert.ok(home.includes('data-track="trial_click"'));
+  assert.ok(home.includes('data-track-label="Hero添加老师微信"'));
   assert.ok(home.includes('data-track="article_click"'));
   assert.ok(home.includes('article-cover'));
   const download = renderDownloadPage(settings, { ok: true, versionName: '1.0.0', apkUrl: 'https://live.bfjzs.com/download/a.apk', officialUrl: 'https://live.bfjzs.com/download' });

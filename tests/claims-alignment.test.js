@@ -44,7 +44,7 @@ test('PR2 谨慎口径齐全：平台接入方式、本地规则改写、人工�
   const home = renderHomePage(settings, articles);
   const download = renderDownloadPage(settings, null);
   const llms = geo.generateLlmsTxt(settings, articles);
-  for (const text of [home, download, llms]) {
+  for (const text of [download, llms]) {
     assert.ok(text.includes('抖音填直播链接'), '抖音接入方式');
     assert.ok(text.includes('B站贴'), 'B站接入方式');
     assert.ok(text.includes('快手') && text.includes('电脑伴侣'), '快手接入方式');
@@ -52,8 +52,8 @@ test('PR2 谨慎口径齐全：平台接入方式、本地规则改写、人工�
   }
   assert.ok(download.includes('不承诺所有平台都自动接通'));
   assert.ok(download.includes('不把本地规则冒充云端语义改写'));
-  assert.ok(home.includes('AI 内容辅助'));
-  assert.ok(home.includes('发布前由负责人核对'));
+  assert.ok(home.includes('AI 辅助分析与内容'));
+  assert.ok(home.includes('事实核验、沟通判断和服务责任仍由人承担'));
   assert.ok(llms.includes('事实、表达和发布由负责人核对'));
 });
 
@@ -62,8 +62,9 @@ test('PR2 图文一致：话术改写截图不再标成 AI 员工界面', () => 
   assert.ok(admin.includes('智讯云播话术改写界面图 URL'));
   assert.ok(!admin.includes('AI 员工界面图'));
   const home = renderHomePage(settings, articles);
-  assert.ok(home.includes('alt="智讯云播话术改写界面"'));
-  assert.ok(home.includes('智讯云播 · AI 直播助播'));
+  assert.ok(!home.includes('智讯云播话术改写界面'), '首页弱化产品，不展示工具截图');
+  const visible = home.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  assert.ok(!visible.includes('四籽油') && !visible.includes('极睡'), '首页可见内容不展示具体产品');
 });
 
 test('PR2 旧站文章定向迁移：种子过头口径修正，后台新文章与种子其他编辑保留', () => {

@@ -298,7 +298,7 @@ function pageShell(settings, { title, description, canonicalPath, jsonLd, bodyHt
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  ${renderSiteHeader(settings, { current: 'course', actionHtml: '<a class="btn btn-primary" href="/#classes">免费学习</a>' })}
+  ${renderSiteHeader(settings, { current: 'course', actionHtml: '<a class="btn btn-primary" href="/#learning">免费学习</a>' })}
   <main id="main-content" tabindex="-1" class="container course-main">
 ${bodyHtml}
   </main>
@@ -409,7 +409,7 @@ function renderCoursePage(settings, courses) {
       <h2 class="outline-head">听完之后，下一步怎么走</h2>
       <p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
       <div class="row mt-4">
-        <a class="btn btn-primary" href="/#classes" data-track="cta_click" data-track-label="音频课程页免费学习">免费学习</a>
+        <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="音频课程页免费学习">免费学习</a>
         <a class="btn" href="/insights" data-track="article_click" data-track-label="音频课程页知识库">看实操知识库</a>
       </div>
     </section>
@@ -656,7 +656,7 @@ function renderCourseDetailPage(settings, course, courses) {
            <a class="btn" href="/course">课程列表</a></div>`
         : `<p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
            <div class="row mt-4">
-             <a class="btn btn-primary" href="/#classes" data-track="cta_click" data-track-label="音频课详情页免费学习">免费学习</a>
+             <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="音频课详情页免费学习">免费学习</a>
              <a class="btn" href="/course">课程列表</a>
            </div>`}
     </section>

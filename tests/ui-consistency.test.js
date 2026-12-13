@@ -29,7 +29,7 @@ test('全浅色卡片与导航：白色卡片+克制阴影，无玻璃/模糊材
 
 test('首页全浅色首屏：浅底+深海蓝标题，无深色舞台/极光/光晕', () => {
   const css = read('views/home.js');
-  assert.match(css, /\.hero \{[^}]*linear-gradient\(180deg, #F8FAFC 0%, #EAF2FF 100%\)/);
+  assert.match(css, /\.hero-clean \{[^}]*background:linear-gradient\(180deg,#F8FAFC 0%,#F8FAFC 72%,#fff 100%\)/);
   assert.doesNotMatch(css, /hero-aurora|hero-orb|#0F1D33|conic-gradient/);
   assert.match(css, /\.section-light \{ background:linear-gradient\(180deg,#F8FAFC,#EAF2FF\)/);
   assert.match(css, /\.modal \{\s*background: #FFFFFF; color: #14233B/);

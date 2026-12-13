@@ -23,7 +23,7 @@ test('详情页：先说结论、相关文章、CTA统一口径', () => {
   assert.ok(!html.includes('AI 核心结论摘要'));
   assert.ok(html.includes('接着读'));
   assert.ok(html.includes('免费学习'));
-  assert.ok(html.includes('申请产品体验'));
+  assert.ok(html.includes('添加老师微信，免费学习'));
   assert.ok(!html.includes('14:00-16:00'));
   assert.ok(!html.includes('健康管理关注清单'));
 });

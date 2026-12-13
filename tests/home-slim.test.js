@@ -12,23 +12,21 @@ const settings = {
 test('PR A 首页瘦身：删 STEP 面板、proof-strip、占位与示意控制台', () => {
   const h = renderHomePage(settings, []);
   for (const gone of ['proof-strip', 'topo-node', 'shot-placeholder', '示意', '占位',
-    '可在后台设置', 'id="cloud-live"', 'id="ai-staff"', 'flow-note', 'hero-note',
+    '可在后台设置', 'id="cloud-live"', 'id="ai-staff"', 'flow-note',
     "openQrModal('服务答疑')"]) {
     assert.ok(!h.includes(gone), gone);
   }
-  // 四步只在 journey 出现一次
-  assert.equal((h.match(/第 1 步/g) || []).length, 1);
+  assert.equal((h.match(/STEP 01/g) || []).length, 1);
   assert.ok(h.includes('id="journey"'));
 });
 
-test('PR A Hero 用真实界面大图，CTA 收敛为两个动作', () => {
+test('Hero 流程卡 + CTA 统一添加老师微信/领取学习指引', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('hero-stage'));
-  assert.ok(h.includes('/public/shots/live-control.svg'));
-  const primary = (h.match(/btn btn-primary" onclick="openQrModal\('免费学习'\)">免费学习</g) || []).length;
-  const secondary = (h.match(/class="btn" onclick="openQrModal\('产品体验'\)">申请产品体验</g) || []).length;
-  assert.ok(primary >= 2 && primary <= 4, `主 CTA ${primary} 处（导航/Hero/底部/移动栏）`);
-  assert.ok(secondary >= 2 && secondary <= 3, `次 CTA ${secondary} 处`);
+  assert.ok(h.includes('hero-visual'));
+  assert.ok(!h.includes('/public/shots/live-control.svg'), '首页弱化产品截图');
+  const primary = (h.match(/openQrModal\('免费学习'\)/g) || []).length;
+  assert.ok(primary >= 4, `主 CTA ${primary} 处`);
+  assert.ok(!h.includes("openQrModal('产品体验')"), '无产品体验入口');
   for (const old of ['免费开始学习', '申请免费领产品', '咨询学习安排', '免费领取学习资料', '申请体验产品']) {
     assert.ok(!h.includes(old), old);
   }

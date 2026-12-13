@@ -13,22 +13,22 @@ test('全浅色卡片：白色底+浅描边+克制阴影，无玻璃模糊', () 
 test('全浅色段落：创始人与方法论为浅色段，署名链客云光哥', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('founder-strip section-light'));
-  assert.ok(h.includes('id="methodology" class="section-light'));
+  assert.ok(h.includes('id="methodology" class="section-light"'));
   assert.ok(h.includes('链客云光哥'));
 });
 
 test('字阶间距与中文 kicker：58/40/28/20、英文 kicker 清零', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('clamp(34px, 5.4vw, 58px)'));
+  assert.ok(h.includes('clamp(40px,5.2vw,62px)'));
   assert.ok(h.includes('clamp(28px, 4vw, 40px)'));
-  assert.ok(h.includes('clamp(64px, 9vw, 110px)'));
+  assert.ok(h.includes('clamp(58px,7vw,88px)'));
   for (const gone of ['LEARN · EXPERIENCE','FREE LEARNING','FOUNDER STORY','METHODOLOGY //','PRACTICAL KNOWLEDGE','START HERE']) assert.ok(!h.includes(gone), gone);
-  for (const k of ['学习 · 体验 · 服务','创始人故事','链客云方法论']) assert.ok(h.includes(k), k);
+  for (const k of ['免费学习内容','带你学习的人','持续更新的实操知识']) assert.ok(h.includes(k), k);
 });
 
-test('克制视差：桌面 rAF 节流，减动效与小屏关闭', () => {
+test('不堆动画：无视差，reveal 尊重减动效', () => {
   const h = renderHomePage(settings, []);
-  assert.ok(h.includes('data-parallax'));
-  assert.ok(h.includes('requestAnimationFrame(update)'));
-  assert.ok(h.includes("if (reduced || window.innerWidth <= 900) return;"));
+  assert.ok(!h.includes('data-parallax'));
+  assert.ok(h.includes('prefers-reduced-motion'));
+  assert.ok(h.includes('IntersectionObserver'));
 });
