@@ -208,7 +208,7 @@ function renderDownloadPage(settings, version) {
 <body>
   ${renderSiteHeader(settings, { current: 'download', actionHtml: '<a class="btn btn-primary" data-track="trial_click" data-track-label="下载页顶栏" href="#trial">联系光哥免费试用</a>' })}
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section>
       <div class="container hero-grid">
         <div>

@@ -38,7 +38,8 @@ function renderSiteHeader(settings, options = {}) {
     `<a href="${current === 'home' ? '#faq' : '/#faq'}">常见问题</a>`
   ].join('');
 
-  return `<header class="nav">
+  return `<a class="skip-link" href="#main-content">跳转到主要内容</a>
+  <header class="nav">
     <div class="container nav-inner">
       <a href="/" class="brand"><span class="brand-dot"></span><span>${escapeHtml(settings.siteTitle)}</span></a>
       <nav class="nav-links" aria-label="主导航">${links}</nav>
@@ -199,7 +200,7 @@ function renderPrivacyPage(settings) {
 </head>
 <body>
   ${renderSiteHeader(settings, { current: 'privacy' })}
-  <main class="container privacy-main">
+  <main id="main-content" tabindex="-1" class="container privacy-main">
     <div class="tag-pill mb-3">隐私政策</div>
     <h1>我们如何处理你的信息</h1>
     <p class="privacy-lead">运营主体：${escapeHtml(settings.companyName)}。生效日期：2026-12-12；最近更新：2026-12-12。本页按本站当前实际功能说明，不把没有发生的数据处理写进来。</p>

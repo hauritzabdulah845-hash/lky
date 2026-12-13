@@ -50,6 +50,15 @@ const BASE_CSS = `
   img { max-width: 100%; height: auto; display: block; }
   .mono { font-family: var(--font-mono); }
   .muted { color: var(--muted); }
+  .skip-link {
+    position: fixed; left: 16px; top: 12px; z-index: 1000;
+    transform: translateY(-160%); padding: 10px 16px; border-radius: 10px;
+    color: var(--text); background: var(--bg-elev); border: 1px solid var(--cyan);
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    font-weight: 700; text-decoration: none;
+  }
+  .skip-link:focus { transform: translateY(0); outline: 3px solid var(--cyan); outline-offset: 3px; }
+  #main-content { scroll-margin-top: 88px; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -233,7 +242,7 @@ function renderNotFoundPage(message = '页面未找到') {
   </style>
 </head>
 <body>
-  <main class="not-found">
+  <main id="main-content" tabindex="-1" class="not-found">
     <div class="code" aria-hidden="true">404</div>
     <h1>${message}</h1>
     <p>你访问的页面不存在或已被移动。</p>

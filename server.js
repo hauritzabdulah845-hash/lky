@@ -559,7 +559,7 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, 'text/plain; charset=utf-8', geo.generateRobotsTxt(settings));
     }
     if (pathname === '/sitemap.xml' && req.method === 'GET') {
-      return send(req, res, 200, 'application/xml; charset=utf-8', geo.generateSitemapXml(settings, articles));
+      return send(req, res, 200, 'application/xml; charset=utf-8', geo.generateSitemapXml(settings, articles, store.getCourses(settings)));
     }
     if (pathname === '/llms.txt' && req.method === 'GET') {
       return send(req, res, 200, 'text/plain; charset=utf-8', geo.generateLlmsTxt(settings, articles));
