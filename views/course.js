@@ -9,14 +9,6 @@ const { baseUrl, safeJsonLd } = require('../lib/geo');
 const DEFAULT_TITLE = '新人第一课：双赛道、双金矿';
 const DEFAULT_DURATION = '37:10';
 
-const OUTLINE = [
-  ['双赛道', '为什么把人工智能与大健康看作普通人值得长期关注的两个方向，以及如何结合自己的时间与预算判断。'],
-  ['双金矿', '创业者市场与微信私域：先把身边联系人关系和服务流程做清楚，再逐步拓展了解入口。'],
-  ['借力 AI 提效', '用 AI 辅助整理资料、准备内容和常见问题，减少重复讲解；重要信息仍由人工核实。'],
-  ['私域建立信任', '先免费学习、再了解产品资料与体验规则，用持续服务代替硬推。'],
-  ['持续创造价值', '不要只追逐单个产品和短期机会，要沉淀一套能长期复用的方法与服务能力。']
-];
-
 function clean(value, fallback = '') {
   const v = String(value == null ? '' : value).trim();
   return v || fallback;
@@ -193,9 +185,6 @@ const COURSE_CSS = `
     .course-intro{margin-top:28px}
     .course-intro h2,.outline-head{font-size:22px;margin-bottom:12px}
     .course-intro p{color:var(--text-3);line-height:1.9}
-    .outline-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
-    .outline-item h3{font-size:16.5px;margin:6px 0}
-    .outline-index{color:var(--cyan);font-size:12.5px;font-weight:700;letter-spacing:.04em}
     .courseware-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 18px}
     .course-next{margin-top:28px;padding:clamp(18px,3.4vw,28px)}
     .back-link{display:inline-block;margin-bottom:14px;color:var(--cyan);text-decoration:none;font-weight:600}
@@ -246,7 +235,7 @@ const COURSE_CSS = `
     .course-hero,.detail-hero{background:linear-gradient(180deg,#F8FAFC,#EAF2FF);border:1px solid #DCE7F5;border-radius:20px;color:#14233B;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-hero h1,.detail-hero h1{color:#14233B}
     .course-subtitle,.detail-intro{color:#475569}
-    .course-card,.continue-card,.stage-card,.player-card,.cover-player-card,.course-next,.coming-card,.outline-item{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
+    .course-card,.continue-card,.stage-card,.player-card,.cover-player-card,.course-next,.coming-card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-card:hover{border-color:#B8CEF0;box-shadow:0 12px 28px rgba(20,35,59,.075)}
     .course-thumb,.course-cover-wrap,.course-cover-fallback,.cover-player-fallback,.stage-placeholder{background:#EAF2FF;color:#1D4ED8}
     .status-live{background:#E8F7EF;color:#167447}
@@ -265,8 +254,7 @@ const COURSE_CSS = `
       .course-thumb{width:100%}
       .player-main{gap:14px}
       .play-btn{width:56px;height:56px}
-      .outline-grid{grid-template-columns:minmax(0,1fr)}
-      .coming-cta{justify-content:center;text-align:center}
+        .coming-cta{justify-content:center;text-align:center}
     }
 `;
 
@@ -588,15 +576,6 @@ function renderCourseDetailPage(settings, course, courses) {
       <a class="btn" href="${escapeHtml(coursewareUrl)}" target="_blank" rel="noopener" download data-track="download_click" data-track-label="课件下载：${escapeHtml(title)}">下载课件文件</a>
     </section>` : '';
 
-  const outlineHtml = course.id === 'course-xinren-diyi-ke' ? `
-      <div class="outline-grid">${OUTLINE.map(([head, body], i) => `
-        <article class="card outline-item">
-          <div class="outline-index">要点 ${i + 1}</div>
-          <h3>${escapeHtml(head)}</h3>
-          <p class="muted">${escapeHtml(body)}</p>
-        </article>`).join('')}
-      </div>` : '';
-
   const clientData = JSON.stringify({
     courseId: course.id,
     title,
@@ -626,7 +605,6 @@ function renderCourseDetailPage(settings, course, courses) {
     ${stageHtml}
     ${playerHtml}
     ${coursewareHtml}
-    ${outlineHtml ? `<section class="course-intro"><h2>这一课讲什么</h2>${outlineHtml}</section>` : ''}
 
     <section class="card course-next">
       <h2 class="outline-head">${next ? '下一节' : '听完之后，下一步怎么走'}</h2>

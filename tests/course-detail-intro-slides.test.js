@@ -56,3 +56,13 @@ test('PPT 前台只显示当前页，不内嵌全部页图', () => {
   assert.ok(html.includes('同步跟随：开'), '同步跟随开关保留');
   assert.ok(html.includes('下载课件文件'), '课件原文件下载保留');
 });
+
+test('详情页不再展示「这一课讲什么」板块（种子第一课也不例外）', () => {
+  const seed = { ...course, id: 'course-xinren-diyi-ke' };
+  const html = renderCourseDetailPage(settings, seed, [seed]);
+  assert.ok(!html.includes('这一课讲什么'));
+  assert.ok(!html.includes('outline-grid') && !html.includes('要点 1'));
+  // 详情只保留介绍区 → PPT 同步卡 → 封面播放器（及下一节入口）
+  assert.ok(html.indexOf('detail-hero') < html.indexOf('ppt-card'));
+  assert.ok(html.indexOf('ppt-card') < html.indexOf('cover-player-card'));
+});
