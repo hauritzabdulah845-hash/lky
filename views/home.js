@@ -153,7 +153,7 @@ function renderHomePage(settings, articles) {
     .mobile-bar {
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       background: #FFFFFF; box-shadow: 0 -8px 24px rgba(20,35,59,.06);
-      border-top: 1px solid var(--border); padding: 10px 14px; gap: 10px;
+      border-top: 1px solid var(--border); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); gap: 10px;
     }
     .toast { top: 20px; left: 50%; transform: translateX(-50%); }
 
@@ -182,7 +182,7 @@ function renderHomePage(settings, articles) {
       .hero-grid, .qr-section { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       .mobile-bar { display: flex; }
-      .mobile-bar .btn { flex: 1; }
+      .mobile-bar .btn { flex: 1 1 0; min-width: 0; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; } body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
     }
 
     /* LKY A方案：高级简洁企业科技风（首页专属） */
@@ -191,6 +191,7 @@ function renderHomePage(settings, articles) {
       --muted:#64748b; --cyan:#2563eb; --indigo:#60a5fa; --accent:#2563eb; --grad-primary:linear-gradient(135deg,#2563eb,#1d4ed8);
       --grad-accent:linear-gradient(135deg,#2563eb,#60a5fa); --shadow-card:0 16px 40px rgba(20,35,59,.07); --shadow-primary:0 8px 22px rgba(37,99,235,.20); }
     body { background:#f8fafc; color:#14233b; padding-bottom:0; }
+    @media (max-width: 900px) { body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); } }
     .nav { background:rgba(255,255,255,.92); border-bottom:1px solid rgba(20,35,59,.10); box-shadow:0 4px 18px rgba(20,35,59,.035); }
     .brand { color:#14233b; } .brand-dot { background:#2563eb; box-shadow:none; }
     .nav-links { color:#475569; } .nav-links a:hover { color:#1d4ed8; }
@@ -384,7 +385,7 @@ function renderHomePage(settings, articles) {
           <article class="learning-item"><span>05</span><div><h3>客户服务与持续跟进</h3><p>如何记录客户提出的问题、按约定提供帮助，并通过反馈复盘不断改进服务。</p></div></article>
           <article class="learning-item"><span>06</span><div><h3>AI与数字化工具辅助</h3><p>学习用工具提高资料整理和内容准备效率。工具是助手，事实核验、沟通判断和服务责任仍由人承担。</p></div></article>
         </div>
-        <div class="learning-callout"><div><strong>没有基础，也可以从第一课开始。</strong><p>免费学习的具体内容、安排与参与方式，由老师一对一沟通时向你说明。</p><a class="text-link" href="/course">先听一节入门音频课 →</a></div><button class="btn btn-primary" onclick="openQrModal('免费学习')">领取学习指引</button></div>
+        <div class="learning-callout"><div><strong>没有基础，也可以从第一课开始。</strong><p>免费学习的具体内容、安排与参与方式，由老师一对一沟通时向你说明。</p><a class="text-link" href="/course">先听一节新人课程 →</a></div><button class="btn btn-primary" onclick="openQrModal('免费学习')">领取学习指引</button></div>
       </div>
     </section>
 
@@ -466,6 +467,7 @@ function renderHomePage(settings, articles) {
 
   <!-- Mobile Bottom Sticky Bar -->
   <div class="mobile-bar">
+    <a class="btn" href="/course" data-track="cta_click" data-track-label="移动底栏新人课程">新人课程</a>
     <button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button>
   </div>
 
