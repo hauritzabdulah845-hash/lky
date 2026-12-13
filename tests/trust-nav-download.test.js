@@ -31,7 +31,7 @@ function publicPages(settings) {
 
 test('全站统一导航与页脚，访客页脚不露 llms 和后台', () => {
   for (const [name, html] of Object.entries(publicPages(baseSettings))) {
-    for (const label of ['方法介绍', '免费学习', '学习流程', '音频课程', '实操知识库', '运营主体：智讯网络科技有限公司', '官方微信：链客云光哥（WX1）', '隐私政策']) {
+    for (const label of ['方法介绍', '免费学习', '学习流程', '新人课程', '实操知识库', '运营主体：智讯网络科技有限公司', '官方微信：链客云光哥（WX1）', '隐私政策']) {
       assert.ok(html.includes(label), `${name}: ${label}`);
     }
     assert.ok(html.includes('href="/download"'), `${name}: download nav`);

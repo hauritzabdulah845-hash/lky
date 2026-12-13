@@ -52,13 +52,13 @@ test('音频地址只接受站内 /media/ 与 https 直链', () => {
 test('课程列表只显示上架课，未上传音频显示即将上线', () => {
   const draft = { ...seedCourse, id: 'course-draft', title: '未上架的课', sort: 2, published: false };
   const html = renderCoursePage(settings, [seedCourse, draft]);
-  assert.ok(html.includes('链客云音频课程'));
+  assert.ok(html.includes('链客云新人课程'));
   assert.ok(html.includes('新人第一课：双赛道、双金矿'));
   assert.ok(html.includes('音频即将上线'));
   assert.ok(html.includes('href="/course/course-xinren-diyi-ke"'));
   assert.ok(!html.includes('未上架的课'), '下架课不出现在前台列表');
-  assert.ok(html.includes('href="/course"'), '导航含音频课程入口');
-  assert.ok(html.includes('>音频课程<'), '导航文案为音频课程');
+  assert.ok(html.includes('href="/course"'), '导航含新人课程入口');
+  assert.ok(html.includes('>新人课程<'), '导航文案为新人课程');
   assert.ok(!/保证.*(收入|收益)|疗效保证/.test(html.replace(/不代表销量或收入保证，不作医疗疗效或固定收益承诺/, '')));
 });
 
@@ -132,10 +132,10 @@ test('同步切页逻辑：给定 currentTime 返回页索引', () => {
   assert.equal(parseDurationSec('1:02:03'), 3723);
 });
 
-test('首页、后台、sitemap、llms 均有音频课程入口', () => {
+test('首页、后台、sitemap、llms 均有新人课程入口', () => {
   const home = renderHomePage(settings, []);
   assert.ok(home.includes('href="/course"'));
-  assert.ok(home.includes('音频课程'));
+  assert.ok(home.includes('新人课程'));
   const admin = renderAdminPage(settings);
   assert.ok(admin.includes('音频课程管理'));
   assert.ok(admin.includes('id="tab-courses"'));

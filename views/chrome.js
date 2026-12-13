@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { key: 'method', label: '方法介绍', anchor: '#method' },
   { key: 'learning', label: '免费学习', anchor: '#learning' },
   { key: 'journey', label: '学习流程', anchor: '#journey' },
-  { key: 'course', label: '音频课程', href: '/course' },
+  { key: 'course', label: '新人课程', href: '/course' },
   { key: 'insights', label: '实操知识库', href: '/insights' },
   { key: 'download', label: '下载', href: '/download' }
 ];
@@ -149,7 +149,7 @@ function renderSiteFooter(settings, options = {}) {
   const footerLinks = [
     ['home', '/', '首页'],
     ['download', '/download', '下载智讯云播'],
-    ['course', '/course', '音频课程'],
+    ['course', '/course', '新人课程'],
     ['insights', '/insights', '实操知识库'],
     ['privacy', '/privacy', '隐私政策']
   ].map(([key, href, label]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');

@@ -1,6 +1,6 @@
-// 音频课程库（/course 列表 + /course/<id> 详情）：承接原小程序音频课，
+// 新人课程库（/course 列表 + /course/<id> 详情）：承接原小程序音频课，
 // 版式对齐小程序（标题介绍 → 封面/当前课件大图 → 播放器 → 课件页码），
-// PPT 课件图带起始时间点，播放时同步自动翻页。后台「音频课程管理」持续上传。
+// PPT 课件图带起始时间点，播放时同步自动翻页。后台「新人课程管理」持续上传。
 const { escapeHtml } = require('../lib/markdown');
 const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
@@ -328,7 +328,7 @@ function renderCoursePage(settings, courses) {
   const jsonLd = safeJsonLd({
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: '链客云音频课程',
+    name: '链客云新人课程',
     url: `${base}/course`,
     itemListElement: list.map((c, i) => ({
       '@type': 'ListItem',
@@ -348,7 +348,7 @@ function renderCoursePage(settings, courses) {
     return `
       <a class="card course-card" href="/course/${encodeURIComponent(c.id)}"
          data-course-id="${escapeHtml(c.id)}" data-duration-sec="${parseDurationSec(c.duration)}"
-         data-track="article_click" data-track-label="音频课程：${escapeHtml(c.title)}">
+         data-track="article_click" data-track-label="新人课程：${escapeHtml(c.title)}">
         <span class="course-cover-wrap">
           ${cover
             ? `<img class="course-cover-img" src="${escapeHtml(cover)}" alt="${escapeHtml(c.title)}封面" loading="lazy" />`
@@ -378,8 +378,8 @@ function renderCoursePage(settings, courses) {
 
   const bodyHtml = `
     <section class="card course-hero">
-      <span class="tag-pill">音频课程 · 免费收听</span>
-      <h1>链客云音频课程</h1>
+      <span class="tag-pill">新人课程 · 免费收听</span>
+      <h1>链客云新人课程</h1>
       <p class="course-subtitle">链客云光哥的系统课音频版，配 PPT 课件同步翻页，手机上直接听、直接看，不用下载 APP。</p>
       <div class="course-meta">
         <span>讲师：链客云光哥</span>
@@ -401,16 +401,16 @@ function renderCoursePage(settings, courses) {
     ${list.length ? groupsHtml : `
     <section class="card player-card coming-card">
       <div class="tag-pill mb-3">课程整理中</div>
-      <h2>音频课程正在整理中，先加光哥微信领取学习资料</h2>
+      <h2>新人课程正在整理中，先加光哥微信领取学习资料</h2>
       <p class="muted">课程上线后会在本页直接播放。想先了解方法，或咨询免费学习与产品体验安排，可以添加官方微信。</p>
-      ${contactCta(settings, '音频课程页复制微信号')}
+      ${contactCta(settings, '新人课程页复制微信号')}
     </section>`}
     <section class="card course-next">
       <h2 class="outline-head">听完之后，下一步怎么走</h2>
       <p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
       <div class="row mt-4">
-        <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="音频课程页免费学习">免费学习</a>
-        <a class="btn" href="/insights" data-track="article_click" data-track-label="音频课程页知识库">看实操知识库</a>
+        <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程页免费学习">免费学习</a>
+        <a class="btn" href="/insights" data-track="article_click" data-track-label="新人课程页知识库">看实操知识库</a>
       </div>
     </section>
   <script>
@@ -460,12 +460,12 @@ function renderCoursePage(settings, courses) {
   </script>`;
 
   return pageShell(settings, {
-    title: '音频课程',
-    description: '链客云光哥音频课程：新人第一课双赛道双金矿等系统课，配 PPT 课件同步翻页，免费收听。',
+    title: '新人课程',
+    description: '链客云光哥新人课程：新人第一课双赛道双金矿等系统课，配 PPT 课件同步翻页，免费收听。',
     canonicalPath: '/course',
     jsonLd,
     bodyHtml,
-    pageviewLabel: '音频课程列表'
+    pageviewLabel: '新人课程列表'
   });
 }
 
@@ -586,7 +586,7 @@ function renderCourseDetailPage(settings, course, courses) {
       <div class="tag-pill mb-3">音频即将上线</div>
       <h2>这一节音频正在整理中，先加光哥微信领取学习资料</h2>
       <p class="muted">音频整理完成后会在本页直接播放${slides.length ? '，课件可先翻看' : ''}。想先了解方法，或咨询免费学习与产品体验安排，可以添加官方微信。</p>
-      ${contactCta(settings, '音频课详情页复制微信号')}
+      ${contactCta(settings, '新人课程详情页复制微信号')}
     </div>`;
 
   const slidesHtml = slides.length ? `
@@ -631,7 +631,7 @@ function renderCourseDetailPage(settings, course, courses) {
   }).replace(/</g, '\\u003c');
 
   const bodyHtml = `
-    <a class="back-link" href="/course">← 返回音频课程列表</a>
+    <a class="back-link" href="/course">← 返回新人课程列表</a>
     <section class="card detail-hero">
       ${coverUrl ? `<img class="detail-hero-bg" src="${escapeHtml(coverUrl)}" alt="" aria-hidden="true" />` : ''}
       <div class="detail-hero-inner">
@@ -656,7 +656,7 @@ function renderCourseDetailPage(settings, course, courses) {
            <a class="btn" href="/course">课程列表</a></div>`
         : `<p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
            <div class="row mt-4">
-             <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="音频课详情页免费学习">免费学习</a>
+             <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程详情页免费学习">免费学习</a>
              <a class="btn" href="/course">课程列表</a>
            </div>`}
     </section>
@@ -923,7 +923,7 @@ function renderCourseDetailPage(settings, course, courses) {
           navigator.mediaSession.metadata = new MediaMetadata({
             title: DATA.title,
             artist: '链客云光哥',
-            album: '大健康AI+私域 · 音频课程'
+            album: '大健康AI+私域 · 新人课程'
           });
           navigator.mediaSession.setActionHandler('play', function () { audio.play(); });
           navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
@@ -951,7 +951,7 @@ function renderCourseDetailPage(settings, course, courses) {
     canonicalPath: `/course/${encodeURIComponent(course.id)}`,
     jsonLd,
     bodyHtml,
-    pageviewLabel: `音频课：${title}`
+    pageviewLabel: `新人课程：${title}`
   });
 }
 
