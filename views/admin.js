@@ -335,7 +335,8 @@ function renderAdminPage(settings) {
           </div>
 
           <div class="card mt-4" id="courseEditorCard">
-            <h3 class="mb-3" id="courseEditorHeading">编辑课程</h3>
+            <h3 class="mb-3" id="courseEditorHeading">新增课程</h3>
+            <p class="hint" id="courseEditorState" role="status" aria-live="polite">新增模式：保存后会新建一节，不会覆盖已有课程。修改已有课程请点列表里的「编辑/上传」。</p>
             <input type="hidden" id="courseId" />
             <div class="grid-2">
               <div>
@@ -382,8 +383,8 @@ function renderAdminPage(settings) {
               </div>
             </div>
             <div class="row mt-4">
-              <button class="btn btn-primary" onclick="saveCourse()">保存课程</button>
-              <button class="btn" onclick="newCourse()">新增一节</button>
+              <button class="btn btn-primary" id="courseSaveBtn" onclick="saveCourse()">保存新课程</button>
+              <button class="btn" id="courseNewBtn" onclick="newCourse()">+ 新增一节</button>
               <span class="save-state" id="courseSaveState" role="status" aria-live="polite"></span>
             </div>
 
@@ -538,6 +539,8 @@ function renderAdminPage(settings) {
   <script>
     let articlesCache = [];
     let coursesCache = [];
+    let courseEditorOriginalTitle = '';
+    let courseEditorInitialized = false;
     let artPage = 1;
     const ART_PAGE_SIZE = 10;
 
@@ -1021,9 +1024,11 @@ function renderAdminPage(settings) {
       const currentId = document.getElementById('courseId').value;
       if (currentId && coursesCache.some(c => c.id === currentId)) {
         fillCourseEditor(coursesCache.find(c => c.id === currentId));
-      } else if (!currentId && coursesCache.length) {
-        fillCourseEditor(coursesCache[0]);
+      } else if (currentId || !courseEditorInitialized) {
+        // 首次进入或正在编辑的课已不存在：空白新增状态，绝不自动装入第一课，避免误覆盖
+        resetCourseEditor();
       }
+      // 已初始化且无 currentId（新增模式）：保留用户已输入内容，不动编辑框
     }
 
     function renderCourses() {
@@ -1048,7 +1053,13 @@ function renderAdminPage(settings) {
     }
 
     function fillCourseEditor(c) {
+      courseEditorInitialized = true;
+      courseEditorOriginalTitle = c.title || '';
       document.getElementById('courseEditorHeading').textContent = '编辑课程：' + c.title;
+      document.getElementById('courseEditorState').textContent = '正在修改已有课程《' + c.title + '》，保存会覆盖这一节的内容；想新增一节请先点「+ 新增一节」。';
+      document.getElementById('courseSaveBtn').textContent = '保存修改（' + c.title + '）';
+      document.getElementById('courseSaveBtn').className = 'btn btn-primary';
+      document.getElementById('courseNewBtn').className = 'btn';
       document.getElementById('courseId').value = c.id;
       document.getElementById('courseTitle').value = c.title || '';
       document.getElementById('courseSeries').value = c.series || '新人课程';
@@ -1065,8 +1076,14 @@ function renderAdminPage(settings) {
       renderSlideAdmin(c);
     }
 
-    function newCourse() {
+    function resetCourseEditor() {
+      courseEditorInitialized = true;
+      courseEditorOriginalTitle = '';
       document.getElementById('courseEditorHeading').textContent = '新增课程';
+      document.getElementById('courseEditorState').textContent = '新增模式：保存后会新建一节，不会覆盖已有课程。修改已有课程请点列表里的「编辑/上传」。';
+      document.getElementById('courseSaveBtn').textContent = '保存新课程';
+      document.getElementById('courseSaveBtn').className = 'btn btn-primary';
+      document.getElementById('courseNewBtn').className = 'btn';
       ['courseId','courseTitle','courseSubtitle','courseDuration','courseIntro','courseAudioUrl','courseCoverUrl','coursewareUrl','avgTotal','batchTimes']
         .forEach(id => document.getElementById(id).value = '');
       document.getElementById('courseSeries').value = '新人课程';
@@ -1075,6 +1092,10 @@ function renderAdminPage(settings) {
       document.getElementById('courseUploadHint').style.display = '';
       document.getElementById('courseSaveState').textContent = '';
       document.getElementById('slideAdminGrid').innerHTML = '';
+    }
+
+    function newCourse() {
+      resetCourseEditor();
       switchTab('courses', document.getElementById('tabbtn-courses'));
       document.getElementById('courseTitle').focus();
     }
@@ -1100,12 +1121,18 @@ function renderAdminPage(settings) {
         published: document.getElementById('coursePublished').value !== 'draft'
       };
       if (!payload.title) return alert('课程标题不能为空');
+      if (payload.id && courseEditorOriginalTitle && payload.title !== courseEditorOriginalTitle) {
+        const ok = confirm('你正在修改已有课程《' + courseEditorOriginalTitle + '》，保存会覆盖它的内容；如果想新增一节，请先点「+ 新增一节」。确定覆盖吗？');
+        if (!ok) return;
+      }
       const res = await api('/api/admin/courses', { method: 'POST', body: JSON.stringify(payload) });
       if (!res.ok) return alert(res.error || '课程保存失败，请稍后重试');
-      document.getElementById('courseSaveState').textContent = '已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
       toast('课程已保存，可以上传音频、封面和课件了');
       await loadCourses();
       if (res.course) fillCourseEditor(res.course);
+      const savedTitle = res.course ? res.course.title : payload.title;
+      document.getElementById('courseSaveState').textContent = '已保存《' + savedTitle + '》 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '；要录下一节请点「+ 新增一节」，不要直接改标题保存。';
+      document.getElementById('courseNewBtn').className = 'btn btn-primary';
     }
 
     async function delCourse(id) {
@@ -1114,9 +1141,8 @@ function renderAdminPage(settings) {
       const res = await api('/api/admin/courses?id=' + encodeURIComponent(id), { method: 'DELETE' });
       if (!res.ok) return alert(res.error || '删除失败');
       toast('课程已删除');
-      document.getElementById('courseId').value = '';
+      if (document.getElementById('courseId').value === id) document.getElementById('courseId').value = '';
       await loadCourses();
-      if (!coursesCache.length) newCourse();
     }
 
     async function moveCourse(id, direction) {
