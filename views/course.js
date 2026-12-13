@@ -173,7 +173,7 @@ const COURSE_CSS = `
     .stage-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
     .player-card{margin-top:16px;padding:clamp(18px,3.4vw,28px)}
     .player-main{display:flex;gap:18px;align-items:flex-start}
-    .play-btn{flex:none;width:64px;height:64px;border-radius:50%;border:1px solid rgba(56,189,248,.55);background:var(--grad-primary);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-primary)}
+    .play-btn{flex:none;width:64px;height:64px;border-radius:50%;border:1px solid rgba(37,99,235,.42);background:var(--grad-primary);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-primary)}
     .play-btn svg{width:30px;height:30px}
     .player-body{flex:1;min-width:0}
     .player-title{font-weight:700;font-size:17px;line-height:1.45}
@@ -184,7 +184,7 @@ const COURSE_CSS = `
     .player-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
     .tool-btn{min-height:38px;padding:6px 12px;border-radius:var(--radius-pill);border:1px solid var(--border);background:var(--bg-elev);color:var(--text-3);font-size:13.5px;font-family:inherit;cursor:pointer}
     .tool-btn:hover{border-color:var(--border-hi)}
-    .tool-btn.active{background:rgba(56,189,248,.16);color:var(--cyan);border-color:var(--border-hi);font-weight:700}
+    .tool-btn.active{background:rgba(37,99,235,.10);color:var(--cyan);border-color:var(--border-hi);font-weight:700}
     .speed-group{display:inline-flex;gap:6px;flex-wrap:wrap}
     .resume-hint{color:var(--cyan);font-size:13.5px;margin-top:8px;min-height:20px}
     .coming-card h2{font-size:21px;margin-bottom:10px}
@@ -211,7 +211,7 @@ const COURSE_CSS = `
     .lightbox img{max-width:100%;max-height:100%;border-radius:10px}
 
     .series-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-    .series-pill{padding:7px 16px;border-radius:var(--radius-pill);border:1px solid var(--border-hi);background:rgba(56,189,248,.14);color:var(--cyan);font-weight:700;font-size:14px;text-decoration:none}
+    .series-pill{padding:7px 16px;border-radius:var(--radius-pill);border:1px solid var(--border-hi);background:rgba(37,99,235,.10);color:var(--cyan);font-weight:700;font-size:14px;text-decoration:none}
     .series-head{font-size:21px;margin:28px 0 4px}
     .continue-card{display:none;margin-top:18px;padding:16px 20px;align-items:center;gap:16px;text-decoration:none;color:inherit}
     .continue-card.show{display:flex}
@@ -220,7 +220,7 @@ const COURSE_CSS = `
     .course-cover-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
     .course-cover-fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(18px,3.4vw,24px);padding:20px;text-align:center;line-height:1.5}
     .duration-badge{position:absolute;right:10px;bottom:10px;background:rgba(2,8,20,.8);color:#fff;padding:3px 10px;border-radius:8px;font-size:13px;font-family:var(--font-mono)}
-    .lesson-badge{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);background:rgba(56,189,248,.16);color:var(--cyan);font-size:12.5px;font-weight:700;margin-bottom:6px}
+    .lesson-badge{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);background:rgba(37,99,235,.10);color:var(--cyan);font-size:12.5px;font-weight:700;margin-bottom:6px}
     .progress-track{display:none;height:6px;border-radius:99px;background:rgba(148,163,184,.25);margin-top:10px;overflow:hidden}
     .progress-track.show{display:block}
     .progress-fill{height:100%;background:var(--cyan);border-radius:99px}
@@ -249,6 +249,25 @@ const COURSE_CSS = `
     .slide-item .slide-text-thumb{aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px;background:#f4f6fa;color:#14213a;text-align:left}
     .slide-item .slide-text-thumb strong{font-size:14px;line-height:1.45}
     .slide-item .slide-text-thumb span{font-size:12px;color:#5b6b86;line-height:1.6}
+    /* 全站版式对齐：统一容器宽度、标题层级、卡片描边/圆角/阴影与留白；主视觉保留舞台光晕 */
+    .course-main{width:min(100% - 40px, 1040px);max-width:1040px;padding-top:40px;padding-bottom:64px}
+    .course-hero,.detail-hero{background:radial-gradient(560px 260px at 88% -20%,rgba(59,130,246,.18),transparent 62%),linear-gradient(135deg,#EAF2FF 0%,#FFFFFF 76%);border:1px solid #DCE7F5;border-radius:20px;color:#14233B;box-shadow:0 12px 32px rgba(20,35,59,.055)}
+    .course-hero h1,.detail-hero h1{color:#14233B}
+    .course-subtitle,.detail-intro{color:#475569}
+    .course-card,.continue-card,.stage-card,.player-card,.cover-player-card,.course-next,.coming-card,.outline-item{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(234,242,255,.5) 52%,rgba(255,255,255,.9));border:1px solid rgba(20,35,59,.10);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 24px rgba(20,35,59,.045)}
+    .course-card:hover,.slide-item:hover{border-color:#B8CEF0;box-shadow:0 12px 28px rgba(20,35,59,.075)}
+    .course-thumb,.course-cover-wrap,.course-cover-fallback,.cover-player-fallback,.stage-placeholder{background:linear-gradient(135deg,#EAF2FF,#DCE9FC);color:#1D4ED8}
+    .status-live{background:#E8F7EF;color:#167447}
+    .status-soon{background:#FFF5DB;color:#946200}
+    .series-pill,.lesson-badge{background:#EAF2FF;border-color:#D5E4FA;color:#2563EB}
+    .ppt-card{background:#F8FAFC;color:#14233B;border:1px solid #E2E8F0;border-radius:16px}
+    .ppt-page-label{color:#14233B}.ppt-hint{color:#64748B}
+    .slide-text-card,.slide-item .slide-text-thumb{background:#FFFFFF;color:#14233B}
+    .slide-text-card ul,.slide-item .slide-text-thumb span{color:#475569}
+    .series-head,.course-intro h2,.outline-head,.slides-head h2{color:#14233B;line-height:1.35}
+    .course-main .back-link{color:#2563EB}
+    .course-main .container{max-width:100%;padding-left:0;padding-right:0}
+    @media(max-width:640px){.course-main{width:min(100% - 32px,1040px);padding-top:24px;padding-bottom:44px}.course-hero,.detail-hero{border-radius:16px}.course-card,.player-card,.stage-card{padding:16px}}
     @media (max-width:640px){
       .course-card{flex-direction:column}
       .course-thumb{width:100%}

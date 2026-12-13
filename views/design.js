@@ -5,26 +5,31 @@
 const BASE_CSS = `
   :root {
     /* 颜色 */
-    --bg: #05070d;
-    --bg-elev: #0c111d;
-    --panel: #0d1322;
-    --bg-card: rgba(16, 23, 38, 0.82);
-    --card: #11192c;
-    --input-bg: #070b14;
-    --border: rgba(148, 163, 184, 0.18);
-    --border-hi: rgba(56, 189, 248, 0.45);
-    --text: #f1f5f9;
-    --text-2: #e2e8f0;
-    --text-3: #cbd5e1;
-    --muted: #94a3b8;
-    --cyan: #38bdf8;
-    /* 强调色收敛为单一青色系；绿/红只作状态色 */
-    --indigo: #7dd3fc;
-    --emerald: #34d399;
-    --amber: #94a3b8;
-    --rose: #fb7185;
+    --bg: #F8FAFC;
+    --bg-elev: #FFFFFF;
+    --panel: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --card: #FFFFFF;
+    --input-bg: #FFFFFF;
+    --border: rgba(20, 35, 59, 0.12);
+    --border-hi: rgba(37, 99, 235, 0.34);
+    --text: #14233B;
+    --text-2: #233754;
+    --text-3: #475569;
+    --muted: #64748B;
+    /* 品牌令牌：深海蓝/品牌蓝/浅蓝/次级蓝；--cyan/--indigo 为旧名兼容别名，值已对齐品牌蓝 */
+    --ink: #14233B;
+    --brand: #2563EB;
+    --brand-2: #3B82F6;
+    --brand-soft: #EAF2FF;
+    --cyan: #2563EB;
+    /* 强调色收敛为单一品牌蓝；绿/琥珀/红仅用于状态反馈 */
+    --indigo: #3B82F6;
+    --emerald: #16A34A;
+    --amber: #D97706;
+    --rose: #E11D48;
     --accent: var(--cyan);
-    --grad-primary: linear-gradient(135deg, #0284c7, #0369a1);
+    --grad-primary: linear-gradient(135deg, #2563EB, #1D4ED8);
     --grad-accent: linear-gradient(135deg, var(--cyan), var(--indigo));
     /* 间距 */
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
@@ -32,8 +37,8 @@ const BASE_CSS = `
     /* 圆角 */
     --radius-sm: 8px; --radius-md: 10px; --radius: 16px; --radius-lg: 20px; --radius-pill: 999px;
     /* 阴影 */
-    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
-    --shadow-primary: 0 6px 24px rgba(56, 189, 248, 0.25);
+    --shadow-card: 0 12px 32px rgba(20, 35, 59, 0.07);
+    --shadow-primary: 0 8px 22px rgba(37, 99, 235, 0.18);
     --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
@@ -92,7 +97,7 @@ const BASE_CSS = `
   .nav {
     position: sticky; top: 0; z-index: 40;
     backdrop-filter: blur(14px);
-    background: rgba(5, 7, 13, 0.8);
+    background: rgba(255, 255, 255, 0.92);
     border-bottom: 1px solid var(--border);
   }
   .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: var(--sp-3); }
@@ -108,9 +113,9 @@ const BASE_CSS = `
   .nav-actions { display:flex; align-items:center; gap:10px; flex:none; }
   .menu-btn { display:none; width:44px; height:44px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elev); color:var(--text); cursor:pointer; }
   .menu-btn svg { width:22px; height:22px; }
-  .mobile-nav { display:none; border-top:1px solid var(--border); padding:8px 20px 14px; background:rgba(5,7,13,.96); }
+  .mobile-nav { display:none; border-top:1px solid var(--border); padding:8px 20px 14px; background:rgba(255,255,255,.98); }
   .mobile-nav.open { display:grid; }
-  .mobile-nav a { display:flex; align-items:center; min-height:48px; border-bottom:1px solid rgba(148,163,184,.12); color:var(--text-3); }
+  .mobile-nav a { display:flex; align-items:center; min-height:48px; border-bottom:1px solid rgba(20,35,59,.08); color:var(--text-3); }
   .mobile-nav a:last-child { border-bottom:0; }
   footer { border-top:1px solid var(--border); padding:28px 0; margin-top:32px; font-size:14px; color:var(--muted); }
   .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
@@ -131,7 +136,7 @@ const BASE_CSS = `
   .btn:hover { border-color: var(--border-hi); transform: translateY(-1px); }
   .btn-primary {
     background: var(--grad-primary);
-    border-color: rgba(56, 189, 248, 0.5); color: #fff;
+    border-color: #2563EB; color: #fff;
     box-shadow: var(--shadow-primary);
   }
   .btn-primary:hover { filter: brightness(1.1); }
@@ -163,10 +168,10 @@ const BASE_CSS = `
   /* 卡片 / 徽章 / 表格 */
   /* 玻璃卡片：渐变底 + 顶部内高光 + 细描边；小屏关 backdrop 滤镜保低端机流畅 */
   .card {
-    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015) 42%, rgba(16,23,38,0.86));
-    border: 1px solid rgba(148,197,255,0.20);
+    background: linear-gradient(160deg, rgba(255,255,255,0.92), rgba(234,242,255,0.55) 46%, rgba(255,255,255,0.88));
+    border: 1px solid rgba(20,35,59,0.10);
     border-radius: var(--radius); padding: var(--sp-5);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 18px 40px rgba(0,0,0,0.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 34px rgba(20,35,59,0.07);
     backdrop-filter: blur(8px) saturate(140%);
     -webkit-backdrop-filter: blur(8px) saturate(140%);
   }
@@ -176,19 +181,19 @@ const BASE_CSS = `
   .tag-pill {
     display: inline-block; align-self: flex-start;
     padding: 4px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600;
-    color: var(--cyan); background: rgba(56, 189, 248, 0.12);
+    color: #2563EB; background: #EAF2FF;
   }
   .badge { padding: 2px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; }
-  .badge-pub { background: rgba(52, 211, 153, 0.15); color: var(--emerald); }
+  .badge-pub { background: rgba(22, 163, 74, 0.12); color: var(--emerald); }
   .badge-draft { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
   th { color: var(--muted); font-weight: 600; }
   .toast {
     position: fixed; top: 18px; z-index: 100;
-    background: var(--emerald); color: #022c22; font-weight: 700; font-size: 13.5px;
+    background: #14233B; color: #FFFFFF; font-weight: 700; font-size: 13.5px;
     padding: 10px 18px; border-radius: var(--radius-pill); display: none;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 8px 24px rgba(20, 35, 59, 0.22);
   }
   .icon { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
   .icon-sm { width: 15px; height: 15px; }
@@ -223,7 +228,7 @@ function icon(name, cls = 'icon') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
-// 404 页：与全站暗黑风格对齐（此前是裸 HTML）
+// 404 页：与全站浅色令牌 + 舞台光晕对齐（此前是裸 HTML）
 function renderNotFoundPage(message = '页面未找到') {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -233,7 +238,7 @@ function renderNotFoundPage(message = '页面未找到') {
   <title>404 ${message}</title>
   <style>${BASE_CSS}
     body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--sp-5);
-      background: radial-gradient(800px 420px at 15% 0%, rgba(56,189,248,0.12), transparent 60%), var(--bg); }
+      background: radial-gradient(800px 420px at 15% 0%, rgba(37,99,235,0.10), transparent 60%), var(--bg); }
     .not-found { text-align: center; max-width: 440px; }
     .not-found .code { font-size: 72px; font-weight: 800; letter-spacing: -0.03em;
       background: var(--grad-accent); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }

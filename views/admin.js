@@ -10,7 +10,14 @@ function renderAdminPage(settings) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>站长可视化后台 — ${settings.siteTitle}</title>
   <style>${BASE_CSS}
-    body { min-height:100vh; line-height:1.6; }
+    body { min-height:100vh; line-height:1.6; background:#F8FAFC; color:#14233B; }
+    #loginBox, .topbar, .sidebar, .kpi, .preview-pane, .slide-admin-item { background:#FFFFFF; color:#14233B; }
+    .main { background:#F8FAFC; }
+    .nav-item { color:#475569; }
+    .nav-group, .login-lead, .login-back a, .kpi-label, .pager, .chart-legend { color:#64748B; }
+    .input, .textarea, .select { background:#FFFFFF; color:#14233B; }
+    .card h2, .card h3, .pane-head h2, .login-title { color:#14233B; }
+    .toast { color:#FFFFFF; }
     .login-title { font-size:20px; margin-bottom:6px; }
     .login-lead { font-size:13px; color:var(--muted); margin-bottom:16px; }
     .login-back { text-align:center; margin-top:14px; }
@@ -42,7 +49,7 @@ function renderAdminPage(settings) {
       text-align:left; min-height:44px; padding:10px 14px; border-radius:10px; border:none; background:transparent;
       color:var(--muted); font-size:14px; font-weight:600; cursor:pointer;
     }
-    .nav-item.active, .nav-item:hover { background:rgba(56,189,248,0.14); color:#fff; }
+    .nav-item.active, .nav-item:hover { background:#EAF2FF; color:#1D4ED8; }
     .main { padding:24px; max-width:1100px; width:100%; min-width:0; }
     .tab-pane { display:none; }
     .tab-pane.active { display:block; }
@@ -52,12 +59,12 @@ function renderAdminPage(settings) {
     .kpi-label { font-size:12.5px; color:var(--muted); }
     .kpi-val { font-size:28px; font-weight:700; color:var(--cyan); margin-top:4px; }
     .toolbar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
-    .toolbar button { padding:5px 10px; font-size:12.5px; border-radius:7px; border:1px solid var(--border); background:#0a101d; color:#cbd5e1; cursor:pointer; }
-    .toolbar button:hover { border-color:var(--cyan); color:#fff; }
+    .toolbar button { padding:5px 10px; font-size:12.5px; border-radius:7px; border:1px solid var(--border); background:#FFFFFF; color:#233754; cursor:pointer; }
+    .toolbar button:hover { border-color:var(--cyan); color:#1D4ED8; background:#EAF2FF; }
     .code-pre {
-      background:#04070e; border:1px solid var(--border); border-radius:10px;
+      background:#F8FAFC; border:1px solid var(--border); border-radius:10px;
       padding:14px; font-size:12.5px; white-space:pre-wrap; overflow:auto; max-height:360px;
-      font-family:ui-monospace,Menlo,Consolas,monospace; color:#cbd5e1;
+      font-family:ui-monospace,Menlo,Consolas,monospace; color:#233754;
     }
     .toast { right:20px; border-radius:10px; }
     .nav-group { font-size:11.5px; letter-spacing:.12em; color:var(--muted); padding:12px 14px 4px; text-transform:uppercase; }
@@ -81,10 +88,10 @@ function renderAdminPage(settings) {
     .faq-row { margin-bottom:10px; }
     .faq-row .faq-del { align-self:center; }
     .course-row-actions { display:flex; flex-wrap:wrap; gap:6px; }
-    .course-thumb-sm { width:88px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#0a101d; }
+    .course-thumb-sm { width:88px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#F1F5F9; }
     .slide-admin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-top:12px; }
     .slide-admin-item { border:1px solid var(--border); border-radius:12px; padding:10px; background:var(--input-bg); }
-    .slide-admin-item img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#0a101d; }
+    .slide-admin-item img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#F1F5F9; }
     .slide-admin-item .row { margin-top:8px; }
     .slide-time { width:96px; }
     .upload-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:14px; }

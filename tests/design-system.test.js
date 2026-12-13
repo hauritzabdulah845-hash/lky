@@ -34,7 +34,7 @@ test('三页共用同一套 BASE_CSS，不再各自定义令牌', () => {
   ];
   for (const html of pages) {
     assert.ok(html.includes('--grad-primary:'), '应包含共享令牌');
-    assert.strictEqual((html.match(/--cyan:\s*#38bdf8/g) || []).length, 1, '令牌只应定义一次');
+    assert.strictEqual((html.match(/--cyan:\s*#2563EB/g) || []).length, 1, '令牌只应定义一次');
   }
 });
 

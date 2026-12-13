@@ -6,7 +6,7 @@ const settings = { companyName:'智讯网络科技有限公司', siteTitle:'链�
 
 test('玻璃卡片：渐变描边+内高光，小屏关 backdrop 保流畅', () => {
   assert.ok(BASE_CSS.includes('backdrop-filter: blur(8px) saturate(140%)'));
-  assert.ok(BASE_CSS.includes('inset 0 1px 0 rgba(255,255,255,0.09)'));
+  assert.ok(BASE_CSS.includes('inset 0 1px 0 rgba(255,255,255,0.9)'));
   assert.ok(BASE_CSS.includes('@media (max-width: 900px)') && BASE_CSS.includes('backdrop-filter: none'));
 });
 
