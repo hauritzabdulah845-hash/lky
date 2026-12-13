@@ -13,7 +13,7 @@ const { renderInsightsListPage, renderArticleDetailPage } = require('./views/ins
 const { renderAdminPage } = require('./views/admin');
 const { renderDownloadPage } = require('./views/download');
 const { renderPrivacyPage } = require('./views/chrome');
-const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl, parseDurationSec, averageSlideStarts } = require('./views/course');
+const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl, parseDurationSec, averageSlideStarts, effectiveSlideStarts } = require('./views/course');
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 
@@ -664,6 +664,34 @@ const server = http.createServer(async (req, res) => {
     }
     if ((pathname === '/course' || pathname === '/course/') && req.method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(settings, store.getCourses(settings)));
+    }
+    // PPT 当前页按需接口：前台不内嵌全部页图，播放翻到哪页才取哪页
+    if (pathname === '/api/course-slide' && req.method === 'GET') {
+      const courseId = parsedUrl.searchParams.get('courseId') || '';
+      const index = Number(parsedUrl.searchParams.get('index'));
+      const courses = store.getCourses(settings);
+      const course = courses.find(c => c.id === courseId && (c.published !== false || isAuthed(req)));
+      const slides = course && Array.isArray(course.slides)
+        ? course.slides
+          .map(sl => ({
+            url: safeMediaUrl(sl.url),
+            start: sl.start,
+            title: typeof sl.title === 'string' ? sl.title.trim() : '',
+            bullets: Array.isArray(sl.bullets) ? sl.bullets.filter(b => typeof b === 'string' && b.trim()) : []
+          }))
+          .filter(sl => sl.url || sl.title || sl.bullets.length)
+        : [];
+      if (!course || !Number.isInteger(index) || index < 0 || index >= slides.length) {
+        return sendJson(req, res, 404, { ok: false, error: '课件页不存在' });
+      }
+      const starts = effectiveSlideStarts(slides, parseDurationSec(course.duration));
+      const sl = slides[index];
+      return sendJson(req, res, 200, {
+        ok: true,
+        index,
+        total: slides.length,
+        slide: { url: sl.url, start: starts[index], title: sl.title, bullets: sl.bullets }
+      });
     }
     if (pathname.startsWith('/course/') && req.method === 'GET') {
       const courseId = pathname.replace(/^\/course\//, '').replace(/\/$/, '');

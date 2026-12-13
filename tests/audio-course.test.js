@@ -80,7 +80,7 @@ test('详情页未配置音频显示即将上线与封面，不出现坏播放�
   assert.ok(!html.includes('<audio'));
 });
 
-test('详情页已配置音频与课件：播放器、同步翻页、页码跳转、课件下载', () => {
+test('详情页已配置音频与课件：播放器、同步翻页、只显示当前页、课件下载', () => {
   const course = {
     ...seedCourse,
     audioUrl: '/media/audio-course-test.mp3',
@@ -103,7 +103,9 @@ test('详情页已配置音频与课件：播放器、同步翻页、页码跳�
   assert.ok(html.includes("lkyTrack('audio_play'"));
   assert.ok(html.includes('id="slideImg"') && html.includes('src="/media/course-slide-1.jpg"'), '当前课件大图');
   assert.ok(html.includes('第 1 / 3 页') && html.includes('0:00 开始'), '页码与起始时间');
-  assert.ok(html.includes('data-start="205"') && html.includes('3:25'), '页码列表带时间点可跳转');
+  assert.ok(!html.includes('/media/course-slide-2.jpg') && !html.includes('/media/course-slide-3.jpg'),
+    '其余页图不内嵌前台，翻页按需请求');
+  assert.ok(html.includes('/api/course-slide?courseId='), '按需取当前页接口');
   assert.ok(html.includes('同步跟随'), '同步跟随开关');
   assert.ok(html.includes('回到当前页'));
   assert.ok(html.includes('下载课件文件') && html.includes('新人第一课.pdf'));
@@ -354,10 +356,20 @@ test('集成：课程库增删改、上传绑定、同步时间点、上下架�
     res = await fetch(base + '/course/' + created.id);
     html = await res.text();
     assert.ok(html.includes(`src="${uploaded.url}"`), '详情播放器音频');
-    assert.ok(html.includes('PPT 课件（3 页）'));
-    for (const u of slideUrls) assert.ok(html.includes(u), '课件图展示 ' + u);
-    assert.ok(html.includes('data-start="5"') && html.includes('0:05'));
+    // 前台只显示当前页：不渲染全部页图列表，源码只含第一页图，其余按需请求
+    assert.ok(!html.includes('slide-grid') && !html.includes('PPT 课件（3 页）'), '无全部页图列表');
+    assert.ok(html.includes(slideUrls[1]), '当前页（按时间排序第一页）课件图展示');
+    for (const u of [slideUrls[0], slideUrls[2]]) assert.ok(!html.includes(u), '其余页图不内嵌前台 ' + u);
+    assert.ok(html.includes('第 1 / 3 页') && html.includes('页面随音频自动翻页'));
     assert.ok(html.includes('下载课件文件'));
+    // 按需接口：翻到哪页取哪页
+    res = await fetch(base + '/api/course-slide?courseId=' + created.id + '&index=1');
+    assert.equal(res.status, 200);
+    const slideData = await res.json();
+    assert.equal(slideData.total, 3);
+    assert.equal(slideData.slide.url, slideUrls[2]);
+    res = await fetch(base + '/api/course-slide?courseId=' + created.id + '&index=9');
+    assert.equal(res.status, 404);
     res = await fetch(base + '/course');
     html = await res.text();
     assert.ok(html.includes('第二课：私域信任') && html.includes(cover.url));
@@ -498,7 +510,8 @@ test('详情页版式对齐原小程序三段式，页图缺失降级文字卡�
   assert.ok(html.includes('链客云光哥 · 可后台收听'));
   assert.ok(html.indexOf('detail-hero') < html.indexOf('ppt-card'), '标题介绍在 PPT 卡上方');
   assert.ok(html.indexOf('ppt-card') < html.indexOf('cover-player-card'), 'PPT 卡在封面播放卡上方');
-  assert.ok(html.includes('slide-text-thumb') && html.includes('第二页标题'), '无页图降级文字卡片');
+  assert.ok(html.includes('slide-text-card'), '无页图降级文字卡片容器');
+  assert.ok(!html.includes('第二页标题'), '第二页内容不内嵌前台，翻到该页才请求');
   assert.ok(html.includes('manualStarts'), '前端知道是否手动时间（决定运行时平均分配）');
 });
 
