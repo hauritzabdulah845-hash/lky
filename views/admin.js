@@ -563,6 +563,19 @@ function renderAdminPage(settings) {
       input.focus();
     }
 
+    // 非 JSON 响应（多为反向代理拦截大文件返回的 HTML 错误页）转成人话提示，
+    // 绝不把 Unexpected token 这类原始解析错误弹给用户。
+    function httpErrorMessage(status) {
+      if (status === 413) return '文件超过服务器上传上限，请在 Nginx 配置 client_max_body_size 130m 后重载再试';
+      return '上传失败（状态码 ' + status + '），请检查网络或服务器配置后重试';
+    }
+
+    async function readJsonResponse(res) {
+      const ct = (res.headers && res.headers.get('content-type')) || '';
+      if (!ct.includes('application/json')) return null;
+      try { return await res.json(); } catch (e) { return null; }
+    }
+
     async function api(url, opts = {}) {
       const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
       if (res.status === 401) {
@@ -570,7 +583,9 @@ function renderAdminPage(settings) {
         document.getElementById('appShell').style.display = 'none';
         throw new Error('Unauthorized');
       }
-      return res.json();
+      const data = await readJsonResponse(res);
+      if (data === null) throw new Error(httpErrorMessage(res.status));
+      return data;
     }
 
     async function doLogin() {
@@ -579,7 +594,8 @@ function renderAdminPage(settings) {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password })
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
+      if (!data) return alert(httpErrorMessage(res.status));
       if (data.ok) {
         document.getElementById('loginBox').style.display = 'none';
         document.getElementById('appShell').style.display = 'block';

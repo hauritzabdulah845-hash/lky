@@ -58,3 +58,22 @@
 2. **升级**：只覆盖代码文件（`server.js`、`lib/`、`views/`、`DEPLOY.md` 等），**不要删除或覆盖服务器上的 `data/` 和 `public/uploads/`**。用压缩包解压覆盖时，若提示同名文件，`data/articles.json`、`data/analytics.json` 选择保留服务器版本。
 3. **恢复**：若误覆盖，把备份的 `data/`、`public/uploads/` 拷回原位后重启 Node 项目即可，密码与文章不丢失。
 4. **换服务器迁移**：新服务器先部署代码，再把旧服务器的 `data/`、`public/uploads/` 整体拷过去，启动即沿用原配置与密码。
+
+---
+
+## 五、Nginx 反向代理必备配置（大文件上传，必做）
+
+后台上传上限：音频 **120MB**、课件文件 **50MB**、封面/课件图片 **10MB**。Nginx 默认 `client_max_body_size` 只有 **1MB**，不改的话几十 MB 的音频一上传就被 Nginx 拦截（返回 413 HTML 错误页），后台会提示「文件超过服务器上传上限」。代理上限必须大于 120MB。
+
+在宝塔「网站」→ 本站「设置」→「配置文件」（或反向代理配置）的 `server { }` 段内加入：
+
+```nginx
+client_max_body_size 130m;
+proxy_read_timeout 300s;
+proxy_send_timeout 300s;
+```
+
+- `client_max_body_size 130m;`：放行最大 120MB 音频（留余量）。
+- `proxy_read_timeout` / `proxy_send_timeout 300s`：大文件慢网上传时避免代理提前超时断开。
+
+改完执行 `nginx -t && nginx -s reload`（宝塔面板里保存配置后重载 Nginx 亦可），再回后台重新上传音频验证。
