@@ -142,7 +142,7 @@ function renderInsightsListPage(settings, articles) {
 </head>
 <body>
   ${renderSiteHeader(settings, { current: 'insights' })}
-  <main class="container page-main">
+  <main id="main-content" tabindex="-1" class="container page-main">
     <div class="tag-pill mb-3">链客云光哥 · 实操分享</div>
     <h1 class="page-title">把私域做成生意，靠的是方法</h1>
     <p class="page-lead">这里记录我们踩过的坑和正在实践的做法：怎么让用户了解、怎么承接服务、怎么让普通人也能上手。挑一篇开始读。</p>
@@ -232,7 +232,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
   <div class="read-progress" id="readProgress" aria-hidden="true"></div>
   ${renderSiteHeader(settings, { current: 'insights' })}
 
-  <main class="container page-main">
+  <main id="main-content" tabindex="-1" class="container page-main">
     <div class="article-layout">
     <article class="card">
       <div class="article-meta">

@@ -280,7 +280,7 @@ function pageShell(settings, { title, description, canonicalPath, jsonLd, bodyHt
 </head>
 <body>
   ${renderSiteHeader(settings, { current: 'course', actionHtml: '<a class="btn btn-primary" href="/#classes">免费学习</a>' })}
-  <main class="container course-main">
+  <main id="main-content" tabindex="-1" class="container course-main">
 ${bodyHtml}
   </main>
   ${renderSiteFooter(settings, { current: 'course' })}

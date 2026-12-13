@@ -138,7 +138,7 @@ function renderAdminPage(settings) {
         <button class="nav-item" id="navPassword" onclick="switchTab('password', this)" role="tab" aria-controls="tab-password" aria-selected="false" tabindex="-1">${icon('lock')} 修改密码</button>
       </nav>
 
-      <main class="main">
+      <main id="main-content" tabindex="-1" class="main">
         <!-- Tab 1: Analytics -->
         <section id="tab-analytics" class="tab-pane active" role="tabpanel" aria-labelledby="tabbtn-analytics" tabindex="0">
           <div class="row-between pane-head">

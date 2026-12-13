@@ -315,7 +315,7 @@ function renderHomePage(settings, articles) {
 
   ${renderSiteHeader(settings, { current: 'home', actionHtml: `<button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>` })}
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- Hero -->
     <section class="hero">
       <div class="hero-orb orb-a" aria-hidden="true"></div><div class="hero-orb orb-b" aria-hidden="true"></div>
