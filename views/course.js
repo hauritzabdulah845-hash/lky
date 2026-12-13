@@ -196,14 +196,7 @@ const COURSE_CSS = `
     .outline-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
     .outline-item h3{font-size:16.5px;margin:6px 0}
     .outline-index{color:var(--cyan);font-size:12.5px;font-weight:700;letter-spacing:.04em}
-    .slides-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:28px 0 12px}
-    .slides-head h2{font-size:22px}
-    .slide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-    .slide-item{padding:0;overflow:hidden;text-align:left;cursor:pointer;font-family:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:14px}
-    .slide-item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#EAF2FF}
-    .slide-item .slide-cap{display:flex;justify-content:space-between;padding:8px 10px;font-size:12.5px;color:var(--muted);font-family:var(--font-mono)}
-    .slide-item.current{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
-    .slide-item.current .slide-cap{color:var(--cyan);font-weight:700}
+    .courseware-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 18px}
     .course-next{margin-top:28px;padding:clamp(18px,3.4vw,28px)}
     .back-link{display:inline-block;margin-bottom:14px;color:var(--cyan);text-decoration:none;font-weight:600}
     .lightbox{position:fixed;inset:0;background:rgba(2,6,16,.94);display:none;align-items:center;justify-content:center;z-index:90;padding:16px;cursor:zoom-out}
@@ -227,11 +220,13 @@ const COURSE_CSS = `
     .progress-text{display:none;color:var(--cyan);font-size:13px;margin-top:6px;font-weight:600}
     .progress-text.show{display:block}
     .detail-hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,40px);border:1px solid #DCE7F5;background:linear-gradient(180deg,#F8FAFC,#EAF2FF)}
-    .detail-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}
-    .detail-hero-inner{position:relative}
-    .detail-hero h1{font-size:clamp(25px,4.6vw,38px);line-height:1.32;margin:10px 0}
-    .detail-intro{color:var(--text-3);line-height:1.85;font-size:15.5px}
-    .detail-byline{margin-top:14px;color:var(--muted);font-size:14px}
+    /* 介绍区背景图只作淡淡纹理：低不透明度 + 浅色遮罩，文字保持深色可读 */
+    .detail-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.10}
+    .detail-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(248,250,252,.88),rgba(234,242,255,.92));pointer-events:none}
+    .detail-hero-inner{position:relative;z-index:1}
+    .detail-hero h1{font-size:clamp(25px,4.6vw,38px);line-height:1.32;margin:10px 0;color:#14233B}
+    .detail-intro{color:#334155;line-height:1.85;font-size:15.5px}
+    .detail-byline{margin-top:14px;color:#475569;font-size:14px}
     .ppt-card{margin-top:20px;padding:clamp(14px,3vw,22px);background:#f4f6fa;color:#14213a;border:1px solid #dbe3f0;border-radius:18px}
     .ppt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
     .ppt-page-label{font-weight:800;font-size:16px;color:#14213a}
@@ -246,25 +241,22 @@ const COURSE_CSS = `
     .cover-player-fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;border-radius:14px;background:#EAF2FF;color:#1D4ED8;font-size:clamp(20px,4vw,30px);font-weight:800;line-height:1.5}
     .cover-player-title{font-size:19px;font-weight:800;line-height:1.5;margin-top:16px}
     .cover-player-byline{color:var(--muted);font-size:14px;margin:5px 0 14px}
-    .slide-item .slide-text-thumb{aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px;background:#f4f6fa;color:#14213a;text-align:left}
-    .slide-item .slide-text-thumb strong{font-size:14px;line-height:1.45}
-    .slide-item .slide-text-thumb span{font-size:12px;color:#5b6b86;line-height:1.6}
     /* 全站版式对齐：统一容器宽度、标题层级、卡片描边/圆角/阴影与留白；主视觉保留舞台光晕 */
     .course-main{width:min(100% - 40px, 1040px);max-width:1040px;padding-top:40px;padding-bottom:64px}
     .course-hero,.detail-hero{background:linear-gradient(180deg,#F8FAFC,#EAF2FF);border:1px solid #DCE7F5;border-radius:20px;color:#14233B;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-hero h1,.detail-hero h1{color:#14233B}
     .course-subtitle,.detail-intro{color:#475569}
     .course-card,.continue-card,.stage-card,.player-card,.cover-player-card,.course-next,.coming-card,.outline-item{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
-    .course-card:hover,.slide-item:hover{border-color:#B8CEF0;box-shadow:0 12px 28px rgba(20,35,59,.075)}
+    .course-card:hover{border-color:#B8CEF0;box-shadow:0 12px 28px rgba(20,35,59,.075)}
     .course-thumb,.course-cover-wrap,.course-cover-fallback,.cover-player-fallback,.stage-placeholder{background:#EAF2FF;color:#1D4ED8}
     .status-live{background:#E8F7EF;color:#167447}
     .status-soon{background:#FFF5DB;color:#946200}
     .series-pill,.lesson-badge{background:#EAF2FF;border-color:#D5E4FA;color:#2563EB}
     .ppt-card{background:#F8FAFC;color:#14233B;border:1px solid #E2E8F0;border-radius:16px}
     .ppt-page-label{color:#14233B}.ppt-hint{color:#64748B}
-    .slide-text-card,.slide-item .slide-text-thumb{background:#FFFFFF;color:#14233B}
-    .slide-text-card ul,.slide-item .slide-text-thumb span{color:#475569}
-    .series-head,.course-intro h2,.outline-head,.slides-head h2{color:#14233B;line-height:1.35}
+    .slide-text-card{background:#FFFFFF;color:#14233B}
+    .slide-text-card ul{color:#475569}
+    .series-head,.course-intro h2,.outline-head{color:#14233B;line-height:1.35}
     .course-main .back-link{color:#2563EB}
     .course-main .container{max-width:100%;padding-left:0;padding-right:0}
     @media(max-width:640px){.course-main{width:min(100% - 32px,1040px);padding-top:24px;padding-bottom:44px}.course-hero,.detail-hero{border-radius:16px}.course-card,.player-card,.stage-card{padding:16px}}
@@ -275,7 +267,6 @@ const COURSE_CSS = `
       .play-btn{width:56px;height:56px}
       .outline-grid{grid-template-columns:minmax(0,1fr)}
       .coming-cta{justify-content:center;text-align:center}
-      .slide-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
     }
 `;
 
@@ -585,32 +576,17 @@ function renderCourseDetailPage(settings, course, courses) {
       <div class="cover-player-byline">链客云光哥 · 可后台收听</div>
       <div class="tag-pill mb-3">音频即将上线</div>
       <h2>这一节音频正在整理中，先加光哥微信领取学习资料</h2>
-      <p class="muted">音频整理完成后会在本页直接播放${slides.length ? '，课件可先翻看' : ''}。想先了解方法，或咨询免费学习与产品体验安排，可以添加官方微信。</p>
+      <p class="muted">音频整理完成后会在本页直接播放${slides.length ? '，课件会随音频同步展示' : ''}。想先了解方法，或咨询免费学习与产品体验安排，可以添加官方微信。</p>
       ${contactCta(settings, '新人课程详情页复制微信号')}
     </div>`;
 
-  const slidesHtml = slides.length ? `
-    <section aria-label="PPT 课件页码">
-      <div class="slides-head">
-        <h2>PPT 课件（${slides.length} 页）</h2>
-        ${coursewareUrl ? `<a class="btn" href="${escapeHtml(coursewareUrl)}" target="_blank" rel="noopener" download data-track="download_click" data-track-label="课件下载：${escapeHtml(title)}">下载课件文件${course.coursewareName ? `（${escapeHtml(course.coursewareName)}）` : ''}</a>` : ''}
-      </div>
-      <div class="slide-grid" id="slideGrid">
-        ${slides.map((sl, i) => `
-        <button class="slide-item${i === 0 ? ' current' : ''}" type="button" data-index="${i}" data-start="${starts[i]}" aria-label="跳到第 ${i + 1} 页，${fmtTime(starts[i])} 开始">
-          ${sl.url
-            ? `<img src="${escapeHtml(sl.url)}" alt="课件第 ${i + 1} 页" loading="lazy" onerror="this.outerHTML='<span class=\\'slide-text-thumb\\'><strong>${escapeHtml(sl.title || title)}</strong></span>'" />`
-            : `<span class="slide-text-thumb"><strong>${escapeHtml(sl.title || `第 ${i + 1} 页`)}</strong>${sl.bullets.length ? `<span>${escapeHtml(sl.bullets[0])}</span>` : ''}</span>`}
-          <span class="slide-cap"><span>第 ${i + 1} 页</span><span>${fmtTime(starts[i])}</span></span>
-        </button>`).join('')}
-      </div>
-    </section>` : (coursewareUrl ? `
-    <section aria-label="课件下载">
-      <div class="slides-head">
-        <h2>课件文件</h2>
-        <a class="btn" href="${escapeHtml(coursewareUrl)}" target="_blank" rel="noopener" download data-track="download_click" data-track-label="课件下载：${escapeHtml(title)}">下载课件文件${course.coursewareName ? `（${escapeHtml(course.coursewareName)}）` : ''}</a>
-      </div>
-    </section>` : '');
+  // 前台不展示全部 PPT 页面：页图只在后台管理，播放时按需向后端取当前页。
+  // 这里仅保留原课件文件下载入口（可选），不渲染任何页图列表。
+  const coursewareHtml = coursewareUrl ? `
+    <section class="card courseware-row" aria-label="课件下载">
+      <span class="muted">课件原文件${course.coursewareName ? `（${escapeHtml(course.coursewareName)}）` : ''}</span>
+      <a class="btn" href="${escapeHtml(coursewareUrl)}" target="_blank" rel="noopener" download data-track="download_click" data-track-label="课件下载：${escapeHtml(title)}">下载课件文件</a>
+    </section>` : '';
 
   const outlineHtml = course.id === 'course-xinren-diyi-ke' ? `
       <div class="outline-grid">${OUTLINE.map(([head, body], i) => `
@@ -624,7 +600,11 @@ function renderCourseDetailPage(settings, course, courses) {
   const clientData = JSON.stringify({
     courseId: course.id,
     title,
-    slides: slides.map((sl, i) => ({ url: sl.url, start: starts[i], title: sl.title, bullets: sl.bullets })),
+    slideCount: slides.length,
+    starts,
+    firstSlide: slides.length
+      ? { url: slides[0].url, title: slides[0].title, bullets: slides[0].bullets }
+      : null,
     manualStarts,
     nextUrl: next ? `/course/${encodeURIComponent(next.id)}` : '',
     nextTitle: next ? next.title : ''
@@ -645,7 +625,7 @@ function renderCourseDetailPage(settings, course, courses) {
 
     ${stageHtml}
     ${playerHtml}
-    ${slidesHtml}
+    ${coursewareHtml}
     ${outlineHtml ? `<section class="course-intro"><h2>这一课讲什么</h2>${outlineHtml}</section>` : ''}
 
     <section class="card course-next">
@@ -664,8 +644,12 @@ function renderCourseDetailPage(settings, course, courses) {
   <script>
     (function () {
       var DATA = ${clientData};
-      var slides = DATA.slides || [];
-      var starts = slides.map(function (s) { return s.start; });
+      // 前台只带页数与各页起始时间；页图留在后端，翻到哪页才请求哪页
+      var slideCount = DATA.slideCount || 0;
+      var starts = DATA.starts || [];
+      var slideCache = {};
+      if (DATA.firstSlide) slideCache[0] = DATA.firstSlide;
+      var slideRequestSeq = 0;
       var audio = document.getElementById('courseAudio');
       var slideImg = document.getElementById('slideImg');
       var slideBadge = document.getElementById('slideBadge');
@@ -697,15 +681,15 @@ function renderCourseDetailPage(settings, course, courses) {
       var slideTextCard = document.getElementById('slideTextCard');
       var slideTextTitle = document.getElementById('slideTextTitle');
       var slideTextBullets = document.getElementById('slideTextBullets');
-      function showTextCard(i) {
+      function showTextCard(slide) {
         // 页图缺失/加载失败时降级为文字卡片（标题+要点），与原小程序一致
         if (slideImg) slideImg.style.display = 'none';
         if (slideTextCard) {
           slideTextCard.style.display = '';
-          if (slideTextTitle) slideTextTitle.textContent = slides[i].title || DATA.title;
+          if (slideTextTitle) slideTextTitle.textContent = (slide && slide.title) || DATA.title;
           if (slideTextBullets) {
             slideTextBullets.innerHTML = '';
-            (slides[i].bullets || []).forEach(function (b) {
+            ((slide && slide.bullets) || []).forEach(function (b) {
               var li = document.createElement('li');
               li.textContent = b;
               slideTextBullets.appendChild(li);
@@ -713,24 +697,48 @@ function renderCourseDetailPage(settings, course, courses) {
           }
         }
       }
-      function showSlide(i) {
-        if (!slides.length || i < 0 || i >= slides.length) return;
-        currentSlide = i;
-        if (slides[i].url && slideImg) {
+      function renderSlide(i, slide) {
+        if (slide && slide.url && slideImg) {
           slideImg.style.display = '';
           if (slideTextCard) slideTextCard.style.display = 'none';
-          slideImg.onerror = function () { showTextCard(currentSlide); };
-          if (slideImg.getAttribute('src') !== slides[i].url) slideImg.src = slides[i].url;
+          slideImg.onerror = function () { if (currentSlide === i) showTextCard(slide); };
+          slideImg.alt = DATA.title + '课件第 ' + (i + 1) + ' 页';
+          if (slideImg.getAttribute('src') !== slide.url) slideImg.src = slide.url;
         } else {
-          showTextCard(i);
+          showTextCard(slide);
         }
-        if (slidePageLabel) slidePageLabel.textContent = '第 ' + (i + 1) + ' / ' + slides.length + ' 页';
+      }
+      function fetchSlide(i) {
+        if (slideCache[i]) return Promise.resolve(slideCache[i]);
+        return fetch('/api/course-slide?courseId=' + encodeURIComponent(DATA.courseId) + '&index=' + i)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            var slide = data && data.slide ? data.slide : null;
+            if (slide) slideCache[i] = slide;
+            return slide;
+          })
+          .catch(function () { return null; });
+      }
+      function showSlide(i) {
+        if (!slideCount || i < 0 || i >= slideCount) return;
+        currentSlide = i;
+        if (slidePageLabel) slidePageLabel.textContent = '第 ' + (i + 1) + ' / ' + slideCount + ' 页';
         if (slideBadge) slideBadge.textContent = fmt(starts[i]) + ' 开始';
-        document.querySelectorAll('.slide-item').forEach(function (el) {
-          el.classList.toggle('current', Number(el.getAttribute('data-index')) === i);
-        });
-        // 预加载下一页，切页不闪烁
-        if (slides[i + 1] && slides[i + 1].url) { var pre = new Image(); pre.src = slides[i + 1].url; }
+        var seq = ++slideRequestSeq;
+        if (slideCache[i]) {
+          renderSlide(i, slideCache[i]);
+        } else {
+          fetchSlide(i).then(function (slide) {
+            // 快速拖动时只渲染最后一次请求对应的页，避免旧响应覆盖
+            if (seq === slideRequestSeq && currentSlide === i) renderSlide(i, slide);
+          });
+        }
+        // 只预取下一页（按需），切页不闪烁，也不一次拉全部页图
+        if (i + 1 < slideCount && !slideCache[i + 1]) {
+          fetchSlide(i + 1).then(function (slide) {
+            if (slide && slide.url) { var pre = new Image(); pre.src = slide.url; }
+          });
+        }
       }
       function setFollow(on) {
         follow = on;
@@ -742,7 +750,7 @@ function renderCourseDetailPage(settings, course, courses) {
         if (backCurrentBtn) backCurrentBtn.style.display = on ? 'none' : '';
       }
       function syncSlideToAudio() {
-        if (!audio || !slides.length || !follow) return;
+        if (!audio || !slideCount || !follow) return;
         showSlide(slideIndexAtTime(audio.currentTime));
       }
 
@@ -759,7 +767,7 @@ function renderCourseDetailPage(settings, course, courses) {
       var prevBtn = document.getElementById('slidePrev');
       var nextBtn = document.getElementById('slideNext');
       if (prevBtn) prevBtn.addEventListener('click', function () { setFollow(false); showSlide(Math.max(0, currentSlide - 1)); });
-      if (nextBtn) nextBtn.addEventListener('click', function () { setFollow(false); showSlide(Math.min(slides.length - 1, currentSlide + 1)); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { setFollow(false); showSlide(Math.min(slideCount - 1, currentSlide + 1)); });
       if (followBtn) followBtn.addEventListener('click', function () {
         setFollow(!follow);
         if (follow) syncSlideToAudio();
@@ -767,19 +775,6 @@ function renderCourseDetailPage(settings, course, courses) {
       if (backCurrentBtn) backCurrentBtn.addEventListener('click', function () {
         setFollow(true);
         syncSlideToAudio();
-      });
-      document.querySelectorAll('.slide-item').forEach(function (el) {
-        el.addEventListener('click', function () {
-          var i = Number(el.getAttribute('data-index'));
-          setFollow(true);
-          showSlide(i);
-          if (audio) {
-            audio.currentTime = starts[i] || 0;
-            audio.play();
-          }
-          var stage = document.querySelector('.ppt-card');
-          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
       });
       showSlide(0);
 
@@ -862,14 +857,8 @@ function renderCourseDetailPage(settings, course, courses) {
       audio.addEventListener('seeked', function () { syncUi(); syncSlideToAudio(); });
       audio.addEventListener('loadedmetadata', function () {
         // 默认同步：按音频真实时长平均分配 PPT 翻页（手动时间点优先，不覆盖）
-        if (slides.length && !DATA.manualStarts && audio.duration > 0) {
-          starts = slides.map(function (_, i) { return Math.round(i * audio.duration / slides.length); });
-          document.querySelectorAll('.slide-item').forEach(function (el) {
-            var i = Number(el.getAttribute('data-index'));
-            el.setAttribute('data-start', String(starts[i]));
-            var cap = el.querySelector('.slide-cap span:last-child');
-            if (cap) cap.textContent = fmt(starts[i]);
-          });
+        if (slideCount && !DATA.manualStarts && audio.duration > 0) {
+          starts = starts.map(function (_, i) { return Math.round(i * audio.duration / slideCount); });
           showSlide(slideIndexAtTime(audio.currentTime));
         }
         syncUi();
