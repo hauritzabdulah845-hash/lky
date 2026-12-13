@@ -43,6 +43,8 @@ test('sitemap/robots 核对', () => {
   const rb = generateRobotsTxt(settings);
   assert.ok(rb.includes('Sitemap: https://lky.zhixunsys.cn/sitemap.xml'));
   assert.ok(rb.includes('Disallow: /admin'));
+  for (const ua of ['Baiduspider', 'Bytespider', 'YisouSpider', 'Sogou web spider']) assert.ok(rb.includes(`User-agent: ${ua}`));
+  for (const ua of ['OAI-SearchBot', 'GPTBot', 'PerplexityBot', 'DeepSeekBot']) assert.ok(!rb.includes(`User-agent: ${ua}`));
 });
 
 test('页面 meta 关键词/OG 对齐且无旧品牌残留', () => {

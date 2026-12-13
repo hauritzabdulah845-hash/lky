@@ -16,6 +16,7 @@ const { renderPrivacyPage } = require('./views/chrome');
 const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl, parseDurationSec, averageSlideStarts, effectiveSlideStarts } = require('./views/course');
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
+const baiduSubmit = require('./lib/baidu-submit');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -447,6 +448,7 @@ function handleAudioUpload(req, res, settings, courseId) {
     course.updatedAt = new Date().toISOString();
     const saved = store.saveCourses(courses);
     if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
+    if (course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
     return sendJson(req, res, 200, { ok: true, url, size, courseId: course.id });
   });
 }
@@ -488,6 +490,7 @@ function handleCourseImageUpload(req, res, settings, courseId, kind) {
     course.updatedAt = new Date().toISOString();
     const saved = store.saveCourses(courses);
     if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
+    if (course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
     return sendJson(req, res, 200, { ok: true, url, size, courseId: course.id, slide });
   });
 }
@@ -567,6 +570,7 @@ function handleCoursewareUpload(req, res, settings, courseId) {
     const saved = store.saveCourses(courses);
     if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
     if (converted) previousSlideUrls.forEach(u => deleteMediaUrlIfUnreferenced(u, saved));
+    if (course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
     return sendJson(req, res, 200, {
       ok: true, url, size, courseId: course.id, name: course.coursewareName,
       converted, pages, warning,
@@ -592,6 +596,17 @@ function parseSlideStart(value) {
   if (!m) return undefined;
   const total = Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
   return total <= 6 * 3600 ? total : undefined;
+}
+
+function notifyBaidu(settings, paths) {
+  const token = String(process.env.BAIDU_PUSH_TOKEN || '').trim();
+  if (!baiduSubmit.isValidBaiduToken(token)) return;
+  const base = geo.baseUrl(settings);
+  const host = new URL(base).host;
+  const urls = [...new Set((Array.isArray(paths) ? paths : [])
+    .filter(p => typeof p === 'string' && p.trim())
+    .map(p => `${base}/${p.replace(/^\/+/, '')}`))];
+  if (urls.length) void baiduSubmit.submitUrls({ site: host, token, urls, logger: console });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -812,6 +827,7 @@ const server = http.createServer(async (req, res) => {
           updatedAt: now
         };
         let list = [...articles];
+        const previous = body.id ? articles.find(x => x.id === body.id) : null;
         if (body.id) {
           const idx = list.findIndex(x => x.id === body.id);
           list[idx] = { ...list[idx], ...fields };
@@ -819,6 +835,12 @@ const server = http.createServer(async (req, res) => {
           list.unshift({ id: 'art-' + Date.now().toString(36), ...fields, createdAt: now });
         }
         store.saveArticles(list);
+        const changedPaths = [];
+        if (previous && previous.status === 'published' && (fields.status !== 'published' || previous.slug !== fields.slug)) {
+          changedPaths.push('insights', `insights/${previous.slug}`);
+        }
+        if (fields.status === 'published') changedPaths.push('insights', `insights/${fields.slug}`);
+        notifyBaidu(settings, changedPaths);
         return sendJson(req, res, 200, { ok: true, slug: check.slug });
       }
       if (pathname === '/api/admin/articles' && req.method === 'DELETE') {
@@ -826,8 +848,10 @@ const server = http.createServer(async (req, res) => {
         if (!articles.some(a => a.id === id)) {
           return sendJson(req, res, 404, { ok: false, error: '文章不存在' });
         }
+        const removed = articles.find(a => a.id === id);
         const list = articles.filter(a => a.id !== id);
         store.saveArticles(list);
+        if (removed.status === 'published') notifyBaidu(settings, ['insights', `insights/${removed.slug}`]);
         return sendJson(req, res, 200, { ok: true });
       }
 
@@ -931,9 +955,11 @@ const server = http.createServer(async (req, res) => {
         }
         const now = new Date().toISOString();
         let course;
+        let wasPublic = false;
         const replacedUrls = [];
         if (body.id) {
           course = courses.find(c => c.id === body.id);
+          wasPublic = course.published !== false;
           for (const key of ['audioUrl', 'coverUrl', 'coursewareUrl']) {
             if (course[key] && course[key] !== check[key]) replacedUrls.push(course[key]);
           }
@@ -954,6 +980,7 @@ const server = http.createServer(async (req, res) => {
         }
         const saved = store.saveCourses(courses);
         for (const u of replacedUrls) deleteMediaUrlIfUnreferenced(u, saved);
+        if (wasPublic || course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
       }
       if (pathname === '/api/admin/courses' && req.method === 'DELETE') {
@@ -964,6 +991,7 @@ const server = http.createServer(async (req, res) => {
         const mediaUrls = courseMediaUrls(course);
         const saved = store.saveCourses(courses.filter(c => c.id !== id));
         for (const u of mediaUrls) deleteMediaUrlIfUnreferenced(u, saved);
+        if (course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true });
       }
       if (pathname === '/api/admin/courses/move' && req.method === 'POST') {
@@ -977,7 +1005,9 @@ const server = http.createServer(async (req, res) => {
         }
         [courses[idx], courses[target]] = [courses[target], courses[idx]];
         courses.forEach((c, i) => { c.sort = i + 1; });
-        return sendJson(req, res, 200, { ok: true, courses: store.saveCourses(courses) });
+        const saved = store.saveCourses(courses);
+        notifyBaidu(settings, ['course']);
+        return sendJson(req, res, 200, { ok: true, courses: saved });
       }
       if (pathname === '/api/admin/courses/publish' && req.method === 'POST') {
         const body = await parseBody(req);
@@ -987,6 +1017,7 @@ const server = http.createServer(async (req, res) => {
         course.published = body.published !== false;
         course.updatedAt = new Date().toISOString();
         store.saveCourses(courses);
+        notifyBaidu(settings, ['course', `course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true, course });
       }
       // 课件页时间点批量保存：times 为 [{slideId, start}]，start 支持秒数或 mm:ss；
@@ -1015,6 +1046,7 @@ const server = http.createServer(async (req, res) => {
         course.slidesManualTimes = body.auto ? false : withStart.some(sl => sl.start > 0);
         course.updatedAt = new Date().toISOString();
         const saved = store.saveCourses(courses);
+        if (course.published !== false) notifyBaidu(settings, [`course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
       }
       if (pathname === '/api/admin/courses/slide-move' && req.method === 'POST') {
@@ -1029,6 +1061,7 @@ const server = http.createServer(async (req, res) => {
           [course.slides[idx], course.slides[target]] = [course.slides[target], course.slides[idx]];
           course.updatedAt = new Date().toISOString();
           store.saveCourses(courses);
+          if (course.published !== false) notifyBaidu(settings, [`course/${course.id}`]);
         }
         return sendJson(req, res, 200, { ok: true, course });
       }
@@ -1044,6 +1077,7 @@ const server = http.createServer(async (req, res) => {
         course.updatedAt = new Date().toISOString();
         const saved = store.saveCourses(courses);
         deleteMediaUrlIfUnreferenced(slide.url, saved);
+        if (course.published !== false) notifyBaidu(settings, [`course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true, course: saved.find(c => c.id === course.id) });
       }
 
@@ -1082,6 +1116,7 @@ const server = http.createServer(async (req, res) => {
         const result = store.applyCourseImport(payload, courses);
         if (result.error) return sendJson(req, res, 400, { ok: false, error: result.error });
         const saved = store.saveCourses(result.courses);
+        notifyBaidu(settings, ['course', ...saved.filter(c => c.published !== false).map(c => `course/${c.id}`)]);
         return sendJson(req, res, 200, { ok: true, report: result.report, courses: saved });
       }
 
