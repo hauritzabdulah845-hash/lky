@@ -188,7 +188,7 @@ function renderPrivacyPage(settings) {
   <style>${BASE_CSS}
     .privacy-main{max-width:860px;padding-top:44px;padding-bottom:56px}
     .privacy-main h1{font-size:clamp(28px,4vw,40px);line-height:1.25;margin-bottom:12px}
-    .privacy-main h2{font-size:21px;margin:30px 0 10px;color:#fff}
+    .privacy-main h2{font-size:21px;margin:30px 0 10px;color:var(--text)}
     .privacy-main p,.privacy-main li{color:var(--text-3);font-size:16px;line-height:1.85}
     .privacy-main ul{margin:8px 0 8px 22px}
     .privacy-lead{color:var(--muted);margin-bottom:24px}

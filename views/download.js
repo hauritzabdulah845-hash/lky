@@ -133,7 +133,7 @@ function renderDownloadPage(settings, version) {
     @media (max-width:900px){ .nav-links{display:none;} .menu-btn{display:inline-flex;} }
     section { padding: clamp(48px, 8vw, 88px) 0; }
     .eyebrow { display:inline-block; padding:5px 12px; border-radius:var(--radius-pill); font-size:13px; font-weight:600;
-      color:var(--cyan); background:rgba(56,189,248,0.12); margin-bottom:16px; }
+      color:var(--cyan); background:rgba(37,99,235,0.08); margin-bottom:16px; }
     h1 { font-size:clamp(36px,6vw,58px); line-height:1.15; letter-spacing:-0.02em; font-weight:800; }
     .grad { background:var(--grad-accent); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
     .hero-lead { color:var(--muted); font-size:17px; margin:18px 0 26px; max-width:34em; }
@@ -150,7 +150,7 @@ function renderDownloadPage(settings, version) {
     .version-line { color:var(--muted); font-size:14px; margin-top:14px; }
     .hero-stage { position:relative; display:flex; justify-content:center; padding:20px 0 6px; }
     .hero-aurora { position:absolute; inset:-10% -6% auto; height:78%; pointer-events:none;
-      background:radial-gradient(52% 62% at 50% 38%, rgba(56,189,248,0.30), rgba(125,211,252,0.10) 55%, transparent 75%); filter:blur(6px); }
+      background:radial-gradient(52% 62% at 50% 38%, rgba(37,99,235,0.20), rgba(96,165,250,0.08) 55%, transparent 75%); filter:blur(6px); }
     .phone-frame { position:relative; width:min(300px,78vw); border-radius:42px; padding:11px;
       background:linear-gradient(160deg,#1e293b,#0b1120); border:1px solid rgba(148,197,255,0.35);
       box-shadow:0 30px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14); }
@@ -202,6 +202,16 @@ function renderDownloadPage(settings, version) {
     .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
     .disclaimer { font-size:13px; line-height:1.7; margin-bottom:14px; }
     .text-link { color:var(--cyan); font-weight:600; }
+    /* 下载页版式对齐：与首页/知识库统一容器、标题层级、卡片与间距；产品舞台光晕保留 */
+    body{background:#F8FAFC;color:#14233B}
+    .container{width:min(100% - 40px,1160px)}
+    section{padding:clamp(44px,6vw,76px) 0}
+    .sec-title{color:#14233B;line-height:1.25}
+    .sec-desc,.hero-lead,.version-line{color:#64748B}
+    .dl-card{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(234,242,255,.5) 52%,rgba(255,255,255,.9));color:#14233B;border:1px solid rgba(20,35,59,.10);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 24px rgba(20,35,59,.045)}
+    .qr-card-white{box-shadow:0 8px 24px rgba(20,35,59,.10);border:1px solid #E2E8F0}
+    .qr-wx-id{color:#14233B}.qr-wx-sub{color:#64748B}
+    @media(max-width:600px){.container{width:min(100% - 32px,1160px)}section{padding:40px 0}}
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
