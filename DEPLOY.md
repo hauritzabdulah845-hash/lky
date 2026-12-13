@@ -77,3 +77,21 @@ proxy_send_timeout 300s;
 - `proxy_read_timeout` / `proxy_send_timeout 300s`：大文件慢网上传时避免代理提前超时断开。
 
 改完执行 `nginx -t && nginx -s reload`（宝塔面板里保存配置后重载 Nginx 亦可），再回后台重新上传音频验证。
+
+---
+
+## 六、PPT 课件自动同步依赖（LibreOffice + Poppler，必装）
+
+后台「上传 PPT 课件（自动同步）」传 pptx/ppt/pdf 后，服务器用 LibreOffice Impress 转 PDF、再用 Poppler 渲染逐页图，播放音频时同步自动翻页（与原小程序/H5 一致）。不装这两个系统包时，课件只会保存为前台下载文件（PPTX 会先降级为文字同步页），后台会明确提示。
+
+Ubuntu/Debian 服务器 SSH 执行（只安装系统包，不改其它站点配置，与服务器上其它项目共存）：
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libreoffice-impress poppler-utils
+which soffice pdftoppm
+```
+
+- `which` 两行都输出路径（如 `/usr/bin/soffice`、`/usr/bin/pdftoppm`）即安装成功。
+- 装好后不用改代码，重新在后台上传 PPT 即可自动转换同步；转换页图存 `data/uploads/`，部署升级时备份且不覆盖 `data/`。
+- 限制：课件文件 ≤50MB、≤100 页、页图总大小 ≤80MB、单次转换超时 120 秒。

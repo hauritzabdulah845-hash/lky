@@ -6,6 +6,7 @@ const zlib = require('zlib');
 const { URL } = require('url');
 
 const store = require('./lib/store');
+const pptxSync = require('./lib/pptx-sync');
 const geo = require('./lib/geo');
 const { renderHomePage } = require('./views/home');
 const { renderInsightsListPage, renderArticleDetailPage } = require('./views/insights');
@@ -491,7 +492,10 @@ function handleCourseImageUpload(req, res, settings, courseId, kind) {
   });
 }
 
-// 后台上传课件文件（pdf/ppt/pptx ≤50MB），前台提供查看/下载
+// 后台上传 PPT 课件（pptx/ppt/pdf ≤50MB）：自动转逐页图写入 slides 与音频同步翻页
+// （与原小程序/H5 一致），课件文件本身保留前台查看/下载。
+// 服务器缺 LibreOffice/Poppler 或转换失败时不丢文件：保留下载，
+// PPTX 尝试抽文字生成文字卡片同步，并给后台明确提示。
 function handleCoursewareUpload(req, res, settings, courseId) {
   const courses = store.getCourses(settings);
   const course = courses.find(c => c.id === courseId);
@@ -510,14 +514,66 @@ function handleCoursewareUpload(req, res, settings, courseId) {
       const detected = store.detectCoursewareType(head);
       return detected && '.' + detected === ext ? ext : null;
     }
-  }, (url, size, rawName) => {
+  }, async (url, size, rawName) => {
+    const ext = path.extname(url).toLowerCase();
+    const filePath = resolveMediaFile(url.replace(/^\/media\//, ''));
+    // PPTX 结构校验：zip 里没有 slide 页的不是真 PPTX，直接拒绝且不落课程
+    let textSlides = null;
+    if (ext === '.pptx') {
+      textSlides = filePath ? pptxSync.extractPptxTextSlides(filePath) : null;
+      if (!textSlides) {
+        if (filePath) { try { fs.unlinkSync(filePath); } catch {} }
+        return sendJson(req, res, 400, { ok: false, error: '课件内容与扩展名不一致，请上传真实的 pptx 文件' });
+      }
+    }
     const previous = course.coursewareUrl;
+    const previousSlideUrls = (Array.isArray(course.slides) ? course.slides : []).map(sl => sl.url).filter(Boolean);
     course.coursewareUrl = url;
     course.coursewareName = path.basename(String(rawName || '')).slice(0, 160);
     course.updatedAt = new Date().toISOString();
+
+    let converted = false;
+    let pages = 0;
+    let warning = '';
+    const result = filePath
+      ? await pptxSync.convertCoursewareToSlideImages({ filePath, ext, mediaDir: MEDIA_DIR })
+      : { ok: false, missingTools: false, message: '课件文件保存异常，请重新上传' };
+    if (result.ok) {
+      course.slides = result.slideUrls.map((slideUrl, i) => ({
+        id: 'slide-' + Date.now().toString(36) + '-' + (i + 1),
+        url: slideUrl,
+        title: textSlides && textSlides[i] ? textSlides[i].title : '',
+        bullets: textSlides && textSlides[i] ? textSlides[i].bullets : [],
+        start: null
+      }));
+      course.slidesManualTimes = false; // 新课件按音频时长平均自动翻页
+      recalcAverageSlideTimes(course);
+      converted = true;
+      pages = result.pages;
+    } else if (textSlides && textSlides.length) {
+      // 降级文字卡片：页图缺失时前台展示标题/要点，仍随音频同步翻页
+      course.slides = textSlides.map((sl, i) => ({
+        id: 'slide-' + Date.now().toString(36) + '-' + (i + 1),
+        url: '', title: sl.title, bullets: sl.bullets, start: null
+      }));
+      course.slidesManualTimes = false;
+      recalcAverageSlideTimes(course);
+      converted = 'text';
+      pages = textSlides.length;
+      warning = result.message + '；已先用 PPT 文字生成同步页，安装依赖后重新上传即可显示原版页面图';
+    } else {
+      warning = result.message;
+    }
     const saved = store.saveCourses(courses);
     if (previous && previous !== url) deleteMediaUrlIfUnreferenced(previous, saved);
-    return sendJson(req, res, 200, { ok: true, url, size, courseId: course.id, name: course.coursewareName });
+    if (converted) previousSlideUrls.forEach(u => deleteMediaUrlIfUnreferenced(u, saved));
+    return sendJson(req, res, 200, {
+      ok: true, url, size, courseId: course.id, name: course.coursewareName,
+      converted, pages, warning,
+      message: converted === true
+        ? `PPT 已转换 ${pages} 页，播放音频时将同步自动翻页`
+        : (warning || '课件文件上传成功，前台可查看/下载')
+    });
   });
 }
 

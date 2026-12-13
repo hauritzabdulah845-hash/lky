@@ -313,7 +313,7 @@ function renderAdminPage(settings) {
               <button class="btn btn-primary" onclick="newCourse()">+ 新增课程</button>
             </div>
           </div>
-          <p class="text-sm muted mb-3">在这里持续上传多节音频课：每节可配封面图、PPT 课件图片（与音频同步翻页）和课件文件。前台按下面顺序展示已上架课程，播完自动进入下一节。</p>
+          <p class="text-sm muted mb-3">在这里持续上传多节音频课：每节可配封面图和 PPT 课件：直接上传 PPT/PDF 会自动转成逐页图，播放音频时同步自动翻页。前台按下面顺序展示已上架课程，播完自动进入下一节。</p>
           <div class="card scroll-x">
             <table id="coursesTable">
               <thead><tr><th>封面</th><th>课程</th><th>时长</th><th>音频</th><th>课件</th><th>状态</th><th>操作</th></tr></thead>
@@ -403,16 +403,16 @@ function renderAdminPage(settings) {
                   <button class="btn btn-primary w-full mt-3" onclick="uploadCourseCover()">上传封面图</button>
                 </div>
                 <div class="upload-box">
-                  <h4>上传 PPT 课件图（可多选）</h4>
-                  <p class="text-sm muted">把 PPT 每页导出为图片后批量上传，jpg / png / webp，单张最大 10MB。上传后在下方给每页设起始时间，播放时同步翻页。</p>
+                  <h4>上传课件图片（手动，可多选）</h4>
+                  <p class="text-sm muted">没有 PPT 文件时，也可把每页导出为图片批量上传，jpg / png / webp，单张最大 10MB，播放时同样同步翻页。</p>
                   <input type="file" id="slidesFile" accept=".jpg,.jpeg,.png,.webp,image/*" class="input mt-3" multiple />
                   <button class="btn btn-primary w-full mt-3" onclick="uploadCourseSlides()">批量上传课件图</button>
                 </div>
                 <div class="upload-box">
-                  <h4>上传课件文件</h4>
-                  <p class="text-sm muted">pdf / ppt / pptx，最大 50MB。前台提供查看/下载按钮，PDF 可新窗口打开。</p>
+                  <h4>上传 PPT 课件（自动同步）</h4>
+                  <p class="text-sm muted">直接传 pptx / ppt / pdf，最大 50MB。系统自动转成逐页图，播放音频时同步自动翻页，不用导出图片；原文件同时保留前台查看/下载。转换需要服务器装有 LibreOffice 与 Poppler，见部署说明。</p>
                   <input type="file" id="coursewareFile" accept=".pdf,.ppt,.pptx" class="input mt-3" />
-                  <button class="btn btn-primary w-full mt-3" onclick="uploadCourseware()">上传课件文件</button>
+                  <button class="btn btn-primary w-full mt-3" onclick="uploadCourseware()">上传 PPT 并自动同步</button>
                 </div>
               </div>
               <p class="hint" id="courseUploadState" role="status" aria-live="polite"></p>
@@ -1242,13 +1242,13 @@ function renderAdminPage(settings) {
     async function uploadCourseware() {
       const id = currentCourseId(); if (!id) return;
       const file = document.getElementById('coursewareFile').files[0];
-      if (!file) return alert('请先选择课件文件（pdf / ppt / pptx）');
+      if (!file) return alert('请先选择 PPT 课件（pptx / ppt / pdf）');
       if (file.size > 50 * 1024 * 1024) return alert('课件文件不能超过 50MB');
       try {
-        await uploadCourseFile('/api/admin/upload-courseware?courseId=' + encodeURIComponent(id), file,
-          '正在上传课件文件 ' + file.name + '…');
-        document.getElementById('courseUploadState').textContent = '课件文件上传成功，前台可查看/下载';
-        toast('课件文件已上传');
+        const res = await uploadCourseFile('/api/admin/upload-courseware?courseId=' + encodeURIComponent(id), file,
+          '正在上传并转换课件 ' + file.name + '，页数多时需要等一会儿，请不要关闭页面…');
+        document.getElementById('courseUploadState').textContent = res.message || '课件上传成功';
+        toast(res.converted ? 'PPT 已同步，播放音频时自动翻页' : '课件文件已上传');
         await loadCourses();
       } catch (e) {
         document.getElementById('courseUploadState').textContent = '';
@@ -1272,7 +1272,7 @@ function renderAdminPage(settings) {
         + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === slides.length - 1 ? 'disabled ' : '') + 'onclick="moveSlide(\\'' + esc(sl.id) + '\\', \\'down\\')">下移</button>'
         + '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delSlide(\\'' + esc(sl.id) + '\\')">删除本页</button>'
         + '</div></div>'
-      ).join('') || '<p class="preview-empty">还没有课件图。把 PPT 每页导出为图片后，在上方批量上传。</p>';
+      ).join('') || '<p class="preview-empty">还没有课件页。直接在上方「上传 PPT 课件（自动同步）」传 pptx/pdf，系统会自动转页同步；或批量上传课件图片。</p>';
     }
 
     async function saveSlideTimes(times, auto) {
