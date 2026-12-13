@@ -269,7 +269,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
           添加「${wxName}」微信 <strong>${wx}</strong>，备注「免费学习」，我们把学习安排和产品体验方式发给你。
         </p>
         <button class="btn btn-primary" data-track="article_cta" data-track-label="免费学习" onclick="copyWx()">免费学习 · 复制微信号：${wx}</button>
-        <a class="btn" data-track="article_cta" data-track-label="申请产品体验" href="/#product">申请产品体验</a>
+        <a class="btn" data-track="article_cta" data-track-label="添加老师微信免费学习" href="/#learning">添加老师微信，免费学习</a>
       </div>
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />

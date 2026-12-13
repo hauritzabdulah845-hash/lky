@@ -5,36 +5,32 @@ const { renderSiteHeader, renderSiteFooter, SITE_ANALYTICS_SCRIPT } = require('.
 const { canonicalCategory, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 function renderHomePage(settings, articles) {
-  const HOME_ARTICLE_SLUGS = ['39-boxes-lesson-private-domain','private-domain-1-0-2-0','product-usage-faq'];
+  const HOME_ARTICLE_SLUGS = ['39-boxes-lesson-private-domain','private-domain-1-0-2-0','four-dimensions-good-business'];
   const allPublished = articles.filter(a => a.status === 'published');
   const preferredArticles = HOME_ARTICLE_SLUGS.map(slug => allPublished.find(a => a.slug === slug)).filter(Boolean);
   const homeArticles = [...preferredArticles, ...allPublished.filter(a => !HOME_ARTICLE_SLUGS.includes(a.slug))].slice(0, 3);
+  const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
   const jsonLd = buildHomeJsonLd(settings, articles);
   const canonical = `${baseUrl(settings)}/`;
   const wx = escapeHtml(settings.wechatId);
   const wxName = escapeHtml(settings.wechatName);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
-  const heroShot = escapeHtml(settings.heroScreenshotUrl || '/public/shots/script-rewrite.svg');
-  const cloudShot = escapeHtml(settings.cloudLiveShotUrl || '/public/shots/live-control.svg');
-  const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
-  const product = {
-    name: escapeHtml(settings.productName || '链客云产品体验'),
-    intro: escapeHtml(settings.productIntro || '先了解产品资料与使用说明，再按规则申请体验；体验后有问题有人答疑、有反馈有记录。产品具体信息以正式产品资料为准。'),
-    audience: escapeHtml(settings.productAudience || '适合想先了解再决定的人：没有销售经验、时间有限，或想先验证需求再投入的普通人与实体经营者。'),
-    rules: escapeHtml(settings.productExperienceRules || '先免费学习，再咨询体验范围、资格、数量与配送安排；确认规则后再申请。体验与后续合作分别说明，不要求先购买。'),
-    tools: escapeHtml(settings.productToolRelation || '产品体验是核心，工具只做辅助：AI 内容辅助准备，智讯云播辅助直播答疑，链客云支持问题承接与服务跟进。')
-  };
 
-  const cardHtml = a => `
+
+  const HOME_ARTICLE_DESCRIPTIONS = {
+    '39-boxes-lesson-private-domain': '从真实库存教训出发，复盘为什么先验证需求、再谈投入，普通人可以借鉴的经营顺序。',
+    'private-domain-1-0-2-0': '从降低线下成本、整理客户关系，到借助标准内容与社群协作，拆解普通人可以逐步学习的线上经营路径。',
+    'four-dimensions-good-business': '从真实需求、客户认可、持续服务和长期价值四个角度，建立判断经营方式是否可持续的基本框架。',
+    'four-dimensions-good-business': '从真实需求、客户认可、持续服务和长期价值四个角度，建立判断经营方式是否可持续的基本框架。',
+    'value-marketing-talent-system': '把个人经验整理成可学习、可练习、可复盘的流程，让普通人在持续学习中提升沟通、服务与协作能力。'
+  };
+  const cardHtml = (a, index) => `
     <a class="card insight-card reveal" data-track="article_click" data-track-label="${escapeHtml(a.slug)}" href="/insights/${encodeURIComponent(a.slug)}">
       ${renderArticleCover(a, settings)}
       <div class="tag-pill">${escapeHtml(canonicalCategory(a))}</div>
       <h3>${escapeHtml(a.title)}</h3>
-      <p class="muted">${escapeHtml(a.summary || '').slice(0, 110)}...</p>
-      <div class="card-foot">
-        <span>${escapeHtml((a.updatedAt || a.createdAt || '').slice(0, 10))}</span>
-        <span class="link-arrow">阅读全文 →</span>
-      </div>
+      <p class="muted">${escapeHtml(HOME_ARTICLE_DESCRIPTIONS[a.slug] || '从实际问题出发，理解线上经营中的关键步骤与服务方法。')}</p>
+      <div class="card-foot"><span>方法笔记 ${String(index + 1).padStart(2, '0')}</span><span class="link-arrow">阅读全文 →</span></div>
     </a>
   `;
   const homeArticleCardsHtml = homeArticles.map(cardHtml).join('');
@@ -43,24 +39,19 @@ function renderHomePage(settings, articles) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>${escapeHtml(settings.siteTitle)} — 免费学习 · 产品体验 · 销售闭环</title>
-  <meta name="description" content="${escapeHtml(settings.companyName)}围绕免费学习、产品体验和持续服务，提供 AI 内容辅助、智讯云播与私域运营工具，帮助用户减少外出奔波与重复讲解。" />
+  <title>链客云｜不出门、不硬推销的线上经营方法</title>
+  <meta name="description" content="链客云分享可学习、可实践的线上客户经营方法，帮助普通人理解客户连接、内容表达、社群学习与持续服务。" />
   <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${canonical}" />
-  <meta property="og:title" content="${escapeHtml(settings.siteTitle)} — 不出门，不开口，把产品卖爆" />
-  <meta property="og:description" content="免费学习、申请产品体验，用 AI 内容辅助、智讯云播与私域服务工具，跑通从学习到服务的产品销售闭环。" />
+  <meta property="og:title" content="链客云 — 不出门，不开口，把产品卖爆" />
+  <meta property="og:description" content="免费学习线上客户经营方法，从内容吸引、一对一沟通到社群学习与持续服务，逐步建立清晰的经营流程。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
-  <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
+  <meta property="og:site_name" content="链客云" />
   <meta property="og:locale" content="zh_CN" />
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">${jsonLd}</script>
   <style>${BASE_CSS}${ARTICLE_COVER_CSS}
-    body {
-      background: var(--bg);
-      overflow-x: hidden;
-      padding-bottom: 72px;
-    }
     .custom-row .input { flex: 1; width: auto; }
 
     .nav-links { display: flex; align-items: center; gap: 20px; font-size: 15px; color: var(--muted); }
@@ -75,12 +66,11 @@ function renderHomePage(settings, articles) {
       .menu-btn { display:inline-flex; }
       .nav-actions .btn { display:none; }
       .mobile-nav { display:block; max-height:0; overflow:hidden; transition:max-height .25s ease;
-        border-top:1px solid transparent; background:rgba(255,255,255,.98); }
+        border-top:1px solid transparent; background:#FFFFFF; }
       .mobile-nav.open { max-height:420px; border-top-color:var(--border); }
       .mobile-nav a { display:flex; align-items:center; min-height:52px; padding:0 var(--sp-5);
         font-size:16.5px; font-weight:600; color:var(--text-2); border-bottom:1px solid var(--border); }
       .mobile-nav a:last-child { border-bottom:none; }
-      .mobile-nav a[aria-current="page"] { color:#2563EB; background:#EAF2FF; }
     }
 
     /* Hero */
@@ -88,15 +78,10 @@ function renderHomePage(settings, articles) {
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      color: #1D4ED8; background: #EAF2FF;
-      border: 1px solid #BFDBFE; margin-bottom: 18px;
+      color: var(--cyan); background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.25); margin-bottom: 18px;
     }
     .hero-grid { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,0.95fr); gap: 28px; align-items: center; }
-    .hero h1 {
-      font-size: clamp(28px, 4.2vw, 46px); line-height: 1.22; letter-spacing: -0.02em;
-      margin-bottom: 16px;
-      color: #14233B;
-    }
     .hero-lead { color: var(--muted); font-size: 17px; margin-bottom: 24px; max-width: 560px; }
     .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     .hero-badges { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
@@ -110,9 +95,7 @@ function renderHomePage(settings, articles) {
     .journey-step .text-link { align-self: flex-start; margin-top: 14px; }
     .text-link { background:none; border:0; padding:10px 2px; min-height:44px; display:inline-flex; align-items:center; font:inherit; font-weight:600; color:var(--cyan); cursor:pointer; text-align:left; }
     .text-link:hover { text-decoration:underline; }
-    .hero-shot img { width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; background:var(--bg-elev); }
     .disclaimer { max-width:860px; margin:0 auto 18px; color:var(--muted); font-size:13px; line-height:1.7; text-align:center; }
-    .story-row.single { grid-template-columns:minmax(0,720px); }
 
     /* Section */
     section { padding: clamp(64px, 9vw, 110px) 0; }
@@ -131,12 +114,7 @@ function renderHomePage(settings, articles) {
     .link-arrow { color: var(--cyan); font-weight: 600; }
 
 
-    .product-prices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
-    .product-price { border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; background:rgba(148,163,184,.06); }
-    .product-price strong { display:block; font-size:22px; color:var(--text); }
-    .product-price span { color:var(--muted); font-size:13px; }
     .anchor-offset { display:block; height:0; scroll-margin-top:90px; }
-    @media (max-width:700px){ .product-prices{grid-template-columns:repeat(2,minmax(0,1fr));} }
 
     /* QR Bottom Box */
     .qr-section {
@@ -145,12 +123,12 @@ function renderHomePage(settings, articles) {
       padding: 28px; display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,0.8fr); gap: 24px; align-items: center;
     }
     .qr-card-white {
-      background: #ffffff; color: #0f172a; border-radius: 16px;
+      background: #ffffff; color: #14233B; border-radius: 16px;
       padding: 16px; text-align: center; max-width: 260px; margin: 0 auto;
-      box-shadow: 0 8px 24px rgba(20,35,59,.10); border:1px solid #E2E8F0;
+      box-shadow: 0 12px 32px rgba(20,35,59,.12); border:1px solid #E2E8F0;
     }
     .qr-card-white img { width: 100%; height: auto; max-width: 210px; object-fit: contain; border-radius: 10px; display: block; margin: 0 auto 8px; }
-    .qr-wx-id { font-weight: 700; font-size: 15px; color: #0f172a; }
+    .qr-wx-id { font-weight: 700; font-size: 15px; color: #14233B; }
     .qr-wx-sub { font-size: 12px; color: #475569; }
 
     /* Modal */
@@ -160,7 +138,7 @@ function renderHomePage(settings, articles) {
     }
     .modal-mask.open { display: flex; }
     .modal {
-      background: #FFFFFF; color: #14233B; border: 1px solid var(--border-hi); border-radius: 20px; box-shadow: 0 24px 80px rgba(20,35,59,.18);
+      background: #FFFFFF; color: #14233B; box-shadow: 0 24px 80px rgba(20,35,59,.18); border: 1px solid var(--border-hi); border-radius: 20px;
       max-width: 420px; width: 100%; padding: 24px; position: relative; text-align: center;
     }
     .modal-close {
@@ -180,95 +158,12 @@ function renderHomePage(settings, articles) {
     .toast { top: 20px; left: 50%; transform: translateX(-50%); }
 
 
-    /* 首页视觉样式：全浅色首屏（浅底 + 深海蓝标题 + 品牌蓝强调 + 白色卡片） */
-    .hero { position: relative; padding: 72px 0 56px; overflow: hidden; color:#14233B;
-      background: linear-gradient(180deg, #F8FAFC 0%, #EAF2FF 100%);
-      border-bottom: 1px solid #E2E8F0; }
-    .hero .hero-lead { color:#475569; }
-    .hero .hero-badges { color:#64748B; }
-    .hero .btn:not(.btn-primary) { background:#FFFFFF; color:#14233B; border-color:#CBD5E1; }
-    .hero .container { position:relative; z-index:1; }
-    .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height:1.14; }
-    .hero h1 .grad { color:#2563EB; }
-    .story-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:center; padding:34px 0; }
-    .story-row + .story-row { border-top:1px solid var(--border); }
-    .story-num { font-size:13px; font-weight:800; color:var(--cyan); letter-spacing:2px; margin-bottom:10px; }
-    .story-row h3 { font-size:clamp(24px,3vw,28px); line-height:1.3; margin-bottom:12px; }
-    .story-points { list-style:none; margin:16px 0 20px; display:grid; gap:10px; }
-    .story-points li { padding-left:26px; position:relative; color:var(--text-3); font-size:16px; }
-    .story-points li::before { content:''; position:absolute; left:0; top:7px; width:14px; height:8px;
-      border-left:2px solid var(--emerald); border-bottom:2px solid var(--emerald); transform:rotate(-45deg); }
-    .shot-frame { border:1px solid var(--border-hi); border-radius:var(--radius-lg); overflow:hidden;
-      background:var(--bg-elev); box-shadow:var(--shadow-card); }
-    .shot-bar { display:flex; gap:7px; padding:11px 14px; border-bottom:1px solid var(--border); align-items:center; }
-    .shot-bar i { width:11px;height:11px;border-radius:50%; background:rgba(148,163,184,.35); }
-    .shot-bar span { margin-left:10px; font-size:12px; color:var(--muted); }
-    .shot-frame img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; background:var(--bg-elev); }
-    /* Hero 手机框：浅色边框 + 真实界面图，白色信息 chip */
-    .hero-stage { position:relative; display:flex; justify-content:center; padding:26px 0 10px; }
-    .phone-frame { position:relative; width:min(300px,78vw); border-radius:42px; padding:11px;
-      background:#FFFFFF; border:1px solid #DCE7F5;
-      box-shadow:0 24px 48px rgba(20,35,59,.14); }
-    .phone-frame::before { content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%);
-      width:96px; height:22px; border-radius:12px; background:#E2E8F0; z-index:2; }
-    .phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:32px; background:#f3f7f5; }
-    .stage-chip { position:absolute; z-index:3; display:flex; align-items:center; gap:8px; padding:9px 13px;
-      border-radius:999px; font-size:12.5px; font-weight:700; color:#1D4ED8;
-      background:#FFFFFF; border:1px solid #BFDBFE;
-      box-shadow:0 8px 24px rgba(20,35,59,.10); }
-    .chip-wave { left:-6px; top:16%; } .chip-danmaku { right:-10px; bottom:20%; animation-delay:-3s; }
-        .chip-wave .bars { display:inline-flex; align-items:center; gap:2.5px; height:16px; }
-    .chip-wave .bars i { width:3px; border-radius:2px; background:#3B82F6; animation:bar-dance 1.1s ease-in-out infinite alternate; }
-    .chip-wave .bars i:nth-child(1){height:7px}.chip-wave .bars i:nth-child(2){height:14px;animation-delay:-.2s}
-    .chip-wave .bars i:nth-child(3){height:10px;animation-delay:-.4s}.chip-wave .bars i:nth-child(4){height:16px;animation-delay:-.6s}
-    .chip-wave .bars i:nth-child(5){height:8px;animation-delay:-.8s}
-    @keyframes bar-dance { from { transform:scaleY(.45); } to { transform:scaleY(1); } }
-    .shot-phone { display:flex; justify-content:center; padding:22px 0 0; background:#EAF2FF; }
-    .shot-phone img { width:min(250px,72vw); aspect-ratio:390/700; object-fit:cover; object-position:top; border-radius:26px 26px 0 0;
-      box-shadow:0 16px 36px rgba(20,35,59,.14); background:#f3f7f5; }
-    .phone-back { position:absolute; width:min(240px,62vw); right:-4%; top:7%; opacity:.92; }
-    @media (max-width:900px){ .phone-back{display:none;} .phone-frame{transform:none;} .chip-wave{left:0;} .chip-danmaku{right:0;} }
-    @media (prefers-reduced-motion: reduce) {
-      .stage-chip, .chip-wave .bars i { animation:none !important; }
-    }
-    /* 创始人信任条 / 方法论 / FAQ */
-    .founder-strip { padding:clamp(40px,6vw,64px) 0; }
-    .founder-card { display:flex; flex-wrap:wrap; gap:24px 36px; align-items:center; justify-content:space-between;
-      border:1px solid var(--border-hi); border-radius:var(--radius-lg); padding:32px 36px;
-      background:#FFFFFF; box-shadow:0 8px 24px rgba(20,35,59,.05); }
-    .founder-card h2 { font-size:clamp(28px,3.4vw,34px); line-height:1.3; margin:6px 0 10px; }
-    .founder-card p { color:var(--muted); font-size:16.5px; line-height:1.75; max-width:720px; }
-    .founder-actions { display:flex; flex-wrap:wrap; gap:12px; }
-    .founder-photo { width:190px; flex:0 0 auto; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-hi); }
-    .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
-    .founder-main { flex:1 1 320px; }
-    .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
-    @media (max-width: 760px) { .founder-card { padding:24px; } .founder-photo { width:140px; } }
     .faq-list { display:grid; gap:12px; max-width:860px; }
     .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
     .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
     .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
     .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
 
-    /* 全浅色段落：白卡 + 浅蓝底，长文阅读更舒服 */
-    .section-light { background:linear-gradient(180deg,#F8FAFC,#EAF2FF); color:#14233B; }
-    /* 浅色段与相邻深色段叠加时不再双倍留白，节奏与全站一致 */
-    section.section-light, .founder-strip.section-light { padding:clamp(40px,6vw,64px) 0; }
-    .section-light .sec-head { margin-bottom:28px; }
-    .section-light .sec-kicker { color:#2563EB; }
-    .section-light .sec-desc, .section-light .muted, .section-light .card-foot { color:#475569; }
-    .section-light .card { background:#FFFFFF;
-      border-color:#E2E8F0; box-shadow:0 8px 24px rgba(20,35,59,.05); color:#14233B; }
-    .section-light .card:hover { border-color:rgba(37,99,235,.35); }
-    .section-light .tag-pill { color:#2563EB; background:#EAF2FF; }
-    .section-light .text-link, .section-light .link-arrow { color:#2563EB; }
-    .section-light .founder-card { background:#FFFFFF;
-      border-color:#E2E8F0; box-shadow:0 8px 24px rgba(20,35,59,.06); }
-    .section-light .founder-card p { color:#475569; }
-    .section-light .btn { background:#fff; color:#14233B; border-color:rgba(20,35,59,.16); }
-    /* 克制视差：仅桌面、仅 transform，JS 用 rAF 节流，reduced-motion 关闭 */
-    [data-parallax] { will-change: transform; }
-    @media (max-width:900px) { [data-parallax] { transform:none !important; } }
     html.js .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
     html.js .reveal.in { opacity:1; transform:none; }
     @media (prefers-reduced-motion: reduce) {
@@ -277,7 +172,6 @@ function renderHomePage(settings, articles) {
     }
     @media (max-width: 900px) {
       .hero { padding:52px 0 40px; }
-      .story-row { grid-template-columns:1fr; gap:20px; padding:26px 0; }
       .journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media (max-width: 600px) {
@@ -290,219 +184,279 @@ function renderHomePage(settings, articles) {
       .mobile-bar { display: flex; }
       .mobile-bar .btn { flex: 1; }
     }
+
+    /* LKY A方案：高级简洁企业科技风（首页专属） */
+    :root { --bg:#f8fafc; --bg-elev:#ffffff; --panel:#ffffff; --bg-card:#ffffff; --card:#ffffff; --input-bg:#ffffff;
+      --border:rgba(20,35,59,.12); --border-hi:rgba(37,99,235,.34); --text:#14233b; --text-2:#233754; --text-3:#475569;
+      --muted:#64748b; --cyan:#2563eb; --indigo:#60a5fa; --accent:#2563eb; --grad-primary:linear-gradient(135deg,#2563eb,#1d4ed8);
+      --grad-accent:linear-gradient(135deg,#2563eb,#60a5fa); --shadow-card:0 16px 40px rgba(20,35,59,.07); --shadow-primary:0 8px 22px rgba(37,99,235,.20); }
+    body { background:#f8fafc; color:#14233b; padding-bottom:0; }
+    .nav { background:rgba(255,255,255,.92); border-bottom:1px solid rgba(20,35,59,.10); box-shadow:0 4px 18px rgba(20,35,59,.035); }
+    .brand { color:#14233b; } .brand-dot { background:#2563eb; box-shadow:none; }
+    .nav-links { color:#475569; } .nav-links a:hover { color:#1d4ed8; }
+    .menu-btn { background:#fff; color:#14233b; }
+    .mobile-nav { background:#fff; } .mobile-nav a { color:#334155; border-color:rgba(20,35,59,.08); }
+    .btn { background:#fff; color:#14233b; border-color:rgba(20,35,59,.16); box-shadow:none; }
+    .btn-primary { color:#fff; background:linear-gradient(135deg,#2563eb,#1d4ed8); border-color:#2563eb; box-shadow:0 8px 20px rgba(37,99,235,.18); }
+    .btn-ghost { background:transparent; }
+    .hero-clean { padding:clamp(62px,8vw,104px) 0 72px; background:linear-gradient(180deg,#f1f6ff 0%,#f8fafc 100%); }
+    .hero-clean::before { display:none; } .hero-clean .hero-grid { grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr); gap:clamp(28px,5vw,68px); }
+    .hero-clean .eyebrow { color:#1d4ed8; background:#eaf2ff; border:1px solid #d8e6ff; font-size:13px; padding:7px 14px; }
+    .hero-clean h1 { color:#14233b; background:none; -webkit-text-fill-color:initial; font-size:clamp(40px,5.2vw,62px); line-height:1.18; letter-spacing:-.04em; }
+    .hero-clean h1 .grad { color:#2563EB; }
+    .hero-clean .hero-lead { color:#52637b; font-size:18px; line-height:1.9; max-width:620px; }
+    .hero-clean .hero-ctas { margin:28px 0 18px; }
+    .hero-proofline { display:flex; flex-wrap:wrap; align-items:center; gap:10px; color:#64748b; font-size:13px; }
+    .hero-proofline i { width:4px;height:4px;border-radius:50%;background:#93a4bb; }
+    .hero-note { margin-top:12px; color:#8794a7; font-size:13px; }
+    .hero-visual { border:1px solid #e0e9f6; border-radius:24px; padding:24px; background:rgba(255,255,255,.88); box-shadow:0 24px 70px rgba(29,78,216,.09); }
+    .visual-topline { display:flex; align-items:center; gap:9px; color:#64748b; font-size:12px; font-weight:650; margin-bottom:18px; }
+    .visual-dot { width:8px;height:8px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 5px #eaf2ff; }
+    .visual-flow { display:grid; gap:10px; }
+    .visual-node { display:grid; grid-template-columns:42px 1fr 20px; gap:12px; align-items:center; padding:15px 14px; border:1px solid #e8eef7; border-radius:14px; background:#fff; }
+    .visual-number { width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#eff5ff;color:#2563eb;font-size:12px;font-weight:800; }
+    .visual-node strong { display:block;color:#172b49;font-size:15px; }
+    .visual-node small { display:block;color:#8290a4;font-size:12px;margin-top:2px; }
+    .visual-node>b { color:#8aa4ce;font-size:16px;text-align:center; }
+    .visual-foot { display:flex;justify-content:space-between;gap:10px;padding-top:18px;margin-top:16px;border-top:1px solid #edf1f7;color:#6b7d96;font-size:12px; }
+    section { padding:clamp(58px,7vw,88px) 0; }
+    .section-white { background:#fff; } .section-soft { background:#f5f8fc; }
+    .section-light { background:linear-gradient(180deg,#F8FAFC,#EAF2FF); color:#14233B; }
+    section.section-light, .founder-strip.section-light { padding:clamp(40px,6vw,64px) 0; }
+    .section-light .sec-head { margin-bottom:28px; }
+    .sec-kicker { color:#2563eb; } .sec-title { color:#14233b; letter-spacing:-.025em; }
+    .sec-desc { color:#64748b; line-height:1.85; }
+    .centered-head { text-align:center; } .centered-head .sec-desc { margin-left:auto;margin-right:auto; }
+    .card { background:#fff; border:1px solid #e6edf6; border-radius:18px; box-shadow:0 10px 28px rgba(20,35,59,.045); }
+    .card:hover { border-color:#c6d8f5; box-shadow:0 16px 36px rgba(20,35,59,.075); }
+    .card h3 { color:#1b2f4d; } .muted { color:#64748b; }
+    .method-cards { gap:18px; } .method-card { padding:26px; min-height:255px; }
+    .method-icon { display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#eff5ff;color:#2563eb;font-size:13px;font-weight:800;margin-bottom:12px; }
+    .method-card p { color:#64748b;font-size:15px;line-height:1.85; }
+    .method-result { margin-top:auto;padding-top:18px;color:#2458ad;font-size:13px;font-weight:650; }
+    .learning-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+    .learning-item { display:grid;grid-template-columns:42px 1fr;gap:14px;padding:22px;border:1px solid #e3ebf5;border-radius:16px;background:#fff; }
+    .learning-item>span { width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#eff5ff;color:#2563eb;font-weight:800;font-size:12px; }
+    .learning-item h3 { font-size:17px;color:#1b2f4d;margin:2px 0 6px; }
+    .learning-item p { color:#64748b;font-size:14px;line-height:1.8; }
+    .learning-callout { display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:22px;padding:24px 26px;border-radius:18px;background:#eaf2ff;border:1px solid #dbe8ff; }
+    .learning-callout strong { color:#17345f;font-size:17px; }.learning-callout p { color:#5d7190;font-size:14px;margin-top:4px; }
+    .journey-grid { gap:14px; }.journey-step { min-height:220px;padding:24px; }.journey-step .step-index { color:#2563eb;letter-spacing:1px; }.journey-step h3 { color:#1b2f4d; }.journey-step p { color:#64748b;line-height:1.8; }
+    .journey-assurance { text-align:center;color:#64748b;font-size:14px;margin-top:22px; }
+    .promise-layout { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center; }
+    .promise-list { display:grid;gap:12px; }.promise-list>div { display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:#fff;border:1px solid #e5edf7;border-radius:14px; }
+    .promise-list b { color:#2563eb;font-size:18px; }.promise-list strong { display:block;color:#1b2f4d;font-size:15px; }.promise-list small { display:block;color:#718198;font-size:13px;margin-top:3px; }
+    .insight-card { background:#fff; }.insight-card h3 { color:#1b2f4d; }.insight-card .muted { color:#64748b; }.home-article-index { display:flex;align-items:center;justify-content:space-between;padding:15px 16px;margin:-1px -1px 18px;border-radius:13px;background:linear-gradient(120deg,#edf4ff,#f8fbff);color:#2563eb;font-size:12px;font-weight:700;letter-spacing:.5px; }.home-article-index strong { font-size:24px;color:#9bb8e7;font-weight:750; }
+    .faq-item { border-bottom:1px solid #e5ebf3; }.faq-item summary { color:#1d304d; }.faq-item p { color:#64748b; }
+    .final-cta-section { background:#fff;padding-top:24px; }.qr-section-clean { background:linear-gradient(120deg,#eff5ff,#f8fbff);border:1px solid #dce8f8;border-radius:24px;padding:clamp(24px,4vw,44px);grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr); }
+    .qr-section-clean .sec-title { font-size:clamp(28px,4vw,40px); }.qr-section-clean .sec-desc { color:#5f7088; }.qr-section-clean .qr-card-white { box-shadow:0 14px 36px rgba(20,35,59,.10); }.qr-small-note { color:#8290a4;font-size:12px;margin-top:12px; }
+    .founder-strip { padding:clamp(40px,6vw,64px) 0; }
+    .founder-card { display:flex; flex-wrap:wrap; gap:24px 36px; align-items:center; justify-content:space-between; border:1px solid #e5edf7; border-radius:20px; padding:32px 36px; background:#FFFFFF; box-shadow:0 10px 28px rgba(20,35,59,.045); }
+    .founder-card h2 { font-size:clamp(28px,3.4vw,34px); line-height:1.3; margin:6px 0 10px; color:#14233B; }
+    .founder-card p { color:#64748B; font-size:16px; line-height:1.8; max-width:720px; }
+    .founder-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+    .founder-photo { width:190px; flex:0 0 auto; border-radius:16px; overflow:hidden; border:1px solid #e5edf7; }
+    .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
+    .founder-main { flex:1 1 320px; }
+    @media (max-width:760px) { .founder-card { padding:24px; } .founder-photo { width:140px; } }
+    footer { background:#f8fafc;border-top:1px solid #e5ebf3;color:#718096; }
+    .toast { background:#14233b;color:#fff; }
+    .modal-mask { background:rgba(15,28,48,.58); }.modal { background:#fff;color:#14233b;border:1px solid #dbe5f2;box-shadow:0 24px 80px rgba(20,35,59,.18); }.modal .muted { color:#64748b; }.modal-close { color:#64748b; }
+    @media(max-width:900px){ .hero-clean .hero-grid,.promise-layout { grid-template-columns:1fr; }.hero-visual { max-width:620px; }.mobile-nav.open { background:#fff; }.nav-actions .btn { display:inline-flex; min-height:40px; padding:8px 12px; font-size:13px; } }
+    @media(max-width:640px){ .hero-clean { padding:54px 0 48px; }.hero-clean h1 { font-size:clamp(38px,10vw,48px); }.hero-clean .hero-lead { font-size:16px; }.hero-clean .hero-ctas .btn { width:100%; }.hero-visual { padding:16px;border-radius:18px; }.visual-node { padding:12px 10px; }.visual-foot { flex-direction:column; }.learning-grid,.method-cards { grid-template-columns:1fr; }.learning-callout { align-items:flex-start;flex-direction:column; }.journey-grid { grid-template-columns:1fr; }.journey-step { min-height:0; }.qr-section-clean { grid-template-columns:1fr; }.qr-card-white { max-width:240px; } }
+
+    /* Final visual polish: match the approved LKY brand system. */
+    body { background:#F8FAFC; color:#14233B; }
+    .hero-clean { background:linear-gradient(180deg,#F8FAFC 0%,#F8FAFC 72%,#fff 100%); }
+    .hero-clean .hero-grid { align-items:center; }
+    .hero-clean h1 { max-width:680px; }
+    .hero-clean .hero-lead { max-width:590px; }
+    .hero-visual { border-color:#dce7f5; background:#fff; box-shadow:0 22px 64px rgba(20,35,59,.075); }
+    .visual-node { min-height:70px; }
+    .visual-node:hover { border-color:#bfd4f5; background:#fbfdff; }
+    .nav { background:rgba(255,255,255,.94); }
+    .nav-links a[aria-current="page"] { color:#2563EB; }
+    .btn-primary { background:#2563EB; border-color:#2563EB; }
+    .btn-primary:hover { background:#1d4ed8; }
+    .mobile-nav { background:#fff; }
+    .mobile-nav.open { background:#fff; border-top-color:#e6edf6; }
+    .mobile-nav a { color:#334155; border-bottom-color:#e8eef6; }
+    .mobile-bar { background:rgba(255,255,255,.96); border-top-color:#e2e8f0; box-shadow:0 -8px 24px rgba(20,35,59,.06); }
+    .modal { background:#fff; color:#14233B; }
+    .qr-card-white { box-shadow:0 12px 32px rgba(20,35,59,.12); }
+    @media(max-width:900px) { .hero-clean .hero-grid { grid-template-columns:1fr; } .hero-copy { max-width:760px; } .hero-visual { width:100%; max-width:760px; margin:0 auto; } }
+    @media(max-width:640px) { .hero-clean { padding-top:46px; } .hero-clean h1 { font-size:clamp(35px,9.6vw,46px); } .hero-proofline { gap:7px; font-size:12px; } .visual-node { grid-template-columns:38px 1fr 16px; gap:9px; } }
+
+  
+    /* Responsive QA pass: prevent compact headers and long mobile menus from clipping. */
+    @media (max-width:900px){
+      .mobile-nav{background:#fff!important;max-height:0;overflow-y:auto;overscroll-behavior:contain}
+      .mobile-nav.open{max-height:min(76svh,560px);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+      .mobile-nav a{color:#334155!important}
+      .hero-grid,.promise-layout,.qr-section-clean{grid-template-columns:minmax(0,1fr)}
+      .hero-visual,.hero-copy{min-width:0;width:100%}
+    }
+    @media (max-width:640px){
+      .nav-inner{min-height:60px;gap:8px}
+      .brand{font-size:14px;max-width:calc(100% - 56px)}
+      .nav-actions .btn{display:none!important}
+      .hero-clean{padding:42px 0 36px}
+      .hero-clean h1{font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
+      .hero-clean .hero-lead{font-size:15.5px;line-height:1.75}
+      .hero-clean .hero-ctas{display:grid;grid-template-columns:minmax(0,1fr)}
+      .hero-clean .hero-ctas .btn{width:100%;min-width:0}
+      .container{padding-left:16px;padding-right:16px}
+      .card,.learning-item,.method-card,.journey-step{min-width:0}
+      .sec-title,.page-title{overflow-wrap:anywhere}
+      .footer-inner{align-items:flex-start;flex-direction:column}
+    }
+    @media (max-width:360px){
+      .container{padding-left:14px;padding-right:14px}
+      .hero-clean h1{font-size:30px}
+      .visual-node{grid-template-columns:32px minmax(0,1fr) 14px;gap:7px}
+      .visual-node strong,.visual-node span{overflow-wrap:anywhere}
+    }
+
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  ${renderSiteHeader(settings, { current: 'home', actionHtml: `<button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>` })}
+  ${renderSiteHeader(settings, { current: 'home', actionHtml: `<button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button>` })}
 
   <main id="main-content" tabindex="-1">
-    <!-- Hero -->
-    <section class="hero">
+    <section class="hero hero-clean">
       <div class="container hero-grid">
-        <div>
-          <div class="eyebrow">免费学习 · 免费产品体验 · 工具协同</div>
-          <h1>不出门，不开口，<br /><span class="grad">把产品卖爆</span></h1>
-          <p class="hero-lead">
-            把销售拆成可以跟着学的步骤：先免费学习、申请产品体验，再用 AI 内容辅助、智讯云播辅助直播答疑、链客云支持服务跟进。<strong>少跑腿、少重复讲解，把时间留给真正需要的人。</strong>
-          </p>
+        <div class="hero-copy">
+          <div class="eyebrow">一套普通人也能学习的线上经营方法</div>
+          <h1>不出门，不开口，<br /><span class="grad">把产品卖爆的方法</span></h1>
+          <p class="hero-lead">不是让你一个人到处跑、反复解释，而是让 AI 帮助分析需求、整理内容、提升表达效率；让私域承接客户关系、持续沟通与服务。把原本依赖个人经验的销售动作，整理成一套可以学习、练习、复盘和团队协作的方法。</p>
           <div class="hero-ctas">
-            <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
-            <button class="btn" onclick="openQrModal('产品体验')">申请产品体验</button>
-            <a href="#journey" class="text-link">先看闭环怎么跑 →</a>
+            <button class="btn btn-primary" data-track="cta_click" data-track-label="Hero添加老师微信" onclick="openQrModal('免费学习')">添加老师微信，免费学习</button>
+            <a href="#method" class="btn btn-ghost">先了解这套方法</a>
           </div>
-          <div class="hero-badges" style="margin-top:18px;">
-            <span><i class="dot-ok"></i>先学方法，再申请体验</span>
-            <span><i class="dot-ok"></i>AI协助重复流程，人工做好服务</span>
-            <span><i class="dot-ok"></i>按自己的节奏了解与选择</span>
+          <div class="hero-proofline">
+            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>自愿加入学习社群</span>
           </div>
+          <p class="hero-note">先了解、先学习，不需要当场决定是否参与后续合作。</p>
         </div>
-
-        <div class="hero-stage" data-parallax="6">
-          <div class="stage-chip chip-wave" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span>AI 语音播报中</div>
-          <div class="phone-frame phone-back" aria-hidden="true">
-            <img src="/public/shots/voice-clone.svg" alt="" width="390" height="780" loading="lazy" />
+        <div class="hero-visual" aria-label="从内容吸引到客户服务的四步流程">
+          <div class="visual-topline"><span class="visual-dot"></span>AI + 私域：一套可学习的客户经营流程</div>
+          <div class="visual-flow">
+            <div class="visual-node"><span class="visual-number">01</span><div><strong>AI 辅助分析与内容</strong><small>理解需求，整理表达素材</small></div><b>→</b></div>
+            <div class="visual-node"><span class="visual-number">02</span><div><strong>内容连接客户</strong><small>让有兴趣的人主动了解</small></div><b>→</b></div>
+            <div class="visual-node"><span class="visual-number">03</span><div><strong>私域沟通与学习</strong><small>一对一交流，社群答疑</small></div><b>→</b></div>
+            <div class="visual-node"><span class="visual-number">04</span><div><strong>持续服务与复盘</strong><small>记录反馈，团队协作改进</small></div><b>✓</b></div>
           </div>
-          <div class="phone-frame">
-            <img src="${cloudShot}" alt="智讯云播新版直播中控界面" width="390" height="780" fetchpriority="high" />
-          </div>
-          <div class="stage-chip chip-danmaku" aria-hidden="true">弹幕辅助回复中</div>
+          <div class="visual-foot"><span>减少重复劳动</span><span>让方法可以学习和复用</span></div>
         </div>
       </div>
     </section>
 
+    <section id="method" class="section-white">
+      <div class="container">
+        <div class="sec-head centered-head">
+          <div class="sec-kicker">为什么需要换一种方法</div>
+          <h2 class="sec-title">不是你不够努力，可能是销售方式太依赖个人</h2>
+          <p class="sec-desc">传统做法把太多工作压在一个人身上。我们想教的，是如何把这些动作拆开、整理，再借助线上内容与团队支持完成。</p>
+        </div>
+        <div class="grid-3 method-cards">
+          <article class="card method-card"><span class="method-icon">01</span><h3>获客靠跑、靠熟人</h3><p>每天忙着找人、约人、解释，时间花了不少，却很难形成持续、稳定的客户连接。</p><div class="method-result">需要改变：让内容先建立初步认知</div></article>
+          <article class="card method-card"><span class="method-icon">02</span><h3>介绍靠嘴、靠个人能力</h3><p>每来一个新朋友，都从头讲一遍。有人表达能力强，有人不擅长开口，团队很难保持一致。</p><div class="method-result">需要改变：把经验整理成标准内容</div></article>
+          <article class="card method-card"><span class="method-icon">03</span><h3>成交后缺少持续服务</h3><p>客户问题分散在聊天记录里，学习资料找不到，跟进容易中断，经验也难以沉淀。</p><div class="method-result">需要改变：建立学习、答疑与复盘流程</div></article>
+        </div>
+      </div>
+    </section>
 
-    <!-- 产品提前：先讲清卖什么，再讲怎么学、怎么卖 -->
-    <section id="product" class="reveal"><div class="container">
-      <div class="sec-head">
-        <div class="sec-kicker">产品先讲清楚 · ${product.name}</div>
-        <h2 class="sec-title">先认识产品：四籽油与极睡</h2>
-        <p class="sec-desc">链客云当前围绕四籽油、极睡做产品体验与服务跟进。先看清产品、价格和规则，再决定是否申请体验；不要求先购买，也不建议未验证需求前大量备货。</p>
-      </div>
-      <div class="grid-2">
-        <article class="card">
-          <div class="tag-pill">四籽油</div>
-          <h3>先体验，再按实际需求决定买多少</h3>
-          <div class="product-prices" aria-label="四籽油零售价">
-            <div class="product-price"><strong>286 元/瓶</strong><span>单瓶</span></div>
-            <div class="product-price"><strong>220 元/瓶</strong><span>3 瓶装</span></div>
-            <div class="product-price"><strong>190 元/瓶</strong><span>24 瓶装</span></div>
-            <div class="product-price"><strong>160 元/瓶</strong><span>48 瓶装</span></div>
-          </div>
-          <p class="muted">具体规格与活动以正式产品资料为准。用量、禁忌与储存以瓶身标签为准。</p>
-        </article>
-        <article class="card">
-          <div class="tag-pill">极睡</div>
-          <h3>成分与吃法，只按正式标签说明</h3>
-          <p class="muted">极睡与四籽油都是食品，食品不能代替药品。成分、建议用量、禁忌和注意事项以瓶身标签为准；身体不适持续或加重，请停用并及时就医，不要自行停药或改药。</p>
-          <p class="muted" style="margin-top:12px;">${product.intro}</p>
-        </article>
-      </div>
-      <div class="grid-3" style="margin-top:14px;">
-        <article class="card"><div class="tag-pill">适合谁</div><h3>先验证，再投入</h3><p class="muted">${product.audience}</p></article>
-        <article class="card"><div class="tag-pill">体验规则</div><h3>规则确认后再申请</h3><p class="muted">${product.rules}</p><div class="card-foot"><span>先咨询，再申请</span><button class="text-link" onclick="openQrModal('产品体验')">申请产品体验 →</button></div></article>
-        <article class="card"><div class="tag-pill">退货规则</div><h3>购买后一个月内可申请退货</h3><p class="muted">具体流程、产品状态要求与运费承担以实际售后政策为准。购买前请先确认规格、价格与售后规则。</p></article>
-      </div>
-    </div></section>
-
-    <!-- 闭环路径与免费学习合并：四步讲清，不再单独堆课程卡 -->
-    <section id="journey" class="reveal">
-      <span id="classes" class="anchor-offset" aria-hidden="true"></span>
-      <span id="private-domain" class="anchor-offset" aria-hidden="true"></span>
+    <section id="learning" class="section-soft">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">学习 · 体验 · 服务</div>
-          <h2 class="sec-title">不用先成为销售高手，跟着四步慢慢跑</h2>
-          <p class="sec-desc">免费学习、产品体验、工具协同、持续服务，一条路径讲清。公开课与答疑安排在免费学习时确认，不在这里重复堆课程。</p>
+          <div class="sec-kicker">免费学习内容</div>
+          <h2 class="sec-title">我们具体教什么？</h2>
+          <p class="sec-desc">不先讲复杂理论，从普通人日常能用上的基础动作开始。先学会一件，再逐步练习下一件。</p>
         </div>
-        <div class="journey-grid">
-          <article class="card journey-step" id="learning">
-            <div class="step-index">第 1 步 · 免费学习</div>
-            <h3>先把方法学明白</h3>
-            <p>按产品基础、销售流程、工具实操三个主题学习，公开课和实操答疑一起安排。</p>
-            <p style="margin-top:12px;"><a class="text-link" href="/course" data-track="cta_click" data-track-label="首页音频课程">先听音频课程：新人第一课·双赛道、双金矿（约37分钟，PPT同步）→</a></p>
-          </article>
-          <article class="card journey-step" id="experience">
-            <div class="step-index">第 2 步 · 产品体验</div>
-            <h3>了解后再申请体验</h3>
-            <p>先看四籽油与极睡的资料、价格和规则，再咨询体验范围、资格、数量与配送。</p>
-          </article>
-          <article class="card journey-step">
-            <div class="step-index">第 3 步 · 工具协同</div>
-            <h3>减少重复劳动</h3>
-            <p>AI 内容辅助准备，智讯云播辅助直播答疑，重要信息仍由人工核实。</p>
-          </article>
-          <article class="card journey-step" id="service">
-            <div class="step-index">第 4 步 · 持续服务</div>
-            <h3>把问题和反馈接住</h3>
-            <p>私域、社群、AI名片和线上会议用于自愿了解、答疑与售后跟进；需要专业帮助时及时转人工。</p>
-          </article>
+        <div class="learning-grid">
+          <article class="learning-item"><span>01</span><div><h3>客户梳理与需求识别</h3><p>如何整理已有联系人，理解不同人的兴趣与需求；不盲目打扰，不把好友数量当成客户数量。</p></div></article>
+          <article class="learning-item"><span>02</span><div><h3>内容准备与表达</h3><p>如何把复杂信息整理成容易理解的文字、图片与短内容，减少重复解释，表达更清楚。</p></div></article>
+          <article class="learning-item"><span>03</span><div><h3>一对一沟通与资料承接</h3><p>如何先了解对方想解决的问题，再提供对应资料；不强推、不催促，尊重每个人的选择。</p></div></article>
+          <article class="learning-item"><span>04</span><div><h3>社群学习与团队协作</h3><p>如何利用课程、集中答疑、实操练习和经验交流，让新人知道先做什么、遇到问题找谁。</p></div></article>
+          <article class="learning-item"><span>05</span><div><h3>客户服务与持续跟进</h3><p>如何记录客户提出的问题、按约定提供帮助，并通过反馈复盘不断改进服务。</p></div></article>
+          <article class="learning-item"><span>06</span><div><h3>AI与数字化工具辅助</h3><p>学习用工具提高资料整理和内容准备效率。工具是助手，事实核验、沟通判断和服务责任仍由人承担。</p></div></article>
         </div>
+        <div class="learning-callout"><div><strong>没有基础，也可以从第一课开始。</strong><p>免费学习的具体内容、安排与参与方式，由老师一对一沟通时向你说明。</p><a class="text-link" href="/course">先听一节入门音频课 →</a></div><button class="btn btn-primary" onclick="openQrModal('免费学习')">领取学习指引</button></div>
       </div>
     </section>
 
-    <!-- 创始人信任条 -->
-    <div class="founder-strip section-light reveal" id="trust"><div class="container">
+    <section id="journey" class="section-white">
+      <div class="container">
+        <div class="sec-head centered-head">
+          <div class="sec-kicker">清晰、尊重意愿的学习路径</div>
+          <h2 class="sec-title">添加微信之后，会发生什么？</h2>
+          <p class="sec-desc">不是扫码就自动进群，也不会未经沟通直接把你拉进群。整个过程由你决定是否继续。</p>
+        </div>
+        <div class="journey-grid journey-four">
+          <article class="card journey-step"><div class="step-index">STEP 01</div><h3>添加老师微信</h3><p>扫码后添加老师，备注“免费学习”，领取入门学习指引。</p></article>
+          <article class="card journey-step"><div class="step-index">STEP 02</div><h3>老师一对一沟通</h3><p>由链客云光哥先了解你的基础、关注点和想解决的问题，再说明适合的学习内容。</p></article>
+          <article class="card journey-step"><div class="step-index">STEP 03</div><h3>自愿邀请进入享脉学习群</h3><p>如果你愿意继续系统学习，老师再介绍享脉学习群，并征得你的同意后邀请加入。</p></article>
+          <article class="card journey-step"><div class="step-index">STEP 04</div><h3>免费学习与持续带教</h3><p>通过课程、实操练习、集中答疑和经验交流，逐步学习并解决实际问题。</p></article>
+        </div>
+        <p class="journey-assurance">你可以只了解方法，也可以按自己的节奏学习；是否加入社群、是否了解后续合作，均由你自主决定。</p>
+      </div>
+    </section>
+
+    <section class="section-soft promise-section">
+      <div class="container promise-layout">
+        <div><div class="sec-kicker">我们希望做到的事</div><h2 class="sec-title">免费教方法，认真做服务<br />不靠夸张承诺吸引你</h2><p class="sec-desc">我们更愿意把学习内容、操作步骤和真实边界讲清楚。你学到方法之后，可以自己判断是否适合、是否继续。</p></div>
+        <div class="promise-list"><div><b>✓</b><span><strong>先学习，再判断</strong><small>不要求刚认识就作决定。</small></span></div><div><b>✓</b><span><strong>先沟通，再邀请</strong><small>不会未经同意直接拉群。</small></span></div><div><b>✓</b><span><strong>免费教学，范围说清</strong><small>免费学习内容与后续可能涉及的合作、费用分别说明。</small></span></div><div><b>✓</b><span><strong>尊重隐私与选择</strong><small>不以无差别群发、强制转发或骚扰作为获客方式。</small></span></div></div>
+      </div>
+    </section>
+
+
+    <div class="founder-strip section-light" id="trust"><div class="container">
       <div class="founder-card">
         <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
         <div class="founder-main">
-          <div class="sec-kicker">创始人故事</div>
-          <h2>链客云光哥：20年实体经营后，把教训做成系统</h2>
-          <p>从实体建材到 AI+私域，链客云的方法论不是坐在办公室里想出来的——它来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。这是脱敏复盘，只记录过程与改法，不代表任何人的经营结果。</p>
+          <div class="sec-kicker">带你学习的人</div>
+          <h2>链客云光哥：20年实体经营后，把教训做成方法</h2>
+          <p>从实体建材到 AI+私域，这套方法来自真实的库存教训、跑市场的疲惫，和对普通人经营方式的长期观察。这是脱敏复盘，只记录过程与改法，先免费学习、再自己判断，不代表任何人的经营结果。</p>
           <div class="founder-actions" style="margin-top:16px;">
-            <a class="btn" href="/insights/founder-story-ai-private-domain">读链客云光哥自述</a>
-            <a class="text-link" href="/insights/39-boxes-lesson-private-domain">39箱货的教训 →</a>
+            <button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信，免费学习</button>
+            <a class="text-link" href="/insights/founder-story-ai-private-domain">读链客云光哥自述</a><a class="text-link" href="/insights/39-boxes-lesson-private-domain">39箱货的教训 →</a>
           </div>
         </div>
       </div>
     </div></div>
 
-    <!-- 工具只保留一个主展示：智讯云播真实界面 + 两个辅助能力 -->
-    <section id="tools"><div class="container">
-      <div class="sec-head reveal">
-        <div class="sec-kicker">工具支持</div>
-        <h2 class="sec-title">把重复工作交给工具，把重要服务留给人</h2>
-        <p class="sec-desc">产品是核心，工具是辅助。先看清每个工具实际做什么，再决定是否适合自己。</p>
-      </div>
-      <div class="story-row reveal">
-        <div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span>话术改写 · 逐段生成</span></div>
-          <div class="shot-phone"><img src="${heroShot}" alt="智讯云播话术改写界面" width="390" height="780" loading="lazy" /></div></div>
-        <div>
-          <div class="story-num">智讯云播 · AI 直播助播</div>
-          <h3>让直播答疑更有准备</h3>
-          <p class="muted">提前整理常见问题和产品资料，直播时按标准流程回应；涉及个人健康或具体效果的问题，不替代专业诊疗，转由合适人员处理。</p>
-          <ul class="story-points"><li>话术按排期播报，常见问题提前准备</li><li>抖音填直播链接、B站贴链接、快手用电脑伴侣；实际能力以平台规则和实测为准</li><li>未配置大模型时，话术改写走本地规则；敏感问题转人工确认</li></ul>
-          <p style="margin-top:16px;"><a class="btn btn-primary" data-track="download_page_click" data-track-label="首页工具区" href="/download">下载智讯云播</a> <a class="text-link" data-track="trial_click" data-track-label="首页工具区" href="/download#trial">联系光哥免费试用 →</a></p>
-        </div>
-      </div>
-      <div class="grid-2">
-        <article class="card"><div class="tag-pill">AI 内容辅助</div><h3>让内容准备更有章法</h3><p class="muted">围绕产品资料和经过确认的业务知识整理内容草稿，发布前由负责人核对事实和表达。</p></article>
-        <article class="card"><div class="tag-pill">链客云服务跟进</div><h3>把客户问题接起来</h3><p class="muted">在用户主动咨询或同意联系后提供资料、答疑和售后跟进，不以无差别群发或强迫购买代替服务。</p></article>
-      </div>
-    </div></section>
-
-    <!-- 方法论与知识库合并：首页只放3篇，其余进知识库 -->
-    <section id="methodology" class="section-light reveal">
-      <span id="insights" class="anchor-offset" aria-hidden="true"></span>
+    <section id="methodology" class="section-light">
       <div class="container">
         <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
-          <div>
-            <div class="sec-kicker">链客云方法论</div>
-            <h2 class="sec-title">先把经营想清楚，再谈工具</h2>
-            <p class="sec-desc">首页只放三篇代表作：真实教训、经营方法、产品使用问题。完整文章都在实操知识库。</p>
-          </div>
-          <a href="/insights" class="text-link">进入知识库 →</a>
+          <div><div class="sec-kicker">持续更新的实操知识</div><h2 class="sec-title">先理解方法，再开始练习</h2><p class="sec-desc">从真实经营问题出发，逐步了解客户经营、内容表达和线上协作。</p></div>
+          <a href="/insights" class="text-link">进入实操知识库 →</a>
         </div>
-        <div class="grid-3">
-          ${homeArticleCardsHtml}
-        </div>
+        <div class="grid-3">${homeArticleCardsHtml}</div>
       </div>
     </section>
 
-    <!-- 新人常见问题 -->
-    <section id="faq" class="reveal">
+    <section id="faq" class="section-soft">
       <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">新人先问清楚</div>
-          <h2 class="sec-title">开始之前，先把这九件事问明白</h2>
-        </div>
+        <div class="sec-head centered-head"><div class="sec-kicker">常见问题</div><h2 class="sec-title">你可能还想了解这些</h2></div>
         <div class="faq-list">
-          <details class="faq-item"><summary>我微信好友不多，能开始吗？</summary><p>可以先从免费学习开始，了解产品资料、申请规则和工具流程。是否适合继续经营，可按自己的时间、预算和意愿评估。</p></details>
-          <details class="faq-item"><summary>需要囤货吗？</summary><p>先了解产品供应、体验活动和合作规则，再按实际需求决定；不建议未验证需求前大量备货。产品体验与后续合作分别说明，申请前确认正式规则。</p></details>
-          <details class="faq-item"><summary>要不要出门跑市场、开口推销？</summary><p>经营方向是减少线下奔波和重复介绍：可用内容、社群、线上答疑与 AI 工具辅助流程。但这不代表完全不用沟通，产品说明、实际答疑和售后仍需要人工负责。</p></details>
-          <details class="faq-item"><summary>AI名片是什么？</summary><p>AI名片是链客云四环中的线上介绍与咨询入口，可用于让用户了解资料或提交问题。具体功能和接待方式见产品说明。</p></details>
-          <details class="faq-item"><summary>新人第一步应该做什么？</summary><p>先免费学习，了解产品信息、体验申请规则和服务流程；再结合自己的情况判断是否申请体验或继续合作。AI 内容辅助、智讯云播与链客云都是辅助环节。</p></details>
-          <details class="faq-item"><summary>我不会讲产品，能学吗？</summary><p>能。链客云不要求人人当讲师：先跟着公开课把产品资料和服务流程听懂，专业介绍由标准化素材、社群和线上会议承接，你负责真诚连接、陪听和跟进。学不会硬讲没关系，先把一套动作做熟。</p></details>
-          <details class="faq-item"><summary>每天具体做什么？</summary><p>日常动作很朴素：给好友打标签分类、用统一素材做有针对性的触达、邀请感兴趣的人参加线上会议、陪听答疑、跟进体验反馈。遵守微信规则，不无差别群发、不骚扰，客户自愿了解再往下走。</p></details>
-          <details class="faq-item"><summary>为什么要给好友打标签？</summary><p>打标签是为了精准分类、避免无差别打扰：不同的人关心的问题不一样，分好类才能把合适的资料发给合适的人。标签经营得越细，沟通越省力，客户也越不反感。</p></details>
-          <details class="faq-item"><summary>为什么先送体验、再谈合作？</summary><p>食品不能夸大宣传，讲得再好不如自己先体验。先按规则申请体验、了解产品资料和服务流程，再自主决定是否购买或合作；体验范围与申请条件以具体活动说明为准。</p></details>
+          <details class="faq-item"><summary>免费学习真的免费吗？</summary><p>入门方法学习与约定范围内的教学由团队免费提供。若后续涉及其他服务、工具或商业合作，会另行说明具体内容和可能产生的费用，由你自行判断。</p></details>
+          <details class="faq-item"><summary>添加微信后会直接进群吗？</summary><p>不会。先由老师一对一了解你的情况，说明学习内容；只有在你愿意的情况下，老师才会邀请你加入享脉学习群。</p></details>
+          <details class="faq-item"><summary>我没有销售经验，可以学吗？</summary><p>可以从基础内容开始。学习会从客户梳理、需求沟通、内容表达和服务流程等基础动作入手，不要求你一开始就能独立讲解。</p></details>
+          <details class="faq-item"><summary>“不开口”是不是完全不用沟通？</summary><p>不是。它强调减少重复讲解和个人硬推销，通过标准内容、专业讲解与团队协作提高效率。真实需求沟通和客户服务仍然需要有人负责。</p></details>
+          <details class="faq-item"><summary>加入学习群后要做什么？</summary><p>按照自己的时间参加课程、阅读资料、练习基础动作，有问题可以在约定的学习渠道提问。是否继续参与由你自主决定。</p></details>
+          <details class="faq-item"><summary>是否必须参与后续商业合作？</summary><p>不必须。学习方法与后续商业合作是不同事项。若你主动希望了解合作，会向你完整说明相关主体、内容、条件、费用和风险，再由你决定。</p></details>
         </div>
       </div>
     </section>
 
-    <!-- 底部官方二维码直连卡片 -->
-    <section>
+    <section class="final-cta-section">
       <div class="container">
-        <div class="qr-section">
-          <div>
-            <div class="sec-kicker">从这里开始</div>
-            <h2 class="sec-title">先免费学习，再申请产品体验</h2>
-            <p class="muted" style="margin-bottom:18px;">
-              添加「${wxName}」后，请备注 <strong>「免费学习」</strong> 或 <strong>「产品体验」</strong>。我们会按你的选择回复相应资料、产品体验申请方式与服务安排；不要求先购买。
-            </p>
-            <div class="hero-ctas">
-              <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
-              <button class="btn" onclick="openQrModal('产品体验')">申请产品体验</button>
-              <button class="text-link" onclick="copyWechat()">复制微信号：${wx}</button>
-            </div>
-          </div>
-          <div class="qr-card-white">
-            <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
-            <div class="qr-wx-id">${wxName} · ${wx}</div>
-            <div class="qr-wx-sub">手机微信内长按识别 · 电脑端扫码添加</div>
-          </div>
+        <div class="qr-section qr-section-clean">
+          <div><div class="sec-kicker">从一次真实沟通开始</div><h2 class="sec-title">想学这套方法？<br />先添加老师微信</h2><p class="sec-desc">添加后备注“免费学习”。老师会先与你一对一沟通，了解你的情况并发送学习指引；如果你愿意继续，再邀请你进入享脉学习群。</p><div class="hero-ctas"><button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button><button class="btn btn-ghost" onclick="copyWechat()">复制微信号：${wx}</button></div><p class="qr-small-note">不会自动进群，不需要立即作出合作决定。</p></div>
+          <div class="qr-card-white"><img src="${qrUrl}" alt="${wxName} 微信个人二维码" width="888" height="1131" loading="lazy" /><div class="qr-wx-id">${wxName}</div><div class="qr-wx-sub">微信扫码添加老师</div></div>
         </div>
       </div>
     </section>
@@ -512,21 +466,20 @@ function renderHomePage(settings, articles) {
 
   <!-- Mobile Bottom Sticky Bar -->
   <div class="mobile-bar">
-    <button class="btn btn-primary" onclick="openQrModal('免费学习')">免费学习</button>
-    <button class="btn" onclick="openQrModal('产品体验')">申请产品体验</button>
+    <button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button>
   </div>
 
   <!-- QR Modal -->
   <div id="qrModal" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeQrModal()">
     <div class="modal">
       <button class="modal-close" onclick="closeQrModal()" aria-label="关闭弹窗">×</button>
-      <div class="tag-pill" style="margin:0 auto 10px;">免费学习 · 产品体验咨询</div>
-      <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加「${wxName}」了解学习与体验</h3>
-      <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。</p>
+      <div class="tag-pill" style="margin:0 auto 10px;">免费学习 · 一对一沟通</div>
+      <h3 id="modalTitle" style="font-size:19px;margin-bottom:6px;">添加老师微信，领取免费学习指引</h3>
+      <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。老师会先一对一沟通，征得你同意后再邀请进享脉学习群。</p>
       <div class="qr-card-white" style="margin-bottom:14px;">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
         <div class="qr-wx-id">${wxName} · ${wx}</div>
-        <div class="qr-wx-sub">长按识别二维码添加好友</div>
+        <div class="qr-wx-sub">不会自动进群 · 由老师一对一沟通</div>
       </div>
       <button class="btn btn-primary w-full" onclick="copyWechat()">一键复制微信号：${wx}</button>
     </div>
@@ -549,7 +502,7 @@ function renderHomePage(settings, articles) {
     function openQrModal(keyword) {
       const topic = keyword || '免费学习';
       document.getElementById('modalKeyword').textContent = topic;
-      document.getElementById('modalTitle').textContent = '扫码添加微信，了解「' + topic + '」';
+      document.getElementById('modalTitle').textContent = '添加老师微信，领取免费学习指引';
       lastFocused = document.activeElement;
       document.getElementById('qrModal').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -617,23 +570,6 @@ function renderHomePage(settings, articles) {
           }), { threshold: 0.12 })
         : null;
       document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
-      // 克制滚动视差：桌面端小幅位移，rAF 节流；小屏/减动效直接跳过
-      if (reduced || window.innerWidth <= 900) return;
-      const layers = document.querySelectorAll('[data-parallax]');
-      if (!layers.length) return;
-      let ticking = false;
-      const update = () => {
-        ticking = false;
-        const y = Math.min(window.scrollY, 720);
-        layers.forEach(el => {
-          const depth = parseFloat(el.getAttribute('data-parallax')) || 0;
-          el.style.transform = 'translateY(' + (y * depth / 720).toFixed(1) + 'px)';
-        });
-      };
-      window.addEventListener('scroll', () => {
-        if (!ticking) { ticking = true; requestAnimationFrame(update); }
-      }, { passive: true });
-      update();
     })();
   </script>
 </body>

@@ -7,17 +7,17 @@ const { CONTENT_ARTICLES } = require('../lib/content-articles');
 
 const home = fs.readFileSync(path.join(__dirname, '..', 'views', 'home.js'), 'utf8');
 
-test('首页新人 FAQ 新增 4 问，标题口径同步为九件事', () => {
-  for (const q of ['我不会讲产品，能学吗？', '每天具体做什么？', '为什么要给好友打标签？', '为什么先送体验、再谈合作？']) {
+test('首页方法型 FAQ 六问与转化流程', () => {
+  for (const q of ['免费学习真的免费吗？', '添加微信后会直接进群吗？', '我没有销售经验，可以学吗？', '加入学习群后要做什么？', '是否必须参与后续商业合作？']) {
     assert.ok(home.includes(q), q);
   }
-  assert.ok(home.includes('先把这九件事问明白'));
-  assert.ok(!home.includes('先把这五件事问明白'));
+  assert.ok(home.includes('你可能还想了解这些'));
+  assert.ok(home.includes('不会自动进群'));
 });
 
-test('产品区价格 2 问：四档价与退货以售后政策为准', () => {
-  for (const t of ['286 元/瓶', '220 元/瓶', '190 元/瓶', '160 元/瓶', '一个月内可申请退货', '以实际售后政策为准']) {
-    assert.ok(home.includes(t), t);
+test('首页弱化产品：无产品名、价格与体验入口', () => {
+  for (const t of ['四籽油', '极睡', '286 元/瓶', '220 元/瓶', '申请产品体验', 'id="product"']) {
+    assert.ok(!home.includes(t), t);
   }
 });
 
@@ -34,10 +34,10 @@ test('产品使用 FAQ 文章：10 问、合规口径、无疗效停药宣称', 
   }
 });
 
-test('GEO 同步：llms/sitemap 含产品 FAQ，首页 JSON-LD 含新增 4 问', () => {
+test('GEO 同步：llms/sitemap 含产品 FAQ 文章，首页 JSON-LD 同步方法型 FAQ', () => {
   const settings = { domain: 'lky.example.cn', protocol: 'https', companyName: '智讯网络科技有限公司', siteTitle: '链客云', founderName: '链客云光哥', wechatId: 'LKYSYS001', wechatName: '链客云光哥', communityApp: '社群' };
   assert.ok(geo.generateLlmsTxt(settings, CONTENT_ARTICLES).includes('/insights/product-usage-faq'));
   assert.ok(geo.generateSitemapXml(settings, CONTENT_ARTICLES).includes('/insights/product-usage-faq'));
   const ld = geo.buildHomeJsonLd(settings);
-  for (const q of ['不会讲产品', '每天具体做什么', '打标签', '先送体验']) assert.ok(ld.includes(q), q);
+  for (const q of ['免费学习真的免费吗', '添加微信后会直接进群吗', '享脉学习群', '是否必须参与后续商业合作']) assert.ok(ld.includes(q), q);
 });

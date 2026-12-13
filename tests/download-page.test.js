@@ -48,11 +48,10 @@ test('版本解析：只接受官方域名直链，异常回退官方下载页',
   _resetCacheForTest();
 });
 
-test('首页导航/工具02/页脚有下载入口，sitemap/llms 同步下载页', () => {
+test('首页导航/页脚保留下载入口，sitemap/llms 同步下载页', () => {
   const home = renderHomePage(settings, []);
-  assert.ok((home.match(/href="\/download"/g) || []).length >= 3, '导航+移动+工具/页脚入口');
+  assert.ok((home.match(/href="\/download"/g) || []).length >= 3, '导航+移动+页脚入口');
   assert.ok(home.includes('下载智讯云播'));
-  assert.ok(home.includes('/download#trial'));
   assert.ok(geo.generateSitemapXml(settings, []).includes('https://example.com/download'));
   const llms = geo.generateLlmsTxt(settings, []);
   assert.ok(llms.includes('/download') && llms.includes('免费试用') && llms.includes('链客云光哥'));

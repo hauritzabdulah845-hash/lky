@@ -4,13 +4,12 @@ const { BASE_CSS } = require('./design');
 const { baseUrl } = require('../lib/geo');
 
 const NAV_ITEMS = [
-  { key: 'journey', label: '闭环怎么跑', anchor: '#journey' },
-  { key: 'classes', label: '免费学习', anchor: '#classes' },
+  { key: 'method', label: '方法介绍', anchor: '#method' },
+  { key: 'learning', label: '免费学习', anchor: '#learning' },
+  { key: 'journey', label: '学习流程', anchor: '#journey' },
   { key: 'course', label: '音频课程', href: '/course' },
-  { key: 'product', label: '产品体验', anchor: '#product' },
-  { key: 'tools', label: '工具支持', anchor: '#tools' },
-  { key: 'download', label: '下载', href: '/download' },
-  { key: 'insights', label: '实操知识库', href: '/insights' }
+  { key: 'insights', label: '实操知识库', href: '/insights' },
+  { key: 'download', label: '下载', href: '/download' }
 ];
 
 function clean(value) {
@@ -24,7 +23,7 @@ function navHref(item, current) {
 
 function renderSiteHeader(settings, options = {}) {
   const current = options.current || '';
-  const actionHtml = options.actionHtml || '<a class="btn btn-primary" href="/#classes">免费学习</a>';
+  const actionHtml = options.actionHtml || '<a class="btn btn-primary" href="/#learning">免费学习</a>';
   const links = NAV_ITEMS.map(item => {
     const currentAttr = item.key === current ? ' aria-current="page"' : '';
     return `<a href="${navHref(item, current)}"${currentAttr}>${item.label}</a>`;
@@ -207,11 +206,11 @@ function renderPrivacyPage(settings) {
     <article class="card privacy-card">
       <h2>1. 浏览统计</h2>
       <p>你浏览首页、知识库和文章时，本站会在你的浏览器里保存一个随机编号，用来把同一次访问中的页面浏览和按钮点击对应起来；它不包含你的姓名、手机号等个人信息。</p>
-      <p>我们会记录访问时间、看过哪些页面、点了哪些入口、使用的是手机还是电脑，以及你是从哪个推广链接或渠道进来的。点击免费学习、申请产品体验、联系光哥免费试用、下载安卓版、打开文章、打开微信二维码和复制微信号等动作也会被记录，目的是了解哪些内容和入口真正有人使用，方便改进页面；我们不通过这些统计收集姓名、手机号。</p>
+      <p>我们会记录访问时间、看过哪些页面、点了哪些入口、使用的是手机还是电脑，以及你是从哪个推广链接或渠道进来的。点击免费学习、添加老师微信、联系光哥免费试用、下载安卓版、打开文章、打开微信二维码和复制微信号等动作也会被记录，目的是了解哪些内容和入口真正有人使用，方便改进页面；我们不通过这些统计收集姓名、手机号。</p>
       <p>你可以在浏览器设置中清除本站保存的数据；清除后，下次访问会重新生成随机编号。</p>
 
       <h2>2. 你主动联系我们时</h2>
-      <p>本站不通过网页表单收集姓名、手机号或身份证信息。页面提供官方微信二维码和微信号，只有你主动扫码、添加或复制后联系我们时，我们才会收到你在微信中发送的信息，并按免费学习、产品体验或智讯云播试用的沟通需要处理。</p>
+      <p>本站不通过网页表单收集姓名、手机号或身份证信息。页面提供官方微信二维码和微信号，只有你主动扫码、添加或复制后联系我们时，我们才会收到你在微信中发送的信息，并按免费学习、学习群邀请或智讯云播试用的沟通需要处理。</p>
 
       <h2>3. 安卓包与官方下载域名</h2>
       <p>智讯云播安卓安装包由官方下载域名 <strong>live.bfjzs.com</strong> 提供。点击下载、打开网页版或 PC 管理端后，你将进入该域名；安装 APP 后，APP 内的账号、权限和数据处理以产品内说明及开通时告知为准。下载前请确认浏览器地址属于该官方域名。</p>
