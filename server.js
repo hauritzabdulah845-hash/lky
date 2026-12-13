@@ -53,13 +53,14 @@ function securityHeaders(req) {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy': [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https:",
+      "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "media-src 'self' https:",
       "connect-src 'self' https:",
       "font-src 'self' data:",
       "frame-ancestors 'none'",
+      "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'"
     ].join('; ')
@@ -68,9 +69,41 @@ function securityHeaders(req) {
   return headers;
 }
 
+function trustsProxy() {
+  // 默认不信任任何转发头，避免客户端伪造来源 IP / HTTPS 状态；
+  // 仅当反向代理已配置为覆盖并清洗转发头时，显式设置 TRUST_PROXY=1 启用。
+  return process.env.TRUST_PROXY === '1';
+}
+
 function isHttps(req) {
   if (req.socket && req.socket.encrypted) return true;
-  return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+  return trustsProxy() && String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+}
+
+// 登录/退出/后台写入的跨站校验：拒绝明确跨站的浏览器请求（防 CSRF/登录 CSRF）。
+// 无 Origin 的非浏览器客户端放行（浏览器 POST 通常会携带 Origin）；
+// 只比对 Origin 的 host、不比对 scheme：站点在反向代理后以 HTTPS 对外、
+// Node 只看到 HTTP 时，同源登录的 Origin 是 https://同域名，不能误伤。
+function requestOriginAllowed(req) {
+  const fetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  if (fetchSite === 'cross-site') return false;
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  if (origin === 'null') return false;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = String(req.headers.host || '').toLowerCase();
+    return Boolean(host) && parsed.host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+function rejectCrossOrigin(req, res) {
+  if (requestOriginAllowed(req)) return false;
+  sendJson(req, res, 403, { ok: false, error: '请求来源校验失败，请刷新页面后重试' });
+  return true;
 }
 
 const ASSET_VERSION = (() => {
@@ -168,7 +201,7 @@ const LOGIN_MAX_FAILS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 function clientIp(req) {
-  if (process.env.TRUST_PROXY !== '0') {
+  if (trustsProxy()) {
     const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     if (xff) return xff;
   }
@@ -615,6 +648,7 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 200, 'text/html; charset=utf-8', renderAdminPage(settings));
     }
     if (pathname === '/api/admin/login' && req.method === 'POST') {
+      if (rejectCrossOrigin(req, res)) return;
       const ip = clientIp(req);
       const locked = loginLockedMinutes(ip);
       if (locked > 0) {
@@ -638,6 +672,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(JSON.stringify({ ok: true }));
     }
     if (pathname === '/api/admin/logout' && req.method === 'POST') {
+      if (rejectCrossOrigin(req, res)) return;
       const token = getCookie(req, 'zx_admin_token');
       if (token) SESSIONS.delete(token);
       res.writeHead(200, {
@@ -651,6 +686,7 @@ const server = http.createServer(async (req, res) => {
     // 6. Protected Admin APIs
     if (pathname.startsWith('/api/admin/')) {
       if (!isAuthed(req)) return sendJson(req, res, 401, { ok: false, error: 'Unauthorized' });
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && rejectCrossOrigin(req, res)) return;
 
       if (pathname === '/api/admin/analytics' && req.method === 'GET') {
         return sendJson(req, res, 200, store.getAnalyticsSummary());

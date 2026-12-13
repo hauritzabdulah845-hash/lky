@@ -8,6 +8,8 @@ const { execFileSync } = require('child_process');
 // 临时数据目录 + 旧版 SHA-256 哈希种子，验证兼容登录与自动升级
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lky-test-'));
 process.env.LKY_DATA_DIR = tmpDir;
+// 本文件用 X-Forwarded-For 模拟不同来源 IP 验证限流，按受信任反向代理部署开启
+process.env.TRUST_PROXY = '1';
 
 const store = require('../lib/store');
 const LEGACY_PASSWORD = 'LegacyPass123';
