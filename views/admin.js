@@ -797,7 +797,7 @@ function renderAdminPage(settings) {
           .map(c => '<' + (i === 0 ? 'th' : 'td') + '>' + inline(c.trim()) + '</' + (i === 0 ? 'th' : 'td') + '>').join('') + '</tr>').join('') + '</table>';
         table = [];
       };
-      const inline = t => esc(t).replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+|\/[^\s)]*)\)/g, '<img src=\"$2\" alt=\"$1\" loading=\"lazy\" />').replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>').replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
+      const inline = t => esc(t).replace(/!\\[([^\\]]*)\\]\\((https:\\/\\/[^\\s)]+|\\/[^\\s)]*)\\)/g, '<img src=\"$2\" alt=\"$1\" loading=\"lazy\" />').replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>').replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
       for (const line of lines) {
         const t = line.trim();
         if (t.startsWith('|')) { table.push(t); continue; }
@@ -986,8 +986,8 @@ function renderAdminPage(settings) {
     function parseTimeInput(v) {
       const s = String(v == null ? '' : v).trim();
       if (!s) return null;
-      if (/^\d+$/.test(s)) return Number(s);
-      const m = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+      if (/^\\d+$/.test(s)) return Number(s);
+      const m = s.match(/^(?:(\\d+):)?(\\d{1,2}):(\\d{2})$/);
       if (!m) return null;
       return Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
     }
@@ -1015,11 +1015,11 @@ function renderAdminPage(settings) {
           + '<td>' + (slideCount ? slideCount + ' 页课件图' : '无课件图') + (c.coursewareUrl ? '<div class="text-sm muted">含课件文件</div>' : '') + '</td>'
           + '<td><span class="badge ' + (c.published !== false ? 'badge-pub' : 'badge-draft') + '">' + (c.published !== false ? '已上架' : '已下架') + '</span></td>'
           + '<td><div class="course-row-actions">'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="editCourse(\'' + esc(c.id) + '\')">编辑/上传</button>'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === 0 ? 'disabled ' : '') + 'onclick="moveCourse(\'' + esc(c.id) + '\', \'up\')">上移</button>'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === coursesCache.length - 1 ? 'disabled ' : '') + 'onclick="moveCourse(\'' + esc(c.id) + '\', \'down\')">下移</button>'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="toggleCoursePublish(\'' + esc(c.id) + '\')">' + (c.published !== false ? '下架' : '上架') + '</button>'
-          + '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delCourse(\'' + esc(c.id) + '\')">删除</button>'
+          + '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="editCourse(\\'' + esc(c.id) + '\\')">编辑/上传</button>'
+          + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === 0 ? 'disabled ' : '') + 'onclick="moveCourse(\\'' + esc(c.id) + '\\', \\'up\\')">上移</button>'
+          + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === coursesCache.length - 1 ? 'disabled ' : '') + 'onclick="moveCourse(\\'' + esc(c.id) + '\\', \\'down\\')">下移</button>'
+          + '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="toggleCoursePublish(\\'' + esc(c.id) + '\\')">' + (c.published !== false ? '下架' : '上架') + '</button>'
+          + '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delCourse(\\'' + esc(c.id) + '\\')">删除</button>'
           + '</div></td></tr>';
       }).join('') || '<tr><td colspan="7">还没有课程，点右上角「新增课程」开始上传。</td></tr>';
     }
@@ -1219,9 +1219,9 @@ function renderAdminPage(settings) {
         + '<input class="input slide-time" data-slide-id="' + esc(sl.id) + '" value="' + (sl.start === null || sl.start === undefined ? '' : fmtSec(sl.start)) + '" placeholder="mm:ss" aria-label="第 ' + (i + 1) + ' 页起始时间" />'
         + '</div>'
         + '<div class="row" style="gap:6px">'
-        + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === 0 ? 'disabled ' : '') + 'onclick="moveSlide(\'' + esc(sl.id) + '\', \'up\')">上移</button>'
-        + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === slides.length - 1 ? 'disabled ' : '') + 'onclick="moveSlide(\'' + esc(sl.id) + '\', \'down\')">下移</button>'
-        + '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delSlide(\'' + esc(sl.id) + '\')">删除本页</button>'
+        + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === 0 ? 'disabled ' : '') + 'onclick="moveSlide(\\'' + esc(sl.id) + '\\', \\'up\\')">上移</button>'
+        + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === slides.length - 1 ? 'disabled ' : '') + 'onclick="moveSlide(\\'' + esc(sl.id) + '\\', \\'down\\')">下移</button>'
+        + '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delSlide(\\'' + esc(sl.id) + '\\')">删除本页</button>'
         + '</div></div>'
       ).join('') || '<p class="preview-empty">还没有课件图。把 PPT 每页导出为图片后，在上方批量上传。</p>';
     }
@@ -1268,7 +1268,7 @@ function renderAdminPage(settings) {
     function applyBatchTimes() {
       const inputs = [...document.querySelectorAll('.slide-time[data-slide-id]')];
       if (!inputs.length) return alert('还没有课件图，先上传课件图');
-      const lines = document.getElementById('batchTimes').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const lines = document.getElementById('batchTimes').value.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean);
       if (!lines.length) return alert('请先粘贴时间列表，一行一个 mm:ss');
       const times = [];
       for (let i = 0; i < Math.min(lines.length, inputs.length); i++) {
