@@ -990,7 +990,7 @@ const server = http.createServer(async (req, res) => {
             if (course[key] && course[key] !== check[key]) replacedUrls.push(course[key]);
           }
           Object.assign(course, check, { updatedAt: now });
-          if (!check.coursewareUrl) course.coursewareName = '';
+          if (!check.coursewareUrl && !/[.]html?$/i.test(course.coursewareName)) course.coursewareName = '';
           recalcAverageSlideTimes(course);
         } else {
           course = {
@@ -1065,6 +1065,36 @@ const server = http.createServer(async (req, res) => {
         store.saveCourses(courses);
         notifyBaidu(settings, ['course', `course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true, course });
+      }
+      if (pathname === '/api/admin/courses/html-deck' && req.method === 'POST') {
+        const {courseId,pages,name} = await parseBody(req) || {};
+        const courses = store.getCourses(settings);
+        const course = courses.find(c=>c.id===courseId);
+        const reject = error => sendJson(req,res,400,{ok:false,error});
+        if (!course || course.published) return reject('请选择草稿或已上架课程的编辑副本');
+        if (!Array.isArray(pages) || !pages.length || pages.length>200) return reject('课件应有 1–200 页');
+        const manual = pages[0]?.start != null;
+        const duration = parseDurationSec(course.duration);
+        for (const [i,page] of pages.entries()) {
+          if (!page || typeof page.title!=='string' || !page.title.trim() || page.title.length>120 ||
+              !Array.isArray(page.bullets) || page.bullets.length>12 || page.bullets.some(b=>typeof b!=='string'||b.length>200)) {
+            return reject(`第 ${i+1} 页内容不合规：标题最多 120 字，每页最多 12 段，每段最多 200 字`);
+          }
+          const t = page.start;
+          if (manual ? (!Number.isSafeInteger(t) || (i===0 ? t!==0 : t<=pages[i-1].start) || (duration>0 && t>=duration)) : t!=null) {
+            return reject(`第 ${i+1} 页时间无效，请全部省略或从 0 秒开始递增，且早于音频结束`);
+          }
+        }
+        const old = courseMediaUrls(course);
+        course.slides = pages.map(({title,bullets,start})=>({id:'slide-'+crypto.randomBytes(10).toString('hex'),title,bullets,start:start??null,url:''}));
+        course.coursewareUrl = '';
+        course.coursewareName = typeof name==='string' && /[.]html?$/i.test(name) ? path.basename(name) : '课件.html';
+        course.slidesManualTimes = manual;
+        recalcAverageSlideTimes(course);
+        course.updatedAt = new Date().toISOString();
+        const saved = store.saveCourses(courses);
+        for (const url of old) deleteMediaUrlIfUnreferenced(url,saved);
+        return sendJson(req,res,200,{ok:true});
       }
       // 课件页时间点批量保存：times 为 [{slideId, start}]，start 支持秒数或 mm:ss；
       // 保存后按时间升序排列课件页（未设时间的保持原相对顺序排在已设之后由前台等分/手动处理）

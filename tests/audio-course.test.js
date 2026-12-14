@@ -439,6 +439,19 @@ test('集成：课程库增删改、上传绑定、同步时间点、上下架�
     courses = await res.json();
     assert.equal(courses.length, 1);
     assert.equal(courses[0].id, 'course-xinren-diyi-ke');
+    const draft = (await (await fetch(base+'/api/admin/courses', {
+      method:'POST',headers:jsonHeaders,body:JSON.stringify({title:'HTML 试听',duration:'0:15',published:false})
+    })).json()).course;
+    const deck = starts => fetch(base+'/api/admin/courses/html-deck', {
+      method:'POST',headers:jsonHeaders,body:JSON.stringify({courseId:draft.id,
+        pages:starts.map((start,i)=>({title:'标题'+i,bullets:['要点'],start}))})
+    });
+    assert.equal((await deck([0,5,4])).status,400);
+    for (const starts of [[null,null,null],[0,4,9]]) {
+      assert.equal((await deck(starts)).status,200);
+      const list = await (await fetch(base+'/api/admin/courses',{headers:jsonHeaders})).json();
+      assert.deepEqual(list.find(c=>c.id===draft.id).slides.map(sl=>sl.start),starts[0]===null?[0,5,10]:starts);
+    }
   } finally {
     child.kill('SIGTERM');
     fs.rmSync(dir, { recursive: true, force: true });

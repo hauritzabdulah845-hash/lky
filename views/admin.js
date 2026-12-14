@@ -482,9 +482,9 @@ function renderAdminPage(settings) {
                   <section><h4>配套课件（选填）</h4>
                     <button id="openSync" class="btn btn-primary" hidden onclick="openSyncStudio()">编辑同步时间</button>
                     <p id="deckName"></p><div id="deckStrip"></div>
-                    <input id="materials" type="file" hidden multiple accept=".ppt,.pptx,.pdf,.jpg,.jpeg,.png,.webp" onchange="courseTask(uploadMaterials)">
+                    <input id="materials" type="file" hidden multiple accept=".html,.htm,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.webp" onchange="courseTask(uploadMaterials)">
                     <button class="drop" onclick="field('materials').click()">＋ 上传文档或追加图片</button>
-                    <small>一个 PPT / PDF 或多张图片。播放音频时同步自动翻页。</small>
+                    <small>一个 PPT / PDF 或多张图片。播放音频时同步自动翻页。<br>也可导入 HTML 标题和要点，不保留原动画与样式。<a href="/public/course-example.html" download>下载示例</a></small>
                     <div id="materialStatus" role="status"></div>
               <details><summary>管理课件页与翻页时间</summary>
               <h4 class="mt-4">PPT 课件页（默认按音频时长平均自动翻页）</h4>
@@ -1623,8 +1623,38 @@ function renderAdminPage(settings) {
       }
     }
 
+    async function importHtmlDeck(file) {
+      if (file.size > 5*1024*1024) throw new Error('HTML 不能超过 5 MB');
+      // Keep imported markup inert. Only plain text and timestamps leave the template.
+      const template = document.createElement('template');
+      template.innerHTML = await file.text();
+      const root = template.content;
+      root.querySelectorAll('script,style,iframe,object,embed,svg,template,noscript').forEach(el=>el.remove());
+      const selector = root.querySelector('.slide,[data-slide]') ? '.slide,[data-slide]' : 'section';
+      const nodes = Array.from(root.querySelectorAll(selector)).filter(el=>!el.querySelector(selector));
+      if (!nodes.length || nodes.length>200) throw new Error('需要 1–200 页，请用 section 或 .slide 标记每一页');
+      const pages = nodes.map((el,i)=>{
+        const heading = el.querySelector('h1,h2,h3,h4');
+        const title = heading?.textContent.trim() || '第 '+(i+1)+' 页';
+        heading?.remove();
+        const bullets = Array.from(el.querySelectorAll('li,p')).filter(n=>!n.querySelector('li,p')).map(n=>n.textContent.trim()).filter(Boolean);
+        if (!bullets.length && el.textContent.trim()) bullets.push(el.textContent.trim());
+        if (!heading && !bullets.length) throw new Error('第 '+(i+1)+' 页没有可导入文字，请检查文件');
+        const raw = el.getAttribute('data-start');
+        const start = raw===null ? null : parseTimeInput(raw);
+        if (raw!==null && start===null) throw new Error('第 '+(i+1)+' 页起点无效');
+        return {title,bullets,start};
+      });
+      if (!confirm('导入 '+pages.length+' 页文字课件，替换原有课件。仅提取标题及段落，不执行脚本，不保留图片、排版或动画。继续吗？')) return;
+      const id = await stageMedia(currentCourseId());
+      const result = await api('/api/admin/courses/html-deck',{method:'POST',body:JSON.stringify({courseId:id,pages,name:file.name})});
+      if (!result.ok) throw new Error(result.error);
+      await refreshMedia(id);
+      field('materialStatus').textContent = '已导入 '+pages.length+' 页 · '+(pages[0].start===null?'平均翻页':'按指定时间翻页');
+    }
     function uploadMaterials() {
       const files = Array.from(field('materials').files);
+      if (files.length===1 && /[.]html?$/i.test(files[0].name)) return importHtmlDeck(files[0]).finally(()=>{field('materials').value='';});
       if (files.length===1 && /[.](pptx?|pdf)$/i.test(files[0].name)) return uploadCourseware(files[0]);
       if (!files.length || !files.every(f => /[.](jpe?g|png|webp)$/i.test(f.name))) return alert('请选择单个文档或一组图片');
       return uploadCourseSlides(files);
