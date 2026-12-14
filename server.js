@@ -939,6 +939,18 @@ const server = http.createServer(async (req, res) => {
       }
 
       // 音频课程库管理（后台持续上传多节课：音频/封面/PPT课件图/课件文件）
+      // An unpublished working copy keeps the live media referenced during replacement.
+      if (pathname === '/api/admin/courses/stage' && req.method === 'POST') {
+        const { id } = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const source = courses.find(c => c.id === id && c.published);
+        if (!source) return sendJson(req,res,409,{ok:false,error:'课程状态已改变，请刷新'});
+        const stage = { ...source, id: 'stage-'+crypto.randomBytes(10).toString('hex'),
+          title: '未提交副本 · '+source.title, published:false, views:0,
+          sort: (courses.at(-1)?.sort || 0)+1 };
+        store.saveCourses([...courses,stage]);
+        return sendJson(req,res,200,{ok:true,id:stage.id});
+      }
       if (pathname === '/api/admin/courses' && req.method === 'GET') {
         return sendJson(req, res, 200, store.getCourses(settings));
       }
@@ -963,6 +975,17 @@ const server = http.createServer(async (req, res) => {
         if (body.id) {
           course = courses.find(c => c.id === body.id);
           wasPublic = course.published !== false;
+          if (body.stageId) {
+            const stage = courses.find(c => c.id === body.stageId && c.id.startsWith('stage-') && !c.published);
+            if (!stage || !wasPublic || stage === course || body.baseTime !== course.updatedAt) {
+              return sendJson(req,res,409,{ok:false,error:'课程已变化，未覆盖线上版本，请刷新核对'});
+            }
+            replacedUrls.push(...courseMediaUrls(course), ...courseMediaUrls(stage));
+            course.slides = stage.slides;
+            course.slidesManualTimes = stage.slidesManualTimes;
+            course.coursewareName = stage.coursewareName;
+            courses.splice(courses.indexOf(stage),1);
+          }
           for (const key of ['audioUrl', 'coverUrl', 'coursewareUrl']) {
             if (course[key] && course[key] !== check[key]) replacedUrls.push(course[key]);
           }
