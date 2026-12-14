@@ -9,6 +9,7 @@ function renderHomePage(settings, articles) {
   const allPublished = articles.filter(a => a.status === 'published');
   const preferredArticles = HOME_ARTICLE_SLUGS.map(slug => allPublished.find(a => a.slug === slug)).filter(Boolean);
   const homeArticles = [...preferredArticles, ...allPublished.filter(a => !HOME_ARTICLE_SLUGS.includes(a.slug))].slice(0, 3);
+  const storyPhoto = escapeHtml(settings.founderStoryPhotoUrl || '/public/founder-livingroom.webp');
   const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
   const jsonLd = buildHomeJsonLd(settings, articles);
   const canonical = `${baseUrl(settings)}/`;
@@ -328,7 +329,7 @@ function renderHomePage(settings, articles) {
       border:1px solid #e3ebf5; border-radius:14px; background:#f8fbff; }
     .evidence-person:hover, .evidence-course:hover { border-color:#bfd4f5; background:#fff; }
     .evidence-photo { flex:0 0 auto; width:52px; height:56px; border-radius:10px; overflow:hidden; border:1px solid #e5edf7; }
-    .evidence-photo img { width:100%; height:100%; object-fit:cover; object-position:26% 12%; transform:scale(1.55); transform-origin:30% 16%; }
+    .evidence-photo img { width:100%; height:100%; object-fit:cover; object-position:center 20%; transform:scale(1.45); transform-origin:45% 24%; }
     .evidence-play { flex:0 0 auto; width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
       background:#2563EB; color:#fff; font-size:15px; padding-left:3px; }
     .evidence-text strong { display:block; color:#172b49; font-size:15px; line-height:1.35; }
@@ -346,7 +347,7 @@ function renderHomePage(settings, articles) {
     /* 创始人图：人物在画面左侧，放大占比并向左裁切，减少图库感留白 */
     .founder-card { padding:28px 32px; gap:20px 32px; }
     .founder-photo { width:240px; }
-    .founder-photo img { aspect-ratio:3/4; object-position:26% 10%; transform:scale(1.35); transform-origin:28% 18%; }
+    .founder-photo img { aspect-ratio:3/4; object-position:center top; }
     /* 知识库卡：封面改全浅色品牌视觉，内容驱动高度 */
     .insight-card { padding:16px; }
     .insight-card .article-cover { aspect-ratio:16/8.4; margin-bottom:12px; border-color:#e3ebf5; }
@@ -584,6 +585,22 @@ function renderHomePage(settings, articles) {
       .learning-callout .text-link { width:100%; }
       footer nav a { padding:0 4px; }
     }
+    .examples { margin-top:48px; border-top:1px solid #dce5ef; padding-top:32px; }
+    .examples h3 { font-size:clamp(22px,3vw,30px); color:#14233b; }
+    .examples details { border-bottom:1px solid #dce5ef; }
+    .examples summary { padding:18px 0; cursor:pointer; color:#1d4ed8; font-weight:600; }
+    .examples p { color:#334155; line-height:1.85; margin:0 0 16px; }
+    .examples .sample { background:#f1f6ff; padding:16px 20px; border-radius:12px; }
+    #trust .founder-card { display:grid; grid-template-columns:44% 1fr; gap:0; padding:0; overflow:hidden; border:none; background:white; }
+    #trust .founder-photo { width:100%; height:100%; border:0; border-radius:0; }
+    #trust .founder-photo img { height:100%; aspect-ratio:1; object-position:32% top; mask-image:linear-gradient(to right, black 68%, transparent); }
+    #trust .founder-main { padding:clamp(24px,4vw,60px) 6% clamp(24px,4vw,60px) 2%; }
+    #trust h2 { text-wrap:balance; margin:12px 0 20px; }
+    @media(max-width:760px) {
+      #trust .founder-card { grid-template-columns:100%; }
+      #trust .founder-photo img { height:auto; aspect-ratio:4/3; mask-image:linear-gradient(black 78%,transparent); }
+      #trust .founder-main { padding:8px 20px 28px; }
+    }
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
@@ -598,13 +615,13 @@ function renderHomePage(settings, articles) {
         <div class="hero-copy">
           <div class="eyebrow">一套普通人也能学习的线上经营方法</div>
           <h1>不出门，不开口，<br /><span class="grad">把产品卖爆的方法</span></h1>
-          <p class="hero-lead">让 AI 帮你分析需求、整理内容、提升表达效率，让私域承接客户关系与持续服务——把原本靠个人经验的销售动作，整理成可学习、可练习、可复盘的方法。</p>
+          <p class="hero-lead">用 AI 写朋友圈、介绍产品、跟进客户。老师带你用自己的生意做练习，从第一条文案开始。</p>
           <div class="hero-ctas">
             <button class="btn btn-primary" data-track="cta_click" data-track-label="Hero添加老师微信" onclick="openQrModal('免费学习')">添加老师微信</button>
             <a href="#method" class="btn btn-ghost">先了解这套方法</a>
           </div>
           <div class="hero-proofline">
-            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>自愿加入享脉学习群</span><i></i><span>不需要当场决定</span>
+            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>不需要当场决定</span>
           </div>
         </div>
         <div class="hero-visual" aria-label="带你学习的人、新人课程与四步流程">
@@ -646,6 +663,25 @@ function renderHomePage(settings, articles) {
           <figure class="product-proof method-proof">
             <img src="/public/shots/script-rewrite.svg" alt="智讯云播话术改写界面，展示原文整理与分段改写功能" width="390" height="780" loading="lazy" />
           </figure>
+        </div>
+        <div class="examples">
+          <h3>同一盒蓝莓，三个经营场景</h3>
+          <p>展开看看怎么问 AI。以下为预设示例，发送前请核对商品信息。</p>
+          <details name="shop-example" open>
+            <summary>写朋友圈 · 新货到店</summary>
+            <p>我问：今天新到云南蓝莓，想告诉附近的老顾客，别写得像广告。</p>
+            <p class="sample">AI 示例：今天店里来了云南蓝莓。早上喜欢吃酸奶的朋友，可以加一小把试试。想看看这批果子的大小？我拍张近照发你。</p>
+          </details>
+          <details name="shop-example">
+            <summary>跟进客户 · 问完价格没下单</summary>
+            <p>我问：顾客昨天问过蓝莓价格，怎么补充信息又不催单？</p>
+            <p class="sample">AI 示例：昨天您问的蓝莓，我可以把包装上的净含量和果子大小拍给您，方便您比较。需要的话跟我说一声就好。</p>
+          </details>
+          <details name="shop-example">
+            <summary>直播介绍 · 展示商品</summary>
+            <p>我问：开播时怎么介绍这盒蓝莓，不夸大甜度？</p>
+            <p class="sample">AI 示例：我把镜头拉近，先给大家看看这一盒的果子大小。再翻到背面，看标签上的产地和净含量。喜欢酸甜口还是偏甜口？我现场尝一颗，说说这一颗的口感。</p>
+          </details>
         </div>
       </div>
     </section>
@@ -701,7 +737,7 @@ function renderHomePage(settings, articles) {
 
     <div class="founder-strip section-light" id="trust"><div class="container">
       <div class="founder-card">
-        <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
+        <div class="founder-photo"><img src="${storyPhoto}" alt="链客云光哥" width="1040" height="1040" loading="lazy" /></div>
         <div class="founder-main">
           <div class="sec-kicker">带你学习的人</div>
           <h2>链客云光哥：20年实体经营后，把教训做成方法</h2>
@@ -859,15 +895,23 @@ function renderHomePage(settings, articles) {
       sync();
     })();
 
-    function copyWechat() {
+    async function copyWechat() {
       track('copy_wechat', WECHAT_ID);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(WECHAT_ID).then(() => showToast('已复制微信号：' + WECHAT_ID + '，快去微信粘贴添加吧'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = WECHAT_ID; document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); document.body.removeChild(ta);
-        showToast('已复制微信号：' + WECHAT_ID);
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(WECHAT_ID);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = WECHAT_ID;
+          document.body.appendChild(ta);
+          try {
+            ta.select();
+            if (!document.execCommand('copy')) throw new Error('copy denied');
+          } finally { ta.remove(); }
+        }
+        showToast('已复制微信号：' + WECHAT_ID + '，请打开微信添加好友');
+      } catch {
+        showToast('复制失败，请手动搜索微信号：' + WECHAT_ID);
       }
     }
 

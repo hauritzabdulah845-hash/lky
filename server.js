@@ -896,6 +896,7 @@ const server = http.createServer(async (req, res) => {
           heroScreenshotUrl: typeof body.heroScreenshotUrl === 'string' ? body.heroScreenshotUrl.trim().slice(0, 500) : (settings.heroScreenshotUrl || ''),
           cloudLiveShotUrl: typeof body.cloudLiveShotUrl === 'string' ? body.cloudLiveShotUrl.trim().slice(0, 500) : (settings.cloudLiveShotUrl || ''),
           founderPhotoUrl: typeof body.founderPhotoUrl === 'string' ? body.founderPhotoUrl.trim().slice(0, 500) : (settings.founderPhotoUrl || ''),
+          founderStoryPhotoUrl: typeof body.founderStoryPhotoUrl === 'string' ? body.founderStoryPhotoUrl.trim().slice(0, 500) : (settings.founderStoryPhotoUrl || ''),
           productName: typeof body.productName === 'string' ? body.productName.trim().slice(0, 80) : (settings.productName || ''),
           productIntro: typeof body.productIntro === 'string' ? body.productIntro.trim().slice(0, 600) : (settings.productIntro || ''),
           productAudience: typeof body.productAudience === 'string' ? body.productAudience.trim().slice(0, 600) : (settings.productAudience || ''),
