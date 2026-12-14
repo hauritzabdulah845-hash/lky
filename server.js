@@ -58,7 +58,7 @@ function securityHeaders(req) {
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
-      "media-src 'self' https:",
+      "media-src 'self' https: blob:",
       "connect-src 'self' https:",
       "font-src 'self' data:",
       "frame-ancestors 'none'",
@@ -444,6 +444,8 @@ function handleAudioUpload(req, res, settings, courseId) {
   }, (url, size) => {
     const previous = course.audioUrl;
     course.audioUrl = url;
+    const duration = req.headers['x-audio-duration'];
+    if (typeof duration === 'string' && /^(?:\d{1,4}:)?\d{1,2}:[0-5]\d$/.test(duration)) course.duration = duration;
     recalcAverageSlideTimes(course); // 换音频后按时长重算平均翻页（手动时间优先）
     course.updatedAt = new Date().toISOString();
     const saved = store.saveCourses(courses);
@@ -977,7 +979,12 @@ const server = http.createServer(async (req, res) => {
             createdAt: now,
             updatedAt: now
           };
-          courses.push(course);
+          const position = body.position ?? courses.length + 1;
+          if (!Number.isInteger(position) || position < 1 || position > courses.length + 1) {
+            return sendJson(req, res, 400, { ok:false, error:'插入位置超出范围' });
+          }
+          courses.splice(position-1, 0, course);
+          courses.forEach((item,i) => { item.sort = i+1; });
         }
         const saved = store.saveCourses(courses);
         for (const u of replacedUrls) deleteMediaUrlIfUnreferenced(u, saved);
@@ -995,6 +1002,21 @@ const server = http.createServer(async (req, res) => {
         if (course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true });
       }
+      if (pathname === '/api/admin/courses/reorder' && req.method === 'POST') {
+        const { original, ids } = (await parseBody(req)) || {};
+        const courses = store.getCourses(settings);
+        if (!Array.isArray(original) || original.length !== courses.length || courses.some((c,i) => c.id !== original[i])) {
+          return sendJson(req, res, 409, { ok:false, error:'课程顺序已变化，请刷新后重试' });
+        }
+        const byId = new Map(courses.map(c => [c.id,c]));
+        if (!Array.isArray(ids) || ids.length !== courses.length || new Set(ids).size !== courses.length || ids.some(id => !byId.has(id))) {
+          return sendJson(req, res, 400, { ok:false, error:'请提交完整且无重复的课程列表' });
+        }
+        const saved = store.saveCourses(ids.map((id,i) => ({ ...byId.get(id), sort:i+1 })));
+        notifyBaidu(settings, ['course']);
+        return sendJson(req, res, 200, { ok:true, courses:saved });
+      }
+
       if (pathname === '/api/admin/courses/move' && req.method === 'POST') {
         const body = await parseBody(req);
         const courses = store.getCourses(settings);

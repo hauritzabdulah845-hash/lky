@@ -143,8 +143,8 @@ test('首页、后台、sitemap、llms 均有新人课程入口', () => {
   assert.ok(admin.includes('id="tab-courses"'));
   assert.ok(admin.includes('id="audioFile"') && admin.includes('uploadCourseAudio'));
   assert.ok(admin.includes('id="coverFile"') && admin.includes('uploadCourseCover'));
-  assert.ok(admin.includes('id="slidesFile"') && admin.includes('multiple'), '课件图可多选批量上传');
-  assert.ok(admin.includes('id="coursewareFile"') && admin.includes('uploadCourseware'));
+  assert.ok(admin.includes('id="materials"') && admin.includes('multiple'), '课件图可多选批量上传');
+  assert.ok(admin.includes('id="materials"') && admin.includes('uploadCourseware'));
   assert.ok(admin.includes('averageDistribute'), '平均分配时间点');
   assert.ok(admin.includes('applyBatchTimes'), '批量粘贴时间列表');
   assert.ok(admin.includes('/api/admin/courses'));
@@ -382,6 +382,17 @@ test('集成：课程库增删改、上传绑定、同步时间点、上下架�
     const newAudio = await res.json();
     assert.ok(!fs.existsSync(audioFile), '旧音频文件已清理');
     assert.ok(fs.existsSync(path.join(dir, 'uploads', path.basename(newAudio.url))));
+
+    const reorder = (original, ids) => fetch(base + '/api/admin/courses/reorder', {
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ original, ids })
+    });
+    const beforeOrder = (await (await fetch(base + '/api/admin/courses', { headers: jsonHeaders })).json()).map(c => c.id);
+    const reversed = beforeOrder.slice().reverse();
+    assert.equal((await reorder(beforeOrder, beforeOrder.map(() => created.id))).status, 400);
+    const reordered = await (await reorder(beforeOrder, reversed)).json();
+    assert.deepEqual(reordered.courses.map(c => c.id), reversed);
+    assert.equal((await reorder(beforeOrder, reversed)).status, 409);
+    assert.equal((await reorder(reversed, beforeOrder)).status, 200);
 
     // 排序上移 + 下架后前台消失、详情 404
     res = await fetch(base + '/api/admin/courses/move', {

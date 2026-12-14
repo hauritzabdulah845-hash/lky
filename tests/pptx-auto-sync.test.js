@@ -98,9 +98,9 @@ test('服务器缺 soffice/pdftoppm 时降级提示明确', async () => {
 
 test('后台文案讲清传 PPT 自动同步，DEPLOY 有依赖安装说明', () => {
   const html = renderAdminPage({});
-  assert.ok(html.includes('上传 PPT 课件（自动同步）'));
+  assert.ok(html.includes('配套课件（选填）'));
   assert.ok(html.includes('播放音频时同步自动翻页'));
-  assert.ok(html.includes('上传课件图片（手动'));
+  assert.ok(html.includes('一个 PPT / PDF 或多张图片'));
   const deploy = fs.readFileSync(path.join(__dirname, '..', 'DEPLOY.md'), 'utf8');
   assert.ok(deploy.includes('apt-get install -y libreoffice-impress poppler-utils'));
   assert.ok(deploy.includes('which soffice pdftoppm'));
