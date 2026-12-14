@@ -524,7 +524,7 @@ function renderCourseDetailPage(settings, course, courses) {
   const slides = (Array.isArray(course.slides) ? course.slides : [])
     .map(sl => ({
       id: sl.id,
-      url: safeMediaUrl(sl.url),
+      markup: sl.markup, url: safeMediaUrl(sl.url),
       start: sl.start,
       title: clean(sl.title),
       bullets: Array.isArray(sl.bullets) ? sl.bullets.filter(b => clean(b)) : []
@@ -574,7 +574,7 @@ function renderCourseDetailPage(settings, course, courses) {
         <span class="ppt-page-label" id="slidePageLabel">第 1 / ${slides.length} 页</span>
         <span class="muted text-sm" id="slideBadge">${fmtTime(starts[0])} 开始</span>
       </div>
-      <div class="ppt-stage">
+      <div class="ppt-stage"><div id="studentDeck" hidden></div>
         ${firstSlide.url ? `<img class="stage-img" id="slideImg" src="${escapeHtml(firstSlide.url)}" alt="${escapeHtml(title)}课件第 1 页" />` : ''}
         <div class="slide-text-card" id="slideTextCard" ${firstSlide.url ? 'style="display:none"' : ''}>
           <h3 id="slideTextTitle">${escapeHtml(firstSlide.title || title)}</h3>
@@ -645,7 +645,7 @@ function renderCourseDetailPage(settings, course, courses) {
     slideCount: slides.length,
     starts,
     firstSlide: slides.length
-      ? { url: slides[0].url, title: slides[0].title, bullets: slides[0].bullets }
+      ? { markup: slides[0].markup, url: slides[0].url, title: slides[0].title, bullets: slides[0].bullets }
       : null,
     manualStarts,
     nextUrl: next ? `/course/${encodeURIComponent(next.id)}` : '',
@@ -739,7 +739,20 @@ function renderCourseDetailPage(settings, course, courses) {
           }
         }
       }
+      const paintDeck = ${require('./html-slide').toString()};
       function renderSlide(i, slide) {
+        const deck = document.getElementById('studentDeck');
+        if (deck) {
+          deck.hidden = !(slide && slide.markup);
+          if (!deck.hidden) {
+            deck.style.display = "block";
+            if (slideImg) slideImg.style.display='none';
+            slideTextCard.style.display='none';
+            paintDeck(deck,slide.markup);
+            return;
+          }
+          deck.style.display='none';
+        }
         if (slide && slide.url && slideImg) {
           slideImg.style.display = '';
           if (slideTextCard) slideTextCard.style.display = 'none';
