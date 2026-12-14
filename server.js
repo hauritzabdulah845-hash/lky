@@ -691,7 +691,7 @@ const server = http.createServer(async (req, res) => {
       const slides = course && Array.isArray(course.slides)
         ? course.slides
           .map(sl => ({
-            url: safeMediaUrl(sl.url),
+            markup: sl.markup, url: safeMediaUrl(sl.url),
             start: sl.start,
             title: typeof sl.title === 'string' ? sl.title.trim() : '',
             bullets: Array.isArray(sl.bullets) ? sl.bullets.filter(b => typeof b === 'string' && b.trim()) : []
@@ -707,7 +707,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         index,
         total: slides.length,
-        slide: { url: sl.url, start: starts[index], title: sl.title, bullets: sl.bullets }
+        slide: { markup: sl.markup, url: sl.url, start: starts[index], title: sl.title, bullets: sl.bullets }
       });
     }
     if (pathname.startsWith('/course/') && req.method === 'GET') {
@@ -1086,7 +1086,7 @@ const server = http.createServer(async (req, res) => {
           }
         }
         const old = courseMediaUrls(course);
-        course.slides = pages.map(({title,bullets,start})=>({id:'slide-'+crypto.randomBytes(10).toString('hex'),title,bullets,start:start??null,url:''}));
+        course.slides = pages.map(({title,bullets,start,markup})=>({markup:typeof markup==='string'?markup:undefined,id:'slide-'+crypto.randomBytes(10).toString('hex'),title,bullets,start:start??null,url:''}));
         course.coursewareUrl = '';
         course.coursewareName = typeof name==='string' && /[.]html?$/i.test(name) ? path.basename(name) : '课件.html';
         course.slidesManualTimes = manual;

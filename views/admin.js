@@ -484,7 +484,7 @@ function renderAdminPage(settings) {
                     <p id="deckName"></p><div id="deckStrip"></div>
                     <input id="materials" type="file" hidden multiple accept=".html,.htm,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.webp" onchange="courseTask(uploadMaterials)">
                     <button class="drop" onclick="field('materials').click()">＋ 上传文档或追加图片</button>
-                    <small>一个 PPT / PDF 或多张图片。播放音频时同步自动翻页。<br>也可导入 HTML 标题和要点，不保留原动画与样式。<a href="/public/course-example.html" download>下载示例</a></small>
+                    <small>一个 PPT / PDF 或多张图片。播放音频时同步自动翻页。<br>HTML 原版预览 · 支持内嵌样式与图片，不执行脚本。<a href="/public/course-example.html" download>下载示例</a></small>
                     <div id="materialStatus" role="status"></div>
               <details><summary>管理课件页与翻页时间</summary>
               <h4 class="mt-4">PPT 课件页（默认按音频时长平均自动翻页）</h4>
@@ -514,7 +514,7 @@ function renderAdminPage(settings) {
                 </details>
               </div>
               <aside id="listenStage"><h4>学员视角预览</h4>
-                <div class="stage-art"><span id="artTitle"></span><img id="listenImage" alt="课程预览" hidden></div>
+                <div id="adminDeck" hidden></div><div class="stage-art"><span id="artTitle"></span><img id="listenImage" alt="课程预览" hidden></div>
                 <div id="deckNav" hidden><button class="btn" id="prevSlide">上一页</button><button class="btn" id="zoomSlide">放大查看</button><button class="btn" id="nextSlide">下一页</button></div>
                 <strong id="sampleTitle"></strong><p id="listenCaption"></p>
                 <audio controls preload="metadata" id="listenAudio"></audio>
@@ -527,7 +527,7 @@ function renderAdminPage(settings) {
             <dialog id="syncRoom" aria-label="课件同步工作台">
               <header><h4>课件同步工作台</h4><button class="btn" id="syncExit">返回编辑</button></header>
               <div class="syncBody"><div id="syncRail"></div><div>
-                <div id="syncScreen"><img id="syncImage" alt="当前课件"><span id="syncText"></span></div>
+                <div id="roomDeck" hidden></div><div id="syncScreen"><img id="syncImage" alt="当前课件"><span id="syncText"></span></div>
                 <div class="syncBar"><button class="btn" id="syncBefore">上一页</button><strong id="syncIndex"></strong><button class="btn" id="syncAfter">下一页</button>
                 本页起点 <input id="syncStart" class="input" style="width:100px" aria-label="本页起点"></div>
                 <audio controls id="syncSound"></audio>
@@ -1303,10 +1303,13 @@ function renderAdminPage(settings) {
     }
 
     const field = id => document.getElementById(id);
+    const paintDeck = ${require('./html-slide').toString()};
     function stopPreview() {
       document.querySelector('#coursesTable audio')?.pause?.();
       const player = field('listenAudio');
       player.ontimeupdate = player.onloadedmetadata = player.onseeked = null;
+      field('adminDeck').hidden = true;
+      if (field('listenImage').parentElement) field('listenImage').parentElement.hidden=false;
       field('deckNav').hidden = true;
       field('deckStrip').innerHTML = '';
       player.pause();
@@ -1334,6 +1337,9 @@ function renderAdminPage(settings) {
         if (active === index) return;
         const slide = slides[index];
         const src = slide ? slide.url : c.coverUrl;
+        field('adminDeck').hidden = !slide?.markup;
+        if (image.parentElement) image.parentElement.hidden = !!slide?.markup;
+        if (slide?.markup) paintDeck(field('adminDeck'),slide.markup);
         image.hidden = !src;
         if (src && image.getAttribute('src') !== src) image.src = src;
         field('listenCaption').textContent = slide ? (index+1)+' / '+slides.length+' · '+(slide.title || '课件预览') : '♫ '+c.title;
@@ -1629,23 +1635,37 @@ function renderAdminPage(settings) {
       const template = document.createElement('template');
       template.innerHTML = await file.text();
       const root = template.content;
-      root.querySelectorAll('script,style,iframe,object,embed,svg,template,noscript').forEach(el=>el.remove());
+      const css = Array.from(root.querySelectorAll('style'),el=>el.outerHTML).join('');
+      root.querySelectorAll('script,style,iframe,object,embed,template,noscript').forEach(el=>el.remove());
       const selector = root.querySelector('.slide,[data-slide]') ? '.slide,[data-slide]' : 'section';
       const nodes = Array.from(root.querySelectorAll(selector)).filter(el=>!el.querySelector(selector));
       if (!nodes.length || nodes.length>200) throw new Error('需要 1–200 页，请用 section 或 .slide 标记每一页');
       const pages = nodes.map((el,i)=>{
+        el.removeAttribute('hidden');
+        el.classList.add('active','present');
+        el.style.setProperty('visibility','visible','important');
+        el.style.setProperty('opacity','1','important');
+        if (el.style.display==='none') el.style.removeProperty('display');
+        let page = el.cloneNode(true);
+        for(let parent=el.parentElement;parent;parent=parent.parentElement){
+          const wrapper=parent.cloneNode(false);
+          wrapper.append(page);
+          page=wrapper;
+        }
+        const markup='<style>.slide.active{display:block}</style>'+css+'<style>body{counter-reset:pageNo '+i+'}</style>'+page.outerHTML;
         const heading = el.querySelector('h1,h2,h3,h4');
         const title = heading?.textContent.trim() || '第 '+(i+1)+' 页';
         heading?.remove();
         const bullets = Array.from(el.querySelectorAll('li,p')).filter(n=>!n.querySelector('li,p')).map(n=>n.textContent.trim()).filter(Boolean);
         if (!bullets.length && el.textContent.trim()) bullets.push(el.textContent.trim());
-        if (!heading && !bullets.length) throw new Error('第 '+(i+1)+' 页没有可导入文字，请检查文件');
+
         const raw = el.getAttribute('data-start');
         const start = raw===null ? null : parseTimeInput(raw);
         if (raw!==null && start===null) throw new Error('第 '+(i+1)+' 页起点无效');
-        return {title,bullets,start};
+        return {markup,title:title.slice(0,120),bullets:bullets.slice(0,12).map(b=>b.slice(0,200)),start};
       });
-      if (!confirm('导入 '+pages.length+' 页文字课件，替换原有课件。仅提取标题及段落，不执行脚本，不保留图片、排版或动画。继续吗？')) return;
+      if(new Blob([JSON.stringify(pages)]).size>5*1024*1024) throw new Error('拆页后超过 5 MB，请精简图片或样式');
+      if (!confirm('导入 '+pages.length+' 页 HTML 画面，替换原有课件。支持内嵌 CSS、SVG 和数据图片，不加载外部资源或脚本。继续吗？')) return;
       const id = await stageMedia(currentCourseId());
       const result = await api('/api/admin/courses/html-deck',{method:'POST',body:JSON.stringify({courseId:id,pages,name:file.name})});
       if (!result.ok) throw new Error(result.error);

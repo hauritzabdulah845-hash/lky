@@ -444,12 +444,13 @@ test('集成：课程库增删改、上传绑定、同步时间点、上下架�
     })).json()).course;
     const deck = starts => fetch(base+'/api/admin/courses/html-deck', {
       method:'POST',headers:jsonHeaders,body:JSON.stringify({courseId:draft.id,
-        pages:starts.map((start,i)=>({title:'标题'+i,bullets:['要点'],start}))})
+        pages:starts.map((start,i)=>({markup:`<section>画面${i}</section>`,title:'标题'+i,bullets:['要点'],start}))})
     });
     assert.equal((await deck([0,5,4])).status,400);
     for (const starts of [[null,null,null],[0,4,9]]) {
       assert.equal((await deck(starts)).status,200);
       const list = await (await fetch(base+'/api/admin/courses',{headers:jsonHeaders})).json();
+      assert.equal(list.find(c=>c.id===draft.id).slides[1].markup,"<section>画面1</section>");
       assert.deepEqual(list.find(c=>c.id===draft.id).slides.map(sl=>sl.start),starts[0]===null?[0,5,10]:starts);
     }
   } finally {

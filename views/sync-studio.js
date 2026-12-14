@@ -36,6 +36,9 @@ function openSyncStudio() {
     rows[i].scrollIntoView({block:'nearest',inline:'nearest'});
     const p = pages[i];
     const image = field('syncImage');
+    if (image.parentElement) image.parentElement.hidden = !!p.markup;
+    field('roomDeck').hidden = !p.markup;
+    if (p.markup) paintDeck(field('roomDeck'),p.markup);
     image.hidden = !p.url;
     if (p.url) image.src = p.url;
     field('syncText').textContent = p.url ? '' : [p.title,...(p.bullets || [])].join('\n');
