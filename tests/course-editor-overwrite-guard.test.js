@@ -44,7 +44,7 @@ function makeEditor(courses) {
       if (url === '/api/admin/courses' && (!opts || !opts.method)) return courses;
       if (url === '/api/admin/courses' && opts.method === 'POST') {
         const payload = JSON.parse(opts.body);
-        return { ok: true, course: { id: payload.id || 'new-id', title: payload.title, series: payload.series, published: true, slides: [] } };
+        return { ok: true, course: { id: payload.id || 'new-id', title: payload.title, series: payload.series, published: true, audioUrl: '/media/sample.mp3', slides: [] } };
       }
       return { ok: true };
     }
@@ -56,6 +56,7 @@ function makeEditor(courses) {
     'let courseEditorInitialized = false;',
     extractFn('loadCourses'),
     extractFn('stopPreview'),
+    extractFn('paintStudio'),
     extractFn('configurePreview'),
     extractFn('renderCourses'),
     extractFn('fillCourseEditor'),
@@ -69,8 +70,8 @@ function makeEditor(courses) {
 }
 
 const seed = [
-  { id: 'c1', title: '新人第一课', series: '新人课程', published: true, slides: [] },
-  { id: 'c2', title: '新人第二课', series: '新人课程', published: true, slides: [] }
+  { id: 'c1', title: '新人第一课', series: '新人课程', published: true, audioUrl: '/media/sample.mp3', slides: [] },
+  { id: 'c2', title: '新人第二课', series: '新人课程', published: true, audioUrl: '/media/sample.mp3', slides: [] }
 ];
 
 test('首次进入课程管理是空白新增状态，不自动装入第一课', async () => {
@@ -79,7 +80,7 @@ test('首次进入课程管理是空白新增状态，不自动装入第一课',
   assert.strictEqual(el('courseId').value, '');
   assert.strictEqual(el('courseTitle').value, '');
   assert.strictEqual(el('courseEditorHeading').textContent, '新增课程');
-  assert.strictEqual(el('courseSaveBtn').textContent, '保存新课程');
+  assert.strictEqual(el('courseSaveBtn').textContent, '保存草稿');
   assert.ok(el('courseEditorState').textContent.includes('不会覆盖已有课程'));
 });
 
@@ -88,7 +89,7 @@ test('点编辑才进入编辑状态，按钮与状态条明确在改哪一节',
   await ctx.loadCourses();
   ctx.editCourse('c1');
   assert.strictEqual(el('courseId').value, 'c1');
-  assert.strictEqual(el('courseSaveBtn').textContent, '保存修改（新人第一课）');
+  assert.strictEqual(el('courseSaveBtn').textContent, '保存修改');
   assert.ok(el('courseEditorState').textContent.includes('正在修改已有课程《新人第一课》'));
 });
 
@@ -110,11 +111,11 @@ test('编辑已有课程改了标题，保存前确认，取消则不保存', as
 });
 
 test('确认文案明确提示覆盖与新增一节入口', () => {
-  assert.ok(html.includes('保存会覆盖它的内容；如果想新增一节，请先点「+ 新增一节」。确定覆盖吗？'));
+  assert.ok(html.includes('保存会覆盖它的内容；如果想新增一节，请返回课程库后点「新增课程」。确定覆盖吗？'));
   assert.ok(!html.includes('fillCourseEditor(coursesCache[0])'), '不得再自动装入第一课');
 });
 
-test('新增模式保存不带 id，保存后提示已保存并强化新增一节按钮', async () => {
+test('新增模式保存不带 id，保存后提示已保存', async () => {
   const { ctx, el, calls } = makeEditor(seed);
   await ctx.loadCourses();
   el('courseTitle').value = '新人第三课';
@@ -122,9 +123,7 @@ test('新增模式保存不带 id，保存后提示已保存并强化新增一�
   const post = calls.find(c => c[0] === 'api' && c[2] && c[2].method === 'POST');
   assert.ok(post);
   assert.strictEqual(JSON.parse(post[2].body).id, undefined, '新增保存不应带已有课程 id');
-  assert.ok(el('courseSaveState').textContent.includes('已保存《新人第三课》'));
-  assert.ok(el('courseSaveState').textContent.includes('请点「+ 新增一节」'));
-  assert.ok(el('courseNewBtn').className.includes('btn-primary'), '保存后新增一节按钮应醒目');
+  assert.ok(el('courseSaveState').textContent.includes('已保存 · '));
 });
 
 test('保存后点新增一节回到空白新增状态', async () => {
@@ -134,7 +133,7 @@ test('保存后点新增一节回到空白新增状态', async () => {
   ctx.newCourse();
   assert.strictEqual(el('courseId').value, '');
   assert.strictEqual(el('courseTitle').value, '');
-  assert.strictEqual(el('courseSaveBtn').textContent, '保存新课程');
+  assert.strictEqual(el('courseSaveBtn').textContent, '保存草稿');
 });
 
 test('新增课程默认保存草稿并传递指定位置', async () => {
