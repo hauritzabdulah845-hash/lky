@@ -455,6 +455,7 @@ function renderAdminPage(settings) {
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
               <label>创始人照片 URL（推荐 4:5 竖图，如 640×800；默认 /public/founder.svg）</label><input id="setFounderPhoto" class="input" placeholder="/public/founder.svg" />
+              <label>首页创始人介绍照片 URL（推荐 方图，如 1040×1040；默认 /public/founder-livingroom.webp）</label><input id="setFounderStoryPhoto" class="input" placeholder="/public/founder-livingroom.webp" />
               <label>产品名称（首页产品板块标题）</label><input id="setProductName" class="input" />
               <label>产品是什么</label><textarea id="setProductIntro" class="textarea textarea-sm"></textarea>
               <label>适合谁</label><textarea id="setProductAudience" class="textarea textarea-sm"></textarea>
@@ -945,6 +946,7 @@ function renderAdminPage(settings) {
       document.getElementById('setAfternoon').value = s.afternoonClass || '';
       document.getElementById('setEvening').value = s.eveningClass || '';
       document.getElementById('setFounderPhoto').value = s.founderPhotoUrl || '';
+      document.getElementById('setFounderStoryPhoto').value = s.founderStoryPhotoUrl || '';
       document.getElementById('setProductName').value = s.productName || '';
       document.getElementById('setProductIntro').value = s.productIntro || '';
       document.getElementById('setProductAudience').value = s.productAudience || '';
@@ -975,6 +977,7 @@ function renderAdminPage(settings) {
         afternoonClass: document.getElementById('setAfternoon').value.trim(),
         eveningClass: document.getElementById('setEvening').value.trim(),
         founderPhotoUrl: document.getElementById('setFounderPhoto').value.trim(),
+        founderStoryPhotoUrl: document.getElementById('setFounderStoryPhoto').value.trim(),
         productName: document.getElementById('setProductName').value.trim(),
         productIntro: document.getElementById('setProductIntro').value.trim(),
         productAudience: document.getElementById('setProductAudience').value.trim(),
