@@ -58,7 +58,7 @@ function securityHeaders(req) {
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
-      "media-src 'self' https:",
+      "media-src 'self' https: blob:",
       "connect-src 'self' https:",
       "font-src 'self' data:",
       "frame-ancestors 'none'",
@@ -444,6 +444,8 @@ function handleAudioUpload(req, res, settings, courseId) {
   }, (url, size) => {
     const previous = course.audioUrl;
     course.audioUrl = url;
+    const duration = req.headers['x-audio-duration'];
+    if (typeof duration === 'string' && /^(?:\d{1,4}:)?\d{1,2}:[0-5]\d$/.test(duration)) course.duration = duration;
     recalcAverageSlideTimes(course); // 换音频后按时长重算平均翻页（手动时间优先）
     course.updatedAt = new Date().toISOString();
     const saved = store.saveCourses(courses);
@@ -896,6 +898,7 @@ const server = http.createServer(async (req, res) => {
           heroScreenshotUrl: typeof body.heroScreenshotUrl === 'string' ? body.heroScreenshotUrl.trim().slice(0, 500) : (settings.heroScreenshotUrl || ''),
           cloudLiveShotUrl: typeof body.cloudLiveShotUrl === 'string' ? body.cloudLiveShotUrl.trim().slice(0, 500) : (settings.cloudLiveShotUrl || ''),
           founderPhotoUrl: typeof body.founderPhotoUrl === 'string' ? body.founderPhotoUrl.trim().slice(0, 500) : (settings.founderPhotoUrl || ''),
+          founderStoryPhotoUrl: typeof body.founderStoryPhotoUrl === 'string' ? body.founderStoryPhotoUrl.trim().slice(0, 500) : (settings.founderStoryPhotoUrl || ''),
           productName: typeof body.productName === 'string' ? body.productName.trim().slice(0, 80) : (settings.productName || ''),
           productIntro: typeof body.productIntro === 'string' ? body.productIntro.trim().slice(0, 600) : (settings.productIntro || ''),
           productAudience: typeof body.productAudience === 'string' ? body.productAudience.trim().slice(0, 600) : (settings.productAudience || ''),
@@ -936,6 +939,18 @@ const server = http.createServer(async (req, res) => {
       }
 
       // 音频课程库管理（后台持续上传多节课：音频/封面/PPT课件图/课件文件）
+      // An unpublished working copy keeps the live media referenced during replacement.
+      if (pathname === '/api/admin/courses/stage' && req.method === 'POST') {
+        const { id } = await parseBody(req);
+        const courses = store.getCourses(settings);
+        const source = courses.find(c => c.id === id && c.published);
+        if (!source) return sendJson(req,res,409,{ok:false,error:'课程状态已改变，请刷新'});
+        const stage = { ...source, id: 'stage-'+crypto.randomBytes(10).toString('hex'),
+          title: '未提交副本 · '+source.title, published:false, views:0,
+          sort: (courses.at(-1)?.sort || 0)+1 };
+        store.saveCourses([...courses,stage]);
+        return sendJson(req,res,200,{ok:true,id:stage.id});
+      }
       if (pathname === '/api/admin/courses' && req.method === 'GET') {
         return sendJson(req, res, 200, store.getCourses(settings));
       }
@@ -960,6 +975,17 @@ const server = http.createServer(async (req, res) => {
         if (body.id) {
           course = courses.find(c => c.id === body.id);
           wasPublic = course.published !== false;
+          if (body.stageId) {
+            const stage = courses.find(c => c.id === body.stageId && c.id.startsWith('stage-') && !c.published);
+            if (!stage || !wasPublic || stage === course || body.baseTime !== course.updatedAt) {
+              return sendJson(req,res,409,{ok:false,error:'课程已变化，未覆盖线上版本，请刷新核对'});
+            }
+            replacedUrls.push(...courseMediaUrls(course), ...courseMediaUrls(stage));
+            course.slides = stage.slides;
+            course.slidesManualTimes = stage.slidesManualTimes;
+            course.coursewareName = stage.coursewareName;
+            courses.splice(courses.indexOf(stage),1);
+          }
           for (const key of ['audioUrl', 'coverUrl', 'coursewareUrl']) {
             if (course[key] && course[key] !== check[key]) replacedUrls.push(course[key]);
           }
@@ -976,7 +1002,12 @@ const server = http.createServer(async (req, res) => {
             createdAt: now,
             updatedAt: now
           };
-          courses.push(course);
+          const position = body.position ?? courses.length + 1;
+          if (!Number.isInteger(position) || position < 1 || position > courses.length + 1) {
+            return sendJson(req, res, 400, { ok:false, error:'插入位置超出范围' });
+          }
+          courses.splice(position-1, 0, course);
+          courses.forEach((item,i) => { item.sort = i+1; });
         }
         const saved = store.saveCourses(courses);
         for (const u of replacedUrls) deleteMediaUrlIfUnreferenced(u, saved);
@@ -994,6 +1025,21 @@ const server = http.createServer(async (req, res) => {
         if (course.published !== false) notifyBaidu(settings, ['course', `course/${course.id}`]);
         return sendJson(req, res, 200, { ok: true });
       }
+      if (pathname === '/api/admin/courses/reorder' && req.method === 'POST') {
+        const { original, ids } = (await parseBody(req)) || {};
+        const courses = store.getCourses(settings);
+        if (!Array.isArray(original) || original.length !== courses.length || courses.some((c,i) => c.id !== original[i])) {
+          return sendJson(req, res, 409, { ok:false, error:'课程顺序已变化，请刷新后重试' });
+        }
+        const byId = new Map(courses.map(c => [c.id,c]));
+        if (!Array.isArray(ids) || ids.length !== courses.length || new Set(ids).size !== courses.length || ids.some(id => !byId.has(id))) {
+          return sendJson(req, res, 400, { ok:false, error:'请提交完整且无重复的课程列表' });
+        }
+        const saved = store.saveCourses(ids.map((id,i) => ({ ...byId.get(id), sort:i+1 })));
+        notifyBaidu(settings, ['course']);
+        return sendJson(req, res, 200, { ok:true, courses:saved });
+      }
+
       if (pathname === '/api/admin/courses/move' && req.method === 'POST') {
         const body = await parseBody(req);
         const courses = store.getCourses(settings);

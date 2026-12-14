@@ -103,6 +103,126 @@ function renderAdminPage(settings) {
       .sidebar { flex-direction:row; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border); }
       .kpi-grid { grid-template-columns:repeat(2,1fr); }
       }
+    .course-tools { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:18px 0 }
+    .course-tools .input { width:min(300px,100%) }
+    .course-tools .select { width:auto }
+    #tab-courses summary { cursor:pointer; padding:10px 0 }
+    #orderPanel { margin:auto; width:min(640px,96vw); padding:20px; border:none; border-radius:16px; background:white; color:#14233b }
+    #orderPanel::backdrop { background:#14233b66 }
+    #orderRows { max-height:55dvh; overflow:auto; margin:16px 0 }
+    .order-line { display:flex; align-items:center; gap:6px; padding:10px 0; border-bottom:1px solid #dee6f1 }
+    .order-line span { flex:1; overflow-wrap:anywhere }
+    .order-line button,.order-line input { border:0; background:#eff5ff; color:#164695; border-radius:7px; padding:8px; min-height:38px }
+    .order-line input { width:54px }
+    .order-line [data-grip] { touch-action:none; cursor:grab; font-size:20px }
+    .order-line.target { background:#dceaff; box-shadow:inset 0 -2px #2563eb }
+    #courseEditorCard { scroll-margin-top:90px }
+    #courseUploadState:not(:empty) { background:#eff6ff; color:#174180; padding:12px; border-radius:10px; overflow-wrap:anywhere }
+    #courseUploadState progress { display:block; width:100%; accent-color:#2563eb }
+    @media(max-width:860px){
+      .topbar { position:static; padding:12px 16px }
+      .topbar-title { font-size:13px }
+      .topbar .btn { font-size:12px; padding:7px 10px }
+      .sidebar { padding:8px; min-width:0 }
+      .sidebar .nav-group { display:none }
+      .sidebar .nav-item { flex:none; width:auto; white-space:nowrap; padding:10px; font-size:14px }
+    }
+    @media(max-width:700px){
+      #courseEditorCard { scroll-margin-top:8px; padding:14px }
+      #courseEditorCard .grid-2,#courseEditorCard .upload-grid { grid-template-columns:minmax(0,1fr) }
+      #coursesTable td:nth-child(2) .muted:last-child { display:none }
+      .course-tools .input { width:100% }
+      .course-tools { gap:8px; justify-content:space-between }
+      .course-tools .btn,.course-tools .select { padding:10px; font-size:14px }
+      #orderPanel { padding:14px }
+      .order-line button { min-width:36px; min-height:44px }
+
+      #coursesTable { min-width:0; display:block }
+      #coursesTable thead { display:none }
+      #coursesTable tbody { display:block }
+      #coursesTable tr { display:flex; flex-wrap:wrap; align-items:center; padding:12px 0; border-bottom:1px solid #dde5ef }
+      #coursesTable td { padding:5px; border:none; white-space:normal; overflow-wrap:anywhere }
+      #coursesTable td:nth-child(2) { flex:1; min-width:55% }
+      #coursesTable td:last-child { width:100% }
+    }
+    #tab-courses { max-width:1160px; margin:auto }
+    #tab-courses:has(#courseEditorCard[style*="block"]) > :not(#courseEditorCard) {display:none}
+    #tab-courses .pane-head { background:linear-gradient(110deg,#102749,#194b93); padding:30px; border-radius:20px; gap:20px; flex-wrap:wrap }
+    #tab-courses .pane-head h2 {color:white;font-size:26px}
+    #tab-courses .pane-head p {color:#d4e6ff;margin-top:6px;font-size:14px}
+    #tab-courses .pane-head .btn-primary {background:white;color:#184897;border:none}
+    #tab-courses .pane-head a {color:white;background:transparent;border-color:#ffffff55}
+    .course-tools #courseCount {margin-right:auto}
+    #coursesTable,#coursesTable tbody {display:block;width:100%;min-width:0}
+    #coursesTable tr {display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #e6edf5}
+    #coursesTable tr:last-child {border:none}
+    #coursesTable td {border:none;padding:0;white-space:normal;width:auto}
+    #coursesTable td:nth-child(2) {flex:1;min-width:0;overflow-wrap:anywhere}
+    #coursesTable .track {display:block;background:none;border:none;text-align:left;font-size:16px;font-weight:650;color:#172e50;cursor:pointer;padding:0}
+    #coursesTable small {display:block;margin-top:6px;font-size:13px;color:#546983}
+    #coursesTable .playTile {width:62px;height:62px;display:grid;place-items:center;border-radius:15px;border:none;background:linear-gradient(135deg,#d6eaff,#b6ceff);color:#17488c;font-size:21px;cursor:pointer;overflow:hidden;position:relative}
+    .playTile img {position:absolute;width:100%;height:100%;object-fit:cover}
+    .playTile span {position:relative;background:#15386ece;color:white;border-radius:50%;width:34px;line-height:34px;font-size:14px}
+    #coursesTable details {position:relative}
+    #coursesTable summary {list-style:none;padding:10px;letter-spacing:2px}
+    #coursesTable details div {position:absolute;right:0;top:100%;z-index:5;display:grid;min-width:100px;padding:6px;background:white;border-radius:12px;box-shadow:0 6px 30px #12345626}
+    #coursesTable audio {display:block;width:100%;height:38px;margin-top:10px}
+    #courseEditorCard {max-width:820px;margin:auto;border:none;padding:clamp(16px,4vw,40px)}
+    #courseEditorCard h3 {margin-top:18px;font-size:24px}
+    #courseEditorCard > .upload-box {background:#f1f7ff;padding:22px;border:1px dashed #90b6ed;margin:18px 0}
+    #courseEditorCard > details {border-bottom:1px solid #e2e8f0;margin-top:10px}
+    #courseEditorCard > #courseEditorState {display:none}
+    @media(max-width:700px){
+      #tab-courses .pane-head {padding:18px;gap:14px}
+      #tab-courses .pane-head h2 {font-size:21px}
+      #tab-courses .pane-head .btn {padding:9px 12px;font-size:13px}
+      #tab-courses .library {padding:0 14px}
+      #coursesTable tr {gap:10px;display:grid;grid-template-columns:48px 1fr auto auto}
+      #coursesTable .playTile {width:48px;height:48px}
+      #coursesTable td:nth-child(2){grid-column:2/5}
+      #coursesTable td:nth-child(3){grid-column:2}
+      #coursesTable .btn {padding:7px 12px}
+    }
+    #tab-courses #courseEditorCard {max-width:none;background:transparent;padding:0;box-shadow:none;border:0}
+    .studio {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:22px;align-items:start;margin-top:20px}
+    .studio section,.studio-main>details,.studio aside {padding:22px;background:white;border:1px solid #e2e9f3;border-radius:18px;margin-bottom:16px;min-width:0;overflow-wrap:anywhere}
+    .studio h4 {font-size:18px;margin-bottom:14px;color:#122d51}
+    .studio label,.studio small,.studio p,#courseSaveState {display:block;font-size:13px;color:#526884;margin:10px 0;line-height:1.65}
+    .studio [hidden] {display:none!important}
+    .studio label>* {display:block;width:100%;margin-top:5px}
+    .studio .drop {width:100%;padding:22px 8px;background:#f3f8ff;border:1px dashed #8db6ee;color:#1556b0;border-radius:12px;cursor:pointer;font-weight:600}
+    .studio .drop:hover {background:#e6f0ff}
+    .studio aside {position:sticky;top:86px;box-shadow:0 12px 36px #14233b09}
+    .stage-art {display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(135deg,#143467,#346ee1);color:white;border-radius:13px;overflow:hidden;margin-bottom:16px;text-align:center}
+    .stage-art>* {grid-area:1/1}
+    .stage-art img {width:100%;height:100%;object-fit:contain;background:#122d51}
+    #listenAudio {width:100%}
+    #coverSample {display:block;width:170px;border-radius:10px;margin-bottom:12px;cursor:zoom-in}
+    #deckStrip {display:flex;gap:8px;overflow:auto;margin-bottom:12px}
+    #deckStrip button {flex:0 0 130px;background:white;border:2px solid #dae5f2;border-radius:10px;padding:5px;color:#374c68;cursor:pointer}
+    #deckStrip button[aria-current=true] {border-color:#2563eb;background:#eff6ff;color:#16449d}
+    #deckStrip img,#deckStrip span {display:block;width:100%;height:68px;object-fit:contain;overflow:hidden;margin-bottom:5px}
+    #deckNav {display:flex;justify-content:space-between;gap:4px;margin:10px 0}
+    #deckNav .btn {padding:8px;font-size:13px}
+    #artTitle {white-space:pre-line;max-height:220px;overflow:auto;padding:12px}
+    #picture {margin:auto;border:0;padding:0;background:transparent}
+    #picture img {max-width:90vw;max-height:85vh}
+    @media(max-width:1040px){.studio {grid-template-columns:minmax(0,1fr)}.studio aside{position:static}.studio section,.studio aside {padding:16px}}
+    #syncRoom {margin:auto;padding:20px;border:none;border-radius:18px;color:#14233b;width:min(1060px,96vw);max-height:94dvh}
+    #syncRoom::backdrop {background:#0c1f3bb3}
+    #syncRoom header,#syncRoom footer,.syncBar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+    #syncRoom header,#syncRoom footer {justify-content:space-between}
+    .syncBody {display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}
+    #syncRail {overflow:auto;max-height:60vh;display:flex;flex-direction:column;gap:6px}
+    #syncRail button {display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:#f4f7fb;border:2px solid transparent;cursor:pointer;color:#274059}
+    #syncRail img {width:66px;height:42px;object-fit:contain}
+    #syncRail button[aria-current=true]{background:#edf4ff;border-color:#2563eb}
+    #syncRail button.invalid {color:#b91c1c}
+    #syncScreen {display:grid;place-items:center;background:#102440;color:white;height:min(42vh,430px);border-radius:12px;overflow:auto;white-space:pre-line}
+    #syncImage {max-width:100%;max-height:min(42vh,430px)}
+    #syncSound {width:100%}
+    #syncNote {font-size:14px;color:#355377;outline:none}
+    @media(max-width:760px){.syncBody{display:block}#syncRail{flex-direction:row;margin-bottom:10px}#syncRail button{flex:none;flex-direction:column}#syncScreen{height:26vh}#syncImage{max-height:26vh}#syncRoom{padding:12px}}
   </style>
 </head>
 <body>
@@ -307,116 +427,66 @@ function renderAdminPage(settings) {
         <!-- Tab: Audio Courses -->
         <section id="tab-courses" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-courses" tabindex="0">
           <div class="row-between pane-head">
-            <h2>${icon('audio')} 音频课程管理（/course）</h2>
+            <div><h2>${icon('audio')} 音频课程管理</h2><p id="libraryStats">课程库</p></div>
             <div class="row">
-              <a class="btn" href="/course" target="_blank" rel="noopener">打开课程页预览</a>
+              <a class="btn" href="/course" target="_blank" rel="noopener">查看前台 ↗</a>
               <button class="btn btn-primary" onclick="newCourse()">+ 新增课程</button>
             </div>
           </div>
-          <p class="text-sm muted mb-3">在这里持续上传多节音频课：每节可配封面图和 PPT 课件：直接上传 PPT/PDF 会自动转成逐页图，播放音频时同步自动翻页。前台按下面顺序展示已上架课程，播完自动进入下一节。</p>
-          <div class="card scroll-x">
-            <table id="coursesTable">
-              <thead><tr><th>封面</th><th>课程</th><th>时长</th><th>音频</th><th>课件</th><th>状态</th><th>操作</th></tr></thead>
+          <div class="course-tools">
+            <input class="input" id="courseQuery" type="search" placeholder="搜索课程名称" aria-label="搜索课程名称" oninput="renderCourses()">
+            <select class="select" id="courseFilter" onchange="renderCourses()" aria-label="筛选课程"><option value="all">全部课程</option><option value="live">已上架</option><option value="off">已下架</option><option value="missing">缺少音频</option></select>
+            <span id="courseCount" class="muted"></span>
+            <button class="btn" onclick="openOrder()">⇅ 调整排序</button>
+          </div>
+          <dialog id="orderPanel" aria-label="调整课程顺序">
+            <h2>调整课程顺序</h2>
+            <p class="muted">包含全部课程。拖动左侧手柄或修改序号，保存后生效。</p>
+            <div id="orderRows"></div>
+            <div class="row"><button class="btn" onclick="this.closest('dialog').close()">取消</button>
+              <button class="btn" onclick="undoOrder()">撤销</button>
+              <button class="btn btn-primary" onclick="saveOrder(this)">保存排序</button></div>
+          </dialog>
+          <div class="card library">
+            <table id="coursesTable" aria-label="课程列表">
               <tbody></tbody>
             </table>
           </div>
 
-          <div class="card mt-4" id="courseImportCard">
-            <h3 class="mb-3">批量导入课程（对接原小程序七堂课）</h3>
-            <p class="text-sm muted">把名片后端导出的课程 JSON 粘贴到下面，或上传 .json 文件，先预览再确认导入。兼容 MediaContent 格式：[{title, description, assetUrl, coverUrl, estimatedSeconds, tabCategory, sortOrder, slideDeck:[{at, title, bullets, imageUrl}]}]，远程 https 音频/封面/页图直接保留使用；按「标题+音频地址」去重，重复导入只更新不重复建课。slideDeck 没带 at 或 at 全为 0 时，按音频时长平均分配 PPT 翻页。</p>
-            <textarea id="importJson" class="textarea" style="min-height:120px" placeholder='[{"title":"新人第一课：双赛道、双金矿","assetUrl":"https://…/audio.mp3","coverUrl":"https://…/cover.jpg","estimatedSeconds":2231,"tabCategory":"新人课程","sortOrder":1,"slideDeck":[{"at":0,"title":"封面","bullets":[],"imageUrl":"https://…/1.jpg"}]}]'></textarea>
-            <div class="row mt-3" style="flex-wrap:wrap;gap:8px;align-items:center">
-              <input type="file" id="importFile" accept=".json,application/json" class="input" style="max-width:320px" />
-              <button class="btn" onclick="previewCourseImport()">预览导入</button>
-              <button class="btn btn-primary" onclick="confirmCourseImport()">确认导入</button>
-              <span class="save-state" id="importState" role="status" aria-live="polite"></span>
-            </div>
-            <div id="importPreview" class="text-sm mt-3"></div>
-          </div>
-
-          <div class="card mt-4" id="courseEditorCard">
-            <h3 class="mb-3" id="courseEditorHeading">新增课程</h3>
-            <p class="hint" id="courseEditorState" role="status" aria-live="polite">新增模式：保存后会新建一节，不会覆盖已有课程。修改已有课程请点列表里的「编辑/上传」。</p>
-            <input type="hidden" id="courseId" />
-            <div class="grid-2">
-              <div>
-                <label>课程标题 *</label>
-                <input id="courseTitle" class="input" placeholder="例：新人第一课：双赛道、双金矿" />
-              </div>
-              <div>
-                <label>所属系列（前台按系列分组，默认新人课程）</label>
-                <input id="courseSeries" class="input" placeholder="新人课程" value="新人课程" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label>时长（如 37:10；PPT 默认按此时长平均翻页）</label>
-                <input id="courseDuration" class="input" placeholder="37:10" />
-              </div>
-              <div></div>
-            </div>
-            <label>副标题</label>
-            <input id="courseSubtitle" class="input" placeholder="一句话说明这一课讲什么" />
-            <label>课程介绍</label>
-            <textarea id="courseIntro" class="textarea textarea-sm" placeholder="前台详情页标题下方展示的介绍文字"></textarea>
-            <div class="grid-2">
-              <div>
-                <label>音频地址（上传后自动填入，也可填 https 直链；留空显示「即将上线」）</label>
-                <input id="courseAudioUrl" class="input" placeholder="/media/audio-course-xxx.mp3" />
-              </div>
-              <div>
-                <label>封面图地址（上传后自动填入，也可填 https 直链）</label>
-                <input id="courseCoverUrl" class="input" placeholder="/media/course-cover-xxx.jpg" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label>课件文件地址（pdf/ppt/pptx，上传后自动填入，也可填 https 直链）</label>
-                <input id="coursewareUrl" class="input" placeholder="/media/courseware-xxx.pdf" />
-              </div>
-              <div>
-                <label>上架状态</label>
-                <select id="coursePublished" class="select">
-                  <option value="published">已上架（前台可见）</option>
-                  <option value="draft">已下架（前台隐藏）</option>
-                </select>
-              </div>
-            </div>
-            <div class="row mt-4">
-              <button class="btn btn-primary" id="courseSaveBtn" onclick="saveCourse()">保存新课程</button>
-              <button class="btn" id="courseNewBtn" onclick="newCourse()">+ 新增一节</button>
-              <span class="save-state" id="courseSaveState" role="status" aria-live="polite"></span>
-            </div>
-
-            <div id="courseUploadBox" style="display:none">
-              <div class="upload-grid">
-                <div class="upload-box">
-                  <h4>上传音频</h4>
-                  <p class="text-sm muted">mp3 / m4a / aac / wav / ogg，最大 120MB。换音频会自动清理旧文件。</p>
-                  <input type="file" id="audioFile" accept=".mp3,.m4a,.aac,.wav,.ogg,audio/*" class="input mt-3" />
-                  <button class="btn btn-primary w-full mt-3" id="audioUploadBtn" onclick="uploadCourseAudio()">上传音频并上线</button>
-                </div>
-                <div class="upload-box">
-                  <h4>上传封面图</h4>
-                  <p class="text-sm muted">jpg / png / webp，单张最大 10MB，建议 16:9。没有课件图时前台展示封面大图。</p>
-                  <input type="file" id="coverFile" accept=".jpg,.jpeg,.png,.webp,image/*" class="input mt-3" />
-                  <button class="btn btn-primary w-full mt-3" onclick="uploadCourseCover()">上传封面图</button>
-                </div>
-                <div class="upload-box">
-                  <h4>上传课件图片（手动，可多选）</h4>
-                  <p class="text-sm muted">没有 PPT 文件时，也可把每页导出为图片批量上传，jpg / png / webp，单张最大 10MB，播放时同样同步翻页。</p>
-                  <input type="file" id="slidesFile" accept=".jpg,.jpeg,.png,.webp,image/*" class="input mt-3" multiple />
-                  <button class="btn btn-primary w-full mt-3" onclick="uploadCourseSlides()">批量上传课件图</button>
-                </div>
-                <div class="upload-box">
-                  <h4>上传 PPT 课件（自动同步）</h4>
-                  <p class="text-sm muted">直接传 pptx / ppt / pdf，最大 50MB。系统自动转成逐页图，播放音频时同步自动翻页，不用导出图片；原文件同时保留前台查看/下载。转换需要服务器装有 LibreOffice 与 Poppler，见部署说明。</p>
-                  <input type="file" id="coursewareFile" accept=".pdf,.ppt,.pptx" class="input mt-3" />
-                  <button class="btn btn-primary w-full mt-3" onclick="uploadCourseware()">上传 PPT 并自动同步</button>
-                </div>
-              </div>
-              <p class="hint" id="courseUploadState" role="status" aria-live="polite"></p>
-
+          <div class="card mt-4" id="courseEditorCard" style="display:none">
+            <button class="btn" onclick="leaveStudio()">← 返回课程库</button>
+            <h3 id="courseEditorHeading">新增课程</h3>
+            <input type="hidden" id="courseId"><span hidden id="courseEditorState"></span>
+            <div class="studio">
+              <div class="studio-main">
+                <section><h4>课程信息</h4>
+                  <label>课程名称<input id="courseTitle" class="input" placeholder="输入标题，或上传音频自动填写"></label>
+                  <div class="grid-2"><label>所属系列<input id="courseSeries" class="input" value="新人课程"></label>
+                  <label id="insertRow">插入位置<input class="input" type="number" min="1" id="insertAt" placeholder="默认最后一节"></label></div>
+                  <label>课程简介（选填）<textarea id="courseIntro" class="textarea textarea-sm" placeholder="这节课会学到什么？"></textarea></label>
+                </section>
+                <section><h4>课程音频</h4>
+                  <button class="drop" id="audioUploadBtn" onclick="field('audioFile').click()">＋ 选择或拖入音频</button>
+                  <input type="file" id="audioFile" hidden accept=".mp3,.m4a,.aac,.wav,.ogg,audio/*" onchange="courseTask(uploadCourseAudio)">
+                  <small>MP3、M4A、AAC、WAV、OGG · 最大 120 MB</small>
+                  <p id="courseUploadState" role="status"></p><p id="courseUploadHint">上传自动创建草稿，确认前不会发布。</p>
+                </section>
+                <div id="courseUploadBox" style="display:none">
+                  <section><h4>课程封面（选填）</h4>
+                    <img id="coverSample" hidden alt="课程封面" onclick="showPicture(this.src)">
+                    <input type="file" id="coverFile" hidden accept=".jpg,.jpeg,.png,.webp" onchange="courseTask(uploadCourseCover)">
+                    <button class="btn" onclick="field('coverFile').click()">选择 / 更换封面</button>
+                    <button class="btn" id="clearCover" onclick="field('courseCoverUrl').value='';field('courseCoverUrl').dispatchEvent(new Event('input',{bubbles:true}))">移除</button>
+                    <small>建议 16:9 · 不上传则展示课程名称</small>
+                  </section>
+                  <section><h4>配套课件（选填）</h4>
+                    <button id="openSync" class="btn btn-primary" hidden onclick="openSyncStudio()">编辑同步时间</button>
+                    <p id="deckName"></p><div id="deckStrip"></div>
+                    <input id="materials" type="file" hidden multiple accept=".ppt,.pptx,.pdf,.jpg,.jpeg,.png,.webp" onchange="courseTask(uploadMaterials)">
+                    <button class="drop" onclick="field('materials').click()">＋ 上传文档或追加图片</button>
+                    <small>一个 PPT / PDF 或多张图片。播放音频时同步自动翻页。</small>
+                    <div id="materialStatus" role="status"></div>
+              <details><summary>管理课件页与翻页时间</summary>
               <h4 class="mt-4">PPT 课件页（默认按音频时长平均自动翻页）</h4>
               <p class="text-sm muted">不用逐页填时间：不管音频多长、PPT 多少页，系统按总时长平均分配每页起始时间，最后一页保持到音频结束。下面是可选微调。</p>
               <details>
@@ -432,9 +502,41 @@ function renderAdminPage(settings) {
               <textarea id="batchTimes" class="textarea textarea-sm" placeholder="00:00&#10;03:25&#10;07:40"></textarea>
               <button class="btn mt-3" onclick="applyBatchTimes()">应用批量时间</button>
               </details>
-              <div class="slide-admin-grid" id="slideAdminGrid"></div>
+              <div class="slide-admin-grid" id="slideAdminGrid"></div></details>
+                  </section>
+                </div>
+                <details><summary>高级设置 · 副标题、时长与文件地址</summary>
+                  <label>副标题<input id="courseSubtitle" class="input"></label>
+                  <label>时长<input id="courseDuration" class="input" placeholder="自动识别"></label>
+                  <label>音频地址<input id="courseAudioUrl" class="input"></label>
+                  <label>封面地址<input id="courseCoverUrl" class="input"></label>
+                  <label>课件地址<input id="coursewareUrl" class="input"></label>
+                </details>
+              </div>
+              <aside id="listenStage"><h4>学员视角预览</h4>
+                <div class="stage-art"><span id="artTitle"></span><img id="listenImage" alt="课程预览" hidden></div>
+                <div id="deckNav" hidden><button class="btn" id="prevSlide">上一页</button><button class="btn" id="zoomSlide">放大查看</button><button class="btn" id="nextSlide">下一页</button></div>
+                <strong id="sampleTitle"></strong><p id="listenCaption"></p>
+                <audio controls preload="metadata" id="listenAudio"></audio>
+                <p id="resources"></p>
+                <label>发布状态<select id="coursePublished" class="select"><option value="draft">草稿 · 仅后台可见</option><option value="published">上架 · 学员可见</option></select></label>
+                <button class="btn btn-primary w-full mt-4" id="courseSaveBtn" onclick="courseTask(saveCourse)">保存草稿</button>
+                <span id="courseSaveState" role="status"></span>
+              </aside>
             </div>
-            <p class="hint" id="courseUploadHint">先保存课程，再上传音频、封面和课件。</p>
+            <dialog id="syncRoom" aria-label="课件同步工作台">
+              <header><h4>课件同步工作台</h4><button class="btn" id="syncExit">返回编辑</button></header>
+              <div class="syncBody"><div id="syncRail"></div><div>
+                <div id="syncScreen"><img id="syncImage" alt="当前课件"><span id="syncText"></span></div>
+                <div class="syncBar"><button class="btn" id="syncBefore">上一页</button><strong id="syncIndex"></strong><button class="btn" id="syncAfter">下一页</button>
+                本页起点 <input id="syncStart" class="input" style="width:100px" aria-label="本页起点"></div>
+                <audio controls id="syncSound"></audio>
+                <div class="syncBar"><button class="btn" id="syncBack">−5 秒</button><button class="btn" id="syncForward">+5 秒</button><button class="btn" id="syncMode"></button><button class="btn btn-primary" id="syncMark">标记下一页</button></div>
+                <p id="syncNote" tabindex="-1" role="status"></p>
+              </div></div>
+              <footer><button id="syncAverage" class="btn">恢复平均分配</button><button class="btn" id="syncUndo">撤销</button><button class="btn btn-primary" id="syncSave"></button></footer>
+            </dialog>
+            <dialog id="picture" onclick="this.close()"><img alt="放大预览"></dialog>
           </div>
         </section>
 
@@ -455,6 +557,7 @@ function renderAdminPage(settings) {
               <label>下午公开课说明</label><input id="setAfternoon" class="input" />
               <label>晚间公开课说明</label><input id="setEvening" class="input" />
               <label>创始人照片 URL（推荐 4:5 竖图，如 640×800；默认 /public/founder.svg）</label><input id="setFounderPhoto" class="input" placeholder="/public/founder.svg" />
+              <label>首页创始人介绍照片 URL（推荐 方图，如 1040×1040；默认 /public/founder-livingroom.webp）</label><input id="setFounderStoryPhoto" class="input" placeholder="/public/founder-livingroom.webp" />
               <label>产品名称（首页产品板块标题）</label><input id="setProductName" class="input" />
               <label>产品是什么</label><textarea id="setProductIntro" class="textarea textarea-sm"></textarea>
               <label>适合谁</label><textarea id="setProductAudience" class="textarea textarea-sm"></textarea>
@@ -614,6 +717,10 @@ function renderAdminPage(settings) {
     }
 
     function switchTab(id, btn) {
+      if (document.getElementById('courseEditorCard').style.display==='block') {
+        if (id !== 'courses') alert('请先保存修改或返回课程库');
+        return;
+      }
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => {
@@ -945,6 +1052,7 @@ function renderAdminPage(settings) {
       document.getElementById('setAfternoon').value = s.afternoonClass || '';
       document.getElementById('setEvening').value = s.eveningClass || '';
       document.getElementById('setFounderPhoto').value = s.founderPhotoUrl || '';
+      document.getElementById('setFounderStoryPhoto').value = s.founderStoryPhotoUrl || '';
       document.getElementById('setProductName').value = s.productName || '';
       document.getElementById('setProductIntro').value = s.productIntro || '';
       document.getElementById('setProductAudience').value = s.productAudience || '';
@@ -975,6 +1083,7 @@ function renderAdminPage(settings) {
         afternoonClass: document.getElementById('setAfternoon').value.trim(),
         eveningClass: document.getElementById('setEvening').value.trim(),
         founderPhotoUrl: document.getElementById('setFounderPhoto').value.trim(),
+        founderStoryPhotoUrl: document.getElementById('setFounderStoryPhoto').value.trim(),
         productName: document.getElementById('setProductName').value.trim(),
         productIntro: document.getElementById('setProductIntro').value.trim(),
         productAudience: document.getElementById('setProductAudience').value.trim(),
@@ -1031,35 +1140,110 @@ function renderAdminPage(settings) {
       // 已初始化且无 currentId（新增模式）：保留用户已输入内容，不动编辑框
     }
 
-    function renderCourses() {
-      document.querySelector('#coursesTable tbody').innerHTML = coursesCache.map((c, i) => {
-        const slideCount = Array.isArray(c.slides) ? c.slides.length : 0;
-        return '<tr>'
-          + '<td>' + (c.coverUrl ? '<img class="course-thumb-sm" src="' + esc(c.coverUrl) + '" alt="" />' : '<span class="muted">无封面</span>') + '</td>'
-          + '<td><div class="text-sm muted">' + esc(c.series || '新人课程') + '</div><a href="/course/' + encodeURIComponent(c.id) + '" target="_blank" style="color:var(--cyan);font-weight:600;">' + esc(c.title) + '</a>'
-          + (c.subtitle ? '<div class="text-sm muted">' + esc(c.subtitle) + '</div>' : '') + '</td>'
-          + '<td>' + esc(c.duration || '-') + '</td>'
-          + '<td>' + (c.audioUrl ? '<span class="badge badge-pub">已上传</span>' : '<span class="badge badge-draft">未上传</span>') + '</td>'
-          + '<td>' + (slideCount ? slideCount + ' 页课件图' : '无课件图') + (c.coursewareUrl ? '<div class="text-sm muted">含课件文件</div>' : '') + '</td>'
-          + '<td><span class="badge ' + (c.published !== false ? 'badge-pub' : 'badge-draft') + '">' + (c.published !== false ? '已上架' : '已下架') + '</span></td>'
-          + '<td><div class="course-row-actions">'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="editCourse(\\'' + esc(c.id) + '\\')">编辑/上传</button>'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === 0 ? 'disabled ' : '') + 'onclick="moveCourse(\\'' + esc(c.id) + '\\', \\'up\\')">上移</button>'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" ' + (i === coursesCache.length - 1 ? 'disabled ' : '') + 'onclick="moveCourse(\\'' + esc(c.id) + '\\', \\'down\\')">下移</button>'
-          + '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="toggleCoursePublish(\\'' + esc(c.id) + '\\')">' + (c.published !== false ? '下架' : '上架') + '</button>'
-          + '<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="delCourse(\\'' + esc(c.id) + '\\')">删除</button>'
-          + '</div></td></tr>';
-      }).join('') || '<tr><td colspan="7">还没有课程，点右上角「新增课程」开始上传。</td></tr>';
+    const orderPanel = document.getElementById('orderPanel');
+    const orderRows = document.getElementById('orderRows');
+    let ordered, originalOrder, orderHistory, savingOrder = false;
+    function openOrder() {
+      ordered = coursesCache.slice();
+      originalOrder = ordered.map(c => c.id);
+      orderHistory = [];
+      drawOrder();
+      orderPanel.showModal();
+    }
+    function drawOrder() {
+      orderRows.innerHTML = ordered.map((c,i) =>
+        '<div class="order-line" data-index="'+i+'"><button data-grip aria-label="拖动排序">⠿</button>' +
+        '<input type="number" aria-label="目标位置" min="1" max="'+ordered.length+'" value="'+(i+1)+'" onchange="shiftOrder('+i+',this.valueAsNumber-1)">' +
+        '<span>'+esc(c.title)+'</span><button aria-label="上移" onclick="shiftOrder('+i+','+(i-1)+')">↑</button>' +
+        '<button aria-label="下移" onclick="shiftOrder('+i+','+(i+1)+')">↓</button></div>').join('');
+    }
+    function shiftOrder(from,to) {
+      if (Number.isInteger(to) && to>=0 && to<ordered.length && from!==to) {
+        orderHistory.push(ordered.slice());
+        ordered.splice(to,0,ordered.splice(from,1)[0]);
+      }
+      drawOrder();
+    }
+    function undoOrder() {
+      if (orderHistory.length) ordered = orderHistory.pop();
+      drawOrder();
+    }
+    orderRows.onpointerdown = e => {
+      if (!e.target.hasAttribute('data-grip') || !e.isPrimary) return;
+      const from = Number(e.target.parentElement.dataset.index);
+      orderRows.setPointerCapture(e.pointerId);
+      let target;
+      orderRows.onpointermove = ev => {
+        const box = orderRows.getBoundingClientRect();
+        if (ev.clientY < box.top+24) orderRows.scrollTop -= 15;
+        if (ev.clientY > box.bottom-24) orderRows.scrollTop += 15;
+        target?.classList.remove('target');
+        target = document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.order-line');
+        target?.classList.add('target');
+      };
+      orderRows.onpointerup = orderRows.onpointercancel = ev => {
+        orderRows.onpointermove = orderRows.onpointerup = orderRows.onpointercancel = null;
+        target?.classList.remove('target');
+        if (target && ev.type==='pointerup') shiftOrder(from,Number(target.dataset.index));
+      };
+    };
+    orderPanel.oncancel = e => { if (savingOrder) e.preventDefault(); };
+    async function saveOrder() {
+      if (savingOrder) return;
+      savingOrder = orderPanel.inert = true;
+      try {
+        const res = await api('/api/admin/courses/reorder', {method:'POST',body:JSON.stringify({original:originalOrder,ids:ordered.map(c=>c.id)})});
+        if (!res.ok) return alert(res.error || '排序失败');
+        coursesCache = res.courses;
+        renderCourses();
+        orderPanel.close();
+        toast('课程顺序已保存');
+      } catch (err) { alert(err.message); }
+      finally { savingOrder = orderPanel.inert = false; }
     }
 
+    function renderCourses() {
+      const query = document.getElementById('courseQuery').value.trim().toLowerCase();
+      const filter = document.getElementById('courseFilter').value;
+      let count = 0;
+      document.querySelector('#coursesTable tbody').innerHTML = coursesCache.map((c, i) => {
+        if (!c.title.toLowerCase().includes(query) || (filter==='missing' && c.audioUrl) ||
+            (filter==='live' && c.published===false) || (filter==='off' && c.published!==false)) return '';
+        count++;
+        const slideCount = Array.isArray(c.slides) ? c.slides.length : 0;
+        const cover = c.coverUrl ? '<img alt="" src="'+esc(c.coverUrl)+'">' : '';
+        return '<tr><td><button class="playTile" aria-label="'+(c.audioUrl?'试听':'添加音频')+'" onclick="previewTrack(this,'+i+')">'+cover+'<span>'+(c.audioUrl?'▶':'＋')+'</span></button></td>'
+          + '<td><button class="track" onclick="editCourse(coursesCache['+i+'].id)">'+String(i+1).padStart(2,'0')+'　'+esc(c.title)+'</button>'
+          + '<small>'+esc(c.series || '新人课程')+' · '+esc(c.duration || '待识别')+' · '+(slideCount ? slideCount+' 页课件' : c.coursewareUrl?'附课件':c.audioUrl?'纯音频':'待上传')+'</small></td>'
+          + '<td><span class="badge '+(c.published!==false?'badge-pub':'badge-draft')+'">'+(c.published!==false?'已上架':'已下架')+'</span></td>'
+          + '<td><button class="btn" onclick="editCourse(coursesCache['+i+'].id)">编辑</button></td>'
+          + '<td><details><summary aria-label="更多操作">•••</summary><div><button class="btn" onclick="toggleCoursePublish(coursesCache['+i+'].id)">'+(c.published!==false?'下架':'上架')+'</button>'
+          + '<button class="btn btn-danger" onclick="delCourse(coursesCache['+i+'].id)">删除</button></div></details></td></tr>';
+      }).join('') || '<tr><td colspan="7">暂无符合条件的课程</td></tr>';
+      document.getElementById('libraryStats').textContent = '共 '+coursesCache.length+' 节　·　已上架 '+coursesCache.filter(c=>c.published!==false).length+'　·　缺少音频 '+coursesCache.filter(c=>!c.audioUrl).length;
+      document.getElementById('courseCount').textContent = count + ' / ' + coursesCache.length + ' 节';
+    }
+
+    function previewTrack(btn,i) {
+      const c = coursesCache[i];
+      if (!c.audioUrl) return editCourse(c.id);
+      const cell = btn.closest('td').nextElementSibling;
+      const prior = document.querySelector('#coursesTable audio');
+      const closing = prior && prior.parentElement === cell;
+      if (prior) { prior.pause(); prior.remove(); }
+      if (closing) return;
+      const audio = new Audio(c.audioUrl);
+      audio.controls = true;
+      cell.appendChild(audio);
+      audio.play().catch(()=>toast('请使用播放器重试'));
+    }
     function fillCourseEditor(c) {
       courseEditorInitialized = true;
       courseEditorOriginalTitle = c.title || '';
-      document.getElementById('courseEditorHeading').textContent = '编辑课程：' + c.title;
-      document.getElementById('courseEditorState').textContent = '正在修改已有课程《' + c.title + '》，保存会覆盖这一节的内容；想新增一节请先点「+ 新增一节」。';
-      document.getElementById('courseSaveBtn').textContent = '保存修改（' + c.title + '）';
+      document.getElementById('courseEditorHeading').textContent = '编辑课程';
+      document.getElementById('courseEditorState').textContent = '正在修改已有课程《' + c.title + '》，保存会覆盖这一节的内容；想新增一节请返回课程库后点「新增课程」。';
+      document.getElementById('courseSaveBtn').textContent = '保存修改';
       document.getElementById('courseSaveBtn').className = 'btn btn-primary';
-      document.getElementById('courseNewBtn').className = 'btn';
       document.getElementById('courseId').value = c.id;
       document.getElementById('courseTitle').value = c.title || '';
       document.getElementById('courseSeries').value = c.series || '新人课程';
@@ -1074,20 +1258,27 @@ function renderAdminPage(settings) {
       document.getElementById('courseUploadBox').style.display = 'block';
       document.getElementById('courseUploadHint').style.display = 'none';
       renderSlideAdmin(c);
+      configurePreview(c);
     }
 
     function resetCourseEditor() {
       courseEditorInitialized = true;
       courseEditorOriginalTitle = '';
+      stopPreview();
+      field('materialStatus').textContent = '';
+      field('courseUploadState').textContent = '';
+      field('insertAt').value = '';
+      field('insertRow').hidden = false;
+      field('listenCaption').textContent = '';
+      field('courseEditorCard').preview = {};
       document.getElementById('courseEditorHeading').textContent = '新增课程';
       document.getElementById('courseEditorState').textContent = '新增模式：保存后会新建一节，不会覆盖已有课程。修改已有课程请点列表里的「编辑/上传」。';
-      document.getElementById('courseSaveBtn').textContent = '保存新课程';
+      document.getElementById('courseSaveBtn').textContent = '保存草稿';
       document.getElementById('courseSaveBtn').className = 'btn btn-primary';
-      document.getElementById('courseNewBtn').className = 'btn';
       ['courseId','courseTitle','courseSubtitle','courseDuration','courseIntro','courseAudioUrl','courseCoverUrl','coursewareUrl','avgTotal','batchTimes']
         .forEach(id => document.getElementById(id).value = '');
       document.getElementById('courseSeries').value = '新人课程';
-      document.getElementById('coursePublished').value = 'published';
+      document.getElementById('coursePublished').value = 'draft';
       document.getElementById('courseUploadBox').style.display = 'none';
       document.getElementById('courseUploadHint').style.display = '';
       document.getElementById('courseSaveState').textContent = '';
@@ -1095,21 +1286,159 @@ function renderAdminPage(settings) {
     }
 
     function newCourse() {
+      document.getElementById('courseEditorCard').style.display = 'block';
       resetCourseEditor();
-      switchTab('courses', document.getElementById('tabbtn-courses'));
-      document.getElementById('courseTitle').focus();
+      paintStudio({});
+      field('courseEditorCard').scrollIntoView();
     }
 
     function editCourse(id) {
       const c = coursesCache.find(x => x.id === id);
       if (!c) return;
+      field('materialStatus').textContent = '';
+      field('courseUploadState').textContent = '';
       fillCourseEditor(c);
+      document.getElementById('courseEditorCard').style.display = 'block';
       document.getElementById('courseEditorCard').scrollIntoView({ behavior: 'smooth' });
     }
 
-    async function saveCourse() {
+    const field = id => document.getElementById(id);
+    function stopPreview() {
+      document.querySelector('#coursesTable audio')?.pause?.();
+      const player = field('listenAudio');
+      player.ontimeupdate = player.onloadedmetadata = player.onseeked = null;
+      field('deckNav').hidden = true;
+      field('deckStrip').innerHTML = '';
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      for (const name of ['materials','audioFile','coverFile']) field(name).value = '';
+    }
+    function configurePreview(c) {
+      stopPreview();
+      field('insertRow').hidden = true;
+      const player = field('listenAudio');
+      const image = field('listenImage');
+      const slides = c.slides || [];
+      field('courseEditorCard').preview = c;
+      paintStudio(c);
+      if (c.audioUrl) player.src = c.audioUrl;
+      const strip = field('deckStrip');
+      field('deckNav').hidden = !slides.length;
+      let active = -1;
+      const start = i => slides[i].start ?? (i * (Number.isFinite(player.duration) ? player.duration : parseTimeInput(c.duration) || 0) / slides.length);
+      strip.innerHTML = slides.map((sl,i) => '<button data-page="'+i+'" title="跳转试听">'+
+        (sl.url ? '<img loading="lazy" alt="第 '+(i+1)+' 页" src="'+esc(sl.url)+'">' : '<span>'+esc(sl.title || '文字页')+'</span>')+
+        '第 '+(i+1)+' 页 · <time>'+fmtSec(start(i))+'</time></button>').join('');
+      function display(index) {
+        if (active === index) return;
+        const slide = slides[index];
+        const src = slide ? slide.url : c.coverUrl;
+        image.hidden = !src;
+        if (src && image.getAttribute('src') !== src) image.src = src;
+        field('listenCaption').textContent = slide ? (index+1)+' / '+slides.length+' · '+(slide.title || '课件预览') : '♫ '+c.title;
+        if (slide) {
+          field('artTitle').textContent = src ? '' : [slide.title,...(slide.bullets || [])].filter(Boolean).join('\\n');
+          field('prevSlide').disabled = index===0;
+          field('nextSlide').disabled = index===slides.length-1;
+          field('zoomSlide').hidden = !src;
+          strip.children[active]?.removeAttribute('aria-current');
+          const tile = strip.children[index];
+          tile.setAttribute('aria-current','true');
+          strip.scrollLeft = tile.offsetLeft-strip.children[0].offsetLeft-(strip.clientWidth-tile.offsetWidth)/2;
+        }
+        active = index;
+      }
+      function jump(i) {
+        if (!slides[i]) return;
+        if (c.audioUrl) player.currentTime = start(i);
+        display(i);
+      }
+      strip.onclick = event => {
+        const tile = event.target.closest('[data-page]');
+        if (tile) jump(Number(tile.dataset.page));
+      };
+      field('prevSlide').onclick = () => jump(active-1);
+      field('nextSlide').onclick = () => jump(active+1);
+      field('zoomSlide').onclick = () => showPicture(image.src);
+      function sync() {
+        let index = 0;
+        slides.forEach((_,i) => { if (start(i) <= player.currentTime) index = i; });
+        display(index);
+      }
+      player.ontimeupdate = player.onseeked = sync;
+      player.onloadedmetadata = () => {
+        slides.forEach((_,i) => strip.children[i].querySelector('time').textContent = fmtSec(start(i)));
+        sync();
+      };
+      sync();
+    }
+    function showPicture(src) {
+      field('picture').querySelector('img').src=src;
+      field('picture').showModal();
+    }
+    const studio = field('courseEditorCard');
+    ${require('./sync-studio').toString()}
+    function paintStudio(c) {
+      field('openSync').hidden = !c.slides?.length;
+      const slides = c.slides || [];
+      const title = field('courseTitle').value || '课程名称';
+      const cover = field('courseCoverUrl').value;
+      field('coverSample').hidden = field('clearCover').hidden = !cover;
+      if (cover) field('coverSample').src = cover;
+      field('sampleTitle').textContent = title;
+      if (!slides.length) field('artTitle').textContent = title;
+      field('audioUploadBtn').textContent = c.audioUrl ? '♫　'+(c.duration || '已上传')+'　·　更换音频' : '＋ 选择或拖入音频';
+      field('resources').textContent = [c.audioUrl?'✓ 音频':'缺少音频',cover?'✓ 封面':'默认封面',slides.length?slides.length+' 页课件':'无同步页'].join('　·　');
+      field('deckName').textContent = [c.coursewareName,slides.length ? slides.length+' 页 · '+(c.slidesManualTimes?'手动同步':'自动同步'):''].filter(Boolean).join(' · ');
+      if (!slides.length) {
+        field('listenImage').hidden = !cover;
+        if (cover) field('listenImage').src = cover;
+      }
+    }
+    studio.oninput = e => {
+      studio.dirty = true;
+      field('courseSaveState').textContent = '有未保存的修改';
+      if (e.target.id==='coursePublished') field('courseSaveBtn').textContent = e.target.value==='published'?'保存并上架':'保存草稿';
+      paintStudio(studio.preview || {});
+    };
+    const dropAudio = field('audioUploadBtn');
+    dropAudio.ondragover = e => e.preventDefault();
+    dropAudio.ondrop = e => {
+      e.preventDefault();
+      field('audioFile').files = e.dataTransfer.files;
+      courseTask(uploadCourseAudio);
+    };
+    window.addEventListener('beforeunload',e=>{if(studio.dirty){e.preventDefault();e.returnValue='';}});
+    async function leaveStudio() {
+      if (studio.dirty && !confirm('放弃未保存的修改？已创建的草稿会保留。')) return;
+      if (studio.stageId) {
+        const result = await api('/api/admin/courses?id='+encodeURIComponent(studio.stageId),{method:'DELETE'});
+        if (!result.ok) return alert(result.error);
+      }
+      studio.stageId = null;
+      studio.dirty = false;
+      stopPreview();
+      studio.style.display='none';
+      field('courseId').value='';
+      field('tab-courses').scrollIntoView();
+      await loadCourses();
+    }
+    async function stageMedia(id) {
+      if (studio.stageId) return studio.stageId;
+      const source = coursesCache.find(c=>c.id===id);
+      if (!source?.published) return id;
+      const result = await api('/api/admin/courses/stage',{method:'POST',body:JSON.stringify({id})});
+      if (!result.ok) throw new Error(result.error);
+      studio.stageId = result.id;
+      studio.baseTime = source.updatedAt;
+      studio.dirty = true;
+      return result.id;
+    }
+    async function saveCourse(release = false) {
       const payload = {
         id: document.getElementById('courseId').value || undefined,
+        position: !field('courseId').value && field('insertAt').value ? Number(field('insertAt').value) : undefined,
         title: document.getElementById('courseTitle').value.trim(),
         series: document.getElementById('courseSeries').value.trim() || '新人课程',
         subtitle: document.getElementById('courseSubtitle').value.trim(),
@@ -1118,21 +1447,26 @@ function renderAdminPage(settings) {
         audioUrl: document.getElementById('courseAudioUrl').value.trim(),
         coverUrl: document.getElementById('courseCoverUrl').value.trim(),
         coursewareUrl: document.getElementById('coursewareUrl').value.trim(),
-        published: document.getElementById('coursePublished').value !== 'draft'
+        published: release || document.getElementById('coursePublished').value !== 'draft'
       };
+      if (payload.published && !payload.audioUrl) return alert('请先上传音频，再上架课程');
+      const editor = field('courseEditorCard');
+      payload.stageId = editor.stageId;
+      payload.baseTime = editor.baseTime;
       if (!payload.title) return alert('课程标题不能为空');
       if (payload.id && courseEditorOriginalTitle && payload.title !== courseEditorOriginalTitle) {
-        const ok = confirm('你正在修改已有课程《' + courseEditorOriginalTitle + '》，保存会覆盖它的内容；如果想新增一节，请先点「+ 新增一节」。确定覆盖吗？');
+        const ok = confirm('你正在修改已有课程《' + courseEditorOriginalTitle + '》，保存会覆盖它的内容；如果想新增一节，请返回课程库后点「新增课程」。确定覆盖吗？');
         if (!ok) return;
       }
       const res = await api('/api/admin/courses', { method: 'POST', body: JSON.stringify(payload) });
       if (!res.ok) return alert(res.error || '课程保存失败，请稍后重试');
-      toast('课程已保存，可以上传音频、封面和课件了');
+      editor.stageId = null;
+      editor.dirty = false;
+      toast(release ? '课程已发布' : '课程已保存');
       await loadCourses();
       if (res.course) fillCourseEditor(res.course);
-      const savedTitle = res.course ? res.course.title : payload.title;
-      document.getElementById('courseSaveState').textContent = '已保存《' + savedTitle + '》 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '；要录下一节请点「+ 新增一节」，不要直接改标题保存。';
-      document.getElementById('courseNewBtn').className = 'btn btn-primary';
+      document.getElementById('courseSaveState').textContent = '已保存 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '';
+      return res.course;
     }
 
     async function delCourse(id) {
@@ -1170,88 +1504,164 @@ function renderAdminPage(settings) {
       return id;
     }
 
-    async function uploadCourseFile(url, file, stateText) {
-      const state = document.getElementById('courseUploadState');
+    async function uploadCourseFile(url, file, stateText, extra = {}) {
+      const state = field(url.includes('upload-audio') ? 'courseUploadState' : 'materialStatus');
       state.textContent = stateText;
-      const res = await api(url, {
-        method: 'POST',
-        headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
-        body: file
+      const bar = document.createElement('progress');
+      bar.max = file.size;
+      bar.value = 0;
+      state.appendChild(bar);
+      return new Promise((resolve,reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST',url);
+        xhr.responseType = 'json';
+        xhr.setRequestHeader('Content-Type',file.type || 'application/octet-stream');
+        xhr.setRequestHeader('X-Filename',encodeURIComponent(file.name));
+        for (const [name,value] of Object.entries(extra)) xhr.setRequestHeader(name,value);
+        xhr.upload.onprogress = event => { bar.value = event.loaded; };
+        xhr.upload.onload = () => { state.textContent = '文件已传输，服务器处理中…'; };
+        function fail() {
+          state.textContent = xhr.response?.error || '上传失败，请检查网络后重试';
+          reject(new Error(state.textContent));
+        }
+        xhr.onerror = xhr.onabort = fail;
+        xhr.onload = () => {
+          if (!xhr.response?.ok) return fail();
+          state.textContent = xhr.response.message || '上传成功';
+          resolve(xhr.response);
+        };
+        xhr.send(file);
       });
-      if (!res.ok) throw new Error(res.error || '上传失败');
-      return res;
     }
 
+    async function courseTask(action) {
+      const pane = field('tab-courses');
+      if (pane.inert) return;
+      pane.inert = true;
+      try { await action(); }
+      catch (err) { alert(err.message); }
+      finally { pane.inert = false; }
+    }
+    async function refreshMedia(id) {
+      if (studio.stageId) {
+        const list = await api('/api/admin/courses');
+        const staged = list.find(c=>c.id===studio.stageId);
+        if (!staged) throw new Error('副本已失效');
+        field('courseDuration').value = staged.duration;
+        field('courseAudioUrl').value = staged.audioUrl;
+        field('courseCoverUrl').value = staged.coverUrl;
+        field('coursewareUrl').value = staged.coursewareUrl;
+        renderSlideAdmin(staged);
+        configurePreview(staged);
+        field('courseSaveState').textContent = '素材待保存 · 线上版本未变';
+        return;
+      }
+      const edits = ['courseTitle','courseSeries','courseIntro','courseSubtitle','coursePublished'].map(key => [key,field(key).value]);
+      await loadCourses();
+      if (field('courseId').value === id) {
+        for (const [key,value] of edits) field(key).value = value;
+        paintStudio(studio.preview);
+      }
+    }
+    function readDuration(file) {
+      return new Promise(resolve => {
+        const audio = new Audio();
+        const url = URL.createObjectURL(file);
+        const timer = setTimeout(done, 6000);
+        function done() {
+          clearTimeout(timer);
+          URL.revokeObjectURL(url);
+          resolve(Number.isFinite(audio.duration) && audio.duration>0 ? fmtSec(Math.ceil(audio.duration)) : '');
+        }
+        audio.onloadedmetadata = audio.onerror = done;
+        audio.preload = 'metadata';
+        audio.src = url;
+      });
+    }
     async function uploadCourseAudio() {
-      const id = currentCourseId(); if (!id) return;
+      let id = field('courseId').value;
       const file = document.getElementById('audioFile').files[0];
       if (!file) return alert('请先选择音频文件（mp3 / m4a / aac / wav / ogg）');
       if (file.size > 120 * 1024 * 1024) return alert('音频文件不能超过 120MB');
       const btn = document.getElementById('audioUploadBtn');
       btn.disabled = true;
       try {
+        const duration = await readDuration(file);
+        if (!id) {
+          if (!field('courseTitle').value.trim()) field('courseTitle').value = file.name.slice(0,file.name.lastIndexOf('.')) || file.name;
+          field('coursePublished').value = 'draft';
+          const draft = await saveCourse();
+          if (!draft) return;
+          id = draft.id;
+          const retryFiles = new DataTransfer();
+          retryFiles.items.add(file);
+          field("audioFile").files = retryFiles.files;
+        }
+        id = await stageMedia(id);
         const res = await uploadCourseFile('/api/admin/upload-audio?courseId=' + encodeURIComponent(id), file,
-          '正在上传音频 ' + file.name + '（' + (file.size / 1024 / 1024).toFixed(1) + ' MB），请不要关闭页面…');
-        document.getElementById('courseUploadState').textContent = '音频上传成功，已上线：' + res.url;
-        toast('音频已上线！打开课程页即可收听');
-        await loadCourses();
+          '正在上传音频 ' + file.name + '（' + (file.size / 1024 / 1024).toFixed(1) + ' MB），请不要关闭页面…', duration ? {'X-Audio-Duration': duration} : {});
+        field('courseUploadState').textContent = duration ? '音频已上传 · '+duration : '音频已上传，请手动核对时长';
+        await refreshMedia(id);
       } catch (e) {
-        document.getElementById('courseUploadState').textContent = '';
         alert(e.message || '上传失败，请检查网络后重试');
       } finally { btn.disabled = false; }
     }
 
     async function uploadCourseCover() {
-      const id = currentCourseId(); if (!id) return;
+      const id = await stageMedia(currentCourseId()); if (!id) return;
       const file = document.getElementById('coverFile').files[0];
       if (!file) return alert('请先选择封面图（jpg / png / webp）');
       if (file.size > 10 * 1024 * 1024) return alert('封面图不能超过 10MB');
       try {
         await uploadCourseFile('/api/admin/upload-course-image?kind=cover&courseId=' + encodeURIComponent(id), file,
           '正在上传封面图 ' + file.name + '…');
-        document.getElementById('courseUploadState').textContent = '封面图上传成功';
+        document.getElementById('materialStatus').textContent = '封面图上传成功';
         toast('封面图已更新');
-        await loadCourses();
+        await refreshMedia(id);
       } catch (e) {
-        document.getElementById('courseUploadState').textContent = '';
         alert(e.message || '上传失败，请检查网络后重试');
       }
     }
 
-    async function uploadCourseSlides() {
-      const id = currentCourseId(); if (!id) return;
-      const files = [...document.getElementById('slidesFile').files];
+    function uploadMaterials() {
+      const files = Array.from(field('materials').files);
+      if (files.length===1 && /[.](pptx?|pdf)$/i.test(files[0].name)) return uploadCourseware(files[0]);
+      if (!files.length || !files.every(f => /[.](jpe?g|png|webp)$/i.test(f.name))) return alert('请选择单个文档或一组图片');
+      return uploadCourseSlides(files);
+    }
+    async function uploadCourseSlides(files) {
+      const id = await stageMedia(currentCourseId()); if (!id) return;
+
       if (!files.length) return alert('请先选择课件图片（可多选，jpg / png / webp）');
-      const state = document.getElementById('courseUploadState');
+      const state = document.getElementById('materialStatus');
       try {
         for (let i = 0; i < files.length; i++) {
           if (files[i].size > 10 * 1024 * 1024) throw new Error('「' + files[i].name + '」超过 10MB，已停止上传');
           await uploadCourseFile('/api/admin/upload-course-image?kind=slide&courseId=' + encodeURIComponent(id), files[i],
             '正在上传课件图 ' + (i + 1) + '/' + files.length + '：' + files[i].name + '…');
         }
-        state.textContent = '课件图上传完成，共 ' + files.length + ' 页。给每页设好起始时间后点「保存全部时间点」。';
+        state.textContent = '课件图上传完成，共 ' + files.length + ' 页。默认自动同步。';
         toast('课件图已上传');
-        await loadCourses();
+        await refreshMedia(id);
       } catch (e) {
         state.textContent = '';
         alert(e.message || '上传失败，请检查网络后重试');
-        await loadCourses();
+        await refreshMedia(id);
       }
     }
 
-    async function uploadCourseware() {
-      const id = currentCourseId(); if (!id) return;
-      const file = document.getElementById('coursewareFile').files[0];
+    async function uploadCourseware(file) {
+      const id = await stageMedia(currentCourseId()); if (!id) return;
+
       if (!file) return alert('请先选择 PPT 课件（pptx / ppt / pdf）');
       if (file.size > 50 * 1024 * 1024) return alert('课件文件不能超过 50MB');
       try {
         const res = await uploadCourseFile('/api/admin/upload-courseware?courseId=' + encodeURIComponent(id), file,
           '正在上传并转换课件 ' + file.name + '，页数多时需要等一会儿，请不要关闭页面…');
-        document.getElementById('courseUploadState').textContent = res.message || '课件上传成功';
+        document.getElementById('materialStatus').textContent = res.message || '课件上传成功';
         toast(res.converted ? 'PPT 已同步，播放音频时自动翻页' : '课件文件已上传');
-        await loadCourses();
+        await refreshMedia(id);
       } catch (e) {
-        document.getElementById('courseUploadState').textContent = '';
         alert(e.message || '上传失败，请检查网络后重试');
       }
     }
@@ -1276,14 +1686,15 @@ function renderAdminPage(settings) {
     }
 
     async function saveSlideTimes(times, auto) {
-      const id = currentCourseId(); if (!id) return;
+      const id = await stageMedia(currentCourseId()); if (!id) return;
       const res = await api('/api/admin/courses/slide-times', {
         method: 'POST',
         body: JSON.stringify({ courseId: id, times, auto: Boolean(auto) })
       });
       if (!res.ok) return alert(res.error || '时间点保存失败');
       toast('课件时间点已保存，播放时将同步翻页');
-      await loadCourses();
+      await refreshMedia(id);
+      return true;
     }
 
     function saveSlideTimesFromInputs() {
@@ -1332,71 +1743,22 @@ function renderAdminPage(settings) {
     }
 
     async function moveSlide(slideId, direction) {
-      const id = currentCourseId(); if (!id) return;
+      const id = await stageMedia(currentCourseId()); if (!id) return;
       const res = await api('/api/admin/courses/slide-move', {
         method: 'POST',
         body: JSON.stringify({ courseId: id, slideId, direction })
       });
       if (!res.ok) return alert(res.error || '排序失败');
-      await loadCourses();
+      await refreshMedia(id);
     }
 
     async function delSlide(slideId) {
-      const id = currentCourseId(); if (!id) return;
+      const id = await stageMedia(currentCourseId()); if (!id) return;
       if (!confirm('确定删除这一页课件图吗？')) return;
       const res = await api('/api/admin/courses/slide?courseId=' + encodeURIComponent(id) + '&slideId=' + encodeURIComponent(slideId), { method: 'DELETE' });
       if (!res.ok) return alert(res.error || '删除失败');
       toast('课件页已删除');
-      await loadCourses();
-    }
-
-    // ---- 批量导入：粘贴 JSON 或上传 .json，先预览后确认 ----
-    async function readImportText() {
-      const file = document.getElementById('importFile').files[0];
-      if (file) {
-        if (file.size > 2 * 1024 * 1024) throw new Error('导入文件不能超过 2MB，请分批导入');
-        return await file.text();
-      }
-      return document.getElementById('importJson').value.trim();
-    }
-    function renderImportReport(report, dryRun) {
-      const rows = (report.items || []).map(it => {
-        const label = it.action === 'create' ? '新增' : it.action === 'update' ? '更新' : '跳过';
-        return '<div>' + label + '：' + esc(it.title)
-          + (it.slides ? '（课件 ' + it.slides + ' 页）' : '')
-          + (it.reason ? ' — ' + esc(it.reason) : '') + '</div>';
-      }).join('');
-      document.getElementById('importPreview').innerHTML =
-        '<strong>' + (dryRun ? '预览结果（尚未写入）' : '导入完成') + '：</strong>'
-        + '共 ' + report.total + ' 节，新增 ' + report.created + '，更新 ' + report.updated + '，跳过 ' + report.skipped
-        + '<div class="mt-3" style="line-height:1.9">' + rows + '</div>';
-    }
-    async function previewCourseImport() {
-      try {
-        const text = await readImportText();
-        if (!text) return alert('请先粘贴课程 JSON，或选择 .json 文件');
-        const res = await api('/api/admin/courses/import', {
-          method: 'POST', body: JSON.stringify({ text, dryRun: true })
-        });
-        if (!res.ok) return alert(res.error || '预览失败');
-        renderImportReport(res.report, true);
-        document.getElementById('importState').textContent = '预览完成，确认无误后点「确认导入」';
-      } catch (e) { alert(e.message || '预览失败'); }
-    }
-    async function confirmCourseImport() {
-      try {
-        const text = await readImportText();
-        if (!text) return alert('请先粘贴课程 JSON，或选择 .json 文件');
-        if (!confirm('确定导入这些课程吗？同标题同音频的已有课程会被更新，不会重复建课。')) return;
-        const res = await api('/api/admin/courses/import', {
-          method: 'POST', body: JSON.stringify({ text })
-        });
-        if (!res.ok) return alert(res.error || '导入失败');
-        renderImportReport(res.report, false);
-        document.getElementById('importState').textContent = '已导入 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
-        toast('课程导入完成，前台列表已更新');
-        await loadCourses();
-      } catch (e) { alert(e.message || '导入失败'); }
+      await refreshMedia(id);
     }
 
     async function changePassword() {

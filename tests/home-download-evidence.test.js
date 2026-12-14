@@ -30,7 +30,7 @@ test('首页文案调和：保留卖爆主张，后文讲边界而非否定式�
   assert.ok(h.includes('text-wrap:pretty'), '副文案断行优化，避免孤行');
 });
 
-test('首页卡片留白收紧：内容驱动高度、FAQ 双列、知识卡浅色封面、创始人图放大左裁', () => {
+test('首页卡片留白收紧：内容驱动高度、FAQ 双列、知识卡浅色封面、创始人图居中展示', () => {
   const h = renderHomePage(settings, articles);
   assert.ok(h.includes('.method-card { min-height:0;'));
   assert.ok(h.includes('.journey-step { min-height:0;'));
@@ -38,7 +38,7 @@ test('首页卡片留白收紧：内容驱动高度、FAQ 双列、知识卡浅�
   assert.ok(h.includes('.insight-card .article-cover-text { background:linear-gradient(135deg,#EAF2FF'));
   assert.equal((h.match(/article-cover/g) || []).length >= 3, true);
   assert.ok(h.includes('.founder-photo { width:240px; }'));
-  assert.ok(h.includes('object-position:26% 10%'));
+  assert.ok(h.includes('object-position:center top'));
   // 核心转化路径保留
   for (const k of ['添加老师微信', '老师一对一沟通', '自愿邀请进入享脉学习群']) assert.ok(h.includes(k), k);
 });
