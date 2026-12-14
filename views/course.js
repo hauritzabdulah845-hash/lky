@@ -134,7 +134,7 @@ function contactCta(settings, label) {
           <div>
             <p>官方微信：<strong>${escapeHtml(wechatName)}</strong>${wechatId ? `（${escapeHtml(wechatId)}）` : ''}</p>
             <p class="muted text-sm">添加时备注「免费学习」。</p>
-            ${wechatId ? `<button class="btn btn-primary mt-3" type="button" data-track="copy_wechat" data-track-label="${escapeHtml(label)}" onclick="copyWechatId()">复制微信号</button>` : ''}
+            ${wechatId ? `<button class="btn btn-primary mt-3" type="button" data-track="copy_wechat" data-track-label="${escapeHtml(label)}" onclick="copyWechatId()">添加老师微信（复制微信号）</button>` : ''}
           </div>
         </div>`;
 }
@@ -232,9 +232,9 @@ const COURSE_CSS = `
     .cover-player-byline{color:var(--muted);font-size:14px;margin:5px 0 14px}
     /* 全站版式对齐：统一容器宽度、标题层级、卡片描边/圆角/阴影与留白；主视觉保留舞台光晕 */
     .course-main{width:min(100% - 40px, 1040px);max-width:1040px;padding-top:40px;padding-bottom:64px}
-    .course-hero,.detail-hero{background:linear-gradient(180deg,#F8FAFC,#EAF2FF);border:1px solid #DCE7F5;border-radius:20px;color:#14233B;box-shadow:0 8px 24px rgba(20,35,59,.05)}
+    .course-hero,.detail-hero{background:linear-gradient(180deg,#F8FAFC,#EAF2FF);border:1px solid #DCE7F5;border-radius:var(--radius);color:#14233B;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-hero h1,.detail-hero h1{color:#14233B}
-    .course-subtitle,.detail-intro{color:#475569}
+    .course-subtitle,.detail-intro{color:#334155}
     .course-card,.continue-card,.stage-card,.player-card,.cover-player-card,.course-next,.coming-card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-card:hover{border-color:#B8CEF0;box-shadow:0 12px 28px rgba(20,35,59,.075)}
     .course-thumb,.course-cover-wrap,.course-cover-fallback,.cover-player-fallback,.stage-placeholder{background:#EAF2FF;color:#1D4ED8}
@@ -242,7 +242,7 @@ const COURSE_CSS = `
     .status-soon{background:#FFF5DB;color:#946200}
     .series-pill,.lesson-badge{background:#EAF2FF;border-color:#D5E4FA;color:#2563EB}
     .ppt-card{background:#F8FAFC;color:#14233B;border:1px solid #E2E8F0;border-radius:16px}
-    .ppt-page-label{color:#14233B}.ppt-hint{color:#64748B}
+    .ppt-page-label{color:#14233B}.ppt-hint{color:#475569}
     .slide-text-card{background:#FFFFFF;color:#14233B}
     .slide-text-card ul{color:#475569}
     .series-head,.course-intro h2,.outline-head{color:#14233B;line-height:1.35}
@@ -277,7 +277,7 @@ function pageShell(settings, { title, description, canonicalPath, jsonLd, bodyHt
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  ${renderSiteHeader(settings, { current: 'course', actionHtml: '<a class="btn btn-primary" href="/#learning">免费学习</a>' })}
+  ${renderSiteHeader(settings, { current: 'course' })}
   <main id="main-content" tabindex="-1" class="container course-main">
 ${bodyHtml}
   </main>
@@ -388,7 +388,7 @@ function renderCoursePage(settings, courses) {
       <h2 class="outline-head">听完之后，下一步怎么走</h2>
       <p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
       <div class="row mt-4">
-        <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程页免费学习">免费学习</a>
+        <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程页添加老师微信">添加老师微信</a>
         <a class="btn" href="/insights" data-track="article_click" data-track-label="新人课程页知识库">看实操知识库</a>
       </div>
     </section>
@@ -614,7 +614,7 @@ function renderCourseDetailPage(settings, course, courses) {
            <a class="btn" href="/course">课程列表</a></div>`
         : `<p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
            <div class="row mt-4">
-             <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程详情页免费学习">免费学习</a>
+             <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程详情页添加老师微信">添加老师微信</a>
              <a class="btn" href="/course">课程列表</a>
            </div>`}
     </section>

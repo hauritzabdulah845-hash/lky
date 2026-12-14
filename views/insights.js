@@ -35,7 +35,7 @@ const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
   .faq-a { color:var(--muted); font-size:14.5px; }
   .cta-box {
     margin-top:28px; background:linear-gradient(135deg,#EAF2FF,#F8FAFC);
-    border:1px solid rgba(37,99,235,0.22); border-radius:18px; padding:22px;
+    border:1px solid rgba(37,99,235,0.22); border-radius:var(--radius); padding:22px;
     display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,0.8fr); gap:18px; align-items:center;
   }
   .qr-white { background:#fff; color:#0f172a; border-radius:14px; padding:14px; text-align:center; max-width:220px; margin:0 auto; }
@@ -56,7 +56,7 @@ const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
   .article-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
   .meta-text{color:var(--muted);font-size:13px}
   .detail-title{font-size:clamp(24px,3.6vw,34px);line-height:1.3}
-  .summary-label{font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:6px}
+  .summary-label{font-size:12.5px;font-weight:800;color:var(--eyebrow);margin-bottom:6px}
   .article-body{max-width:65ch}
   .md-h2,.md-h3,.md-h4{scroll-margin-top:84px}
   .cta-title{font-size:20px;margin-bottom:8px}.cta-desc{color:var(--muted);margin-bottom:16px}
@@ -268,8 +268,8 @@ function renderArticleDetailPage(settings, article, articles = []) {
         <p class="cta-desc">
           添加「${wxName}」微信 <strong>${wx}</strong>，备注「免费学习」，我们把学习安排和产品体验方式发给你。
         </p>
-        <button class="btn btn-primary" data-track="article_cta" data-track-label="免费学习" onclick="copyWx()">免费学习 · 复制微信号：${wx}</button>
-        <a class="btn" data-track="article_cta" data-track-label="添加老师微信免费学习" href="/#learning">添加老师微信，免费学习</a>
+        <button class="btn btn-primary" data-track="article_cta" data-track-label="添加老师微信" onclick="copyWx()">添加老师微信（复制微信号：${wx}）</button>
+        <a class="btn" data-track="article_cta" data-track-label="查看免费学习安排" href="/#learning">查看免费学习安排</a>
       </div>
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
