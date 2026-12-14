@@ -371,6 +371,219 @@ function renderHomePage(settings, articles) {
       .hero-evidence { grid-template-columns:minmax(0,1fr); }
       .evidence-person, .evidence-course { min-height:68px; }
     }
+
+    /* UI review: complete hero, readable evidence, varied visual rhythm. */
+    .hero-clean {
+      min-height:calc(100svh - 65px);
+      display:flex;
+      align-items:flex-start;
+      padding:clamp(48px,6vh,72px) 0 clamp(32px,5vh,48px);
+    }
+    .hero-clean > .container { width:100%; }
+    .evidence-text small { color:#52637B; }
+    .visual-node>b { color:#475569; }
+    .visual-foot a { display:inline-flex; align-items:center; min-height:44px; }
+    .text-link:focus-visible,
+    .visual-foot a:focus-visible,
+    .evidence-person:focus-visible,
+    .evidence-course:focus-visible {
+      outline:2px solid #2563EB;
+      outline-offset:3px;
+    }
+    .insight-card .cover-brand { color:#52637B; }
+    .method-card h3,
+    .learning-item h3,
+    .journey-step h3 { font-size:20px; }
+    .founder-card h2 { font-size:clamp(30px,3.2vw,40px); }
+
+    .method-layout {
+      display:grid;
+      grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);
+      gap:clamp(32px,4vw,56px);
+      align-items:stretch;
+    }
+    .method-cards {
+      grid-template-columns:minmax(0,1fr);
+      gap:0;
+      align-content:start;
+      border-top:1px solid #DCE7F5;
+    }
+    .method-card {
+      display:grid;
+      grid-template-columns:48px minmax(0,1fr);
+      column-gap:18px;
+      padding:20px 0;
+      border:0;
+      border-bottom:1px solid #DCE7F5;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+    }
+    .method-card:hover { transform:none; border-color:#DCE7F5; box-shadow:none; }
+    .method-card .method-icon {
+      grid-row:1 / span 3;
+      width:44px;
+      height:44px;
+      margin:0;
+      background:#EAF2FF;
+    }
+    .method-card h3,
+    .method-card p,
+    .method-card .method-result { grid-column:2; }
+    .method-card h3 { margin:0 0 4px; }
+    .method-card p { margin:0; }
+    .method-card .method-result { padding-top:8px; }
+    .product-proof {
+      min-height:420px;
+      margin:0;
+      overflow:hidden;
+      border:1px solid #DCE7F5;
+      border-radius:20px;
+      background:#EAF2FF;
+      box-shadow:0 18px 42px rgba(20,35,59,.08);
+    }
+    .product-proof img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:top center;
+    }
+
+    .learning-layout {
+      display:grid;
+      grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);
+      gap:clamp(32px,4vw,52px);
+      align-items:stretch;
+    }
+    .learning-grid {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      column-gap:28px;
+      row-gap:0;
+      align-content:start;
+    }
+    .learning-item {
+      display:block;
+      padding:18px 0;
+      border:0;
+      border-top:1px solid #DCE7F5;
+      border-radius:0;
+      background:transparent;
+    }
+    .learning-item>span {
+      width:auto;
+      height:auto;
+      display:block;
+      margin:0 0 5px;
+      background:transparent;
+      font-size:13px;
+      line-height:1.3;
+    }
+    .learning-item h3 { margin:0 0 6px; }
+    .learning-item p { font-size:15.5px; line-height:1.72; }
+    .learning-proof { min-height:500px; }
+
+    .journey-grid {
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:0;
+      border-top:1px solid #DCE7F5;
+      border-bottom:1px solid #DCE7F5;
+    }
+    .journey-step {
+      min-height:220px;
+      padding:24px;
+      border:0;
+      border-right:1px solid #DCE7F5;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+    }
+    .journey-step:last-child { border-right:0; }
+    .journey-step:hover { transform:none; border-color:#DCE7F5; box-shadow:none; }
+
+    .mobile-bar {
+      display:none;
+      opacity:0;
+      visibility:hidden;
+      transform:translateY(100%);
+      pointer-events:none;
+      transition:opacity .2s ease, transform .2s ease, visibility .2s ease;
+    }
+
+    @media (min-width:901px) and (max-width:1100px){
+      .hero-clean { padding-top:62px; padding-bottom:54px; }
+    }
+    @media (min-width:721px) and (max-width:900px){
+      .hero-clean {
+        min-height:calc(100svh - 88px);
+        align-items:center;
+        padding:30px 0 24px;
+      }
+      .hero-clean .hero-grid {
+        grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+        gap:24px;
+      }
+      .hero-clean .eyebrow { margin-bottom:12px; }
+      .hero-clean .hero-lead { margin-bottom:16px; line-height:1.7; }
+      .hero-clean .hero-ctas { margin:18px 0 12px; }
+      .hero-clean .hero-visual { max-width:none; padding:12px; margin:0; }
+      .hero-clean .hero-evidence { grid-template-columns:minmax(0,1fr); gap:6px; margin-bottom:10px; }
+      .hero-clean .evidence-person,
+      .hero-clean .evidence-course { min-height:58px; padding:7px 9px; gap:9px; }
+      .hero-clean .evidence-photo { width:42px; height:46px; }
+      .hero-clean .visual-topline { margin-bottom:10px; }
+      .hero-clean .visual-flow { gap:6px; }
+      .hero-clean .visual-node { min-height:44px; padding:7px 9px; }
+      .hero-clean .visual-node strong { font-size:14px; }
+      .hero-clean .visual-node small { font-size:11.5px; }
+      .hero-clean .visual-foot { padding-top:10px; margin-top:8px; }
+    }
+    @media (max-width:900px){
+      body { padding-bottom:0; }
+      body.has-mobile-bar { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+      .mobile-bar.is-visible {
+        display:flex;
+        opacity:1;
+        visibility:visible;
+        transform:none;
+        pointer-events:auto;
+      }
+      .journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .journey-step:nth-child(2n) { border-right:0; }
+      .journey-step:nth-child(-n+2) { border-bottom:1px solid #DCE7F5; }
+    }
+    @media (max-width:760px){
+      .method-layout,
+      .learning-layout { grid-template-columns:minmax(0,1fr); }
+      .method-proof { min-height:360px; }
+      .learning-proof { min-height:420px; }
+    }
+    @media (max-width:720px){
+      .hero-clean {
+        display:block;
+        min-height:calc(100svh - 84px);
+        padding:28px 0 18px;
+      }
+      .hero-clean .hero-grid { gap:24px; }
+      .hero-clean .hero-visual { max-width:none; padding:10px; margin:0; }
+      .hero-clean .visual-topline,
+      .hero-clean .visual-flow,
+      .hero-clean .visual-foot { display:none; }
+      .hero-clean .hero-evidence { margin:0; gap:8px; }
+      .hero-clean .hero-lead { margin-bottom:16px; line-height:1.65; }
+      .hero-clean .hero-ctas { gap:10px; margin:18px 0 14px; }
+      .evidence-text small { font-size:12px; }
+      .learning-grid { grid-template-columns:minmax(0,1fr); }
+      .journey-grid { grid-template-columns:minmax(0,1fr); }
+      .journey-step { border-right:0; border-bottom:1px solid #DCE7F5; }
+      .journey-step:nth-child(2n) { border-right:0; }
+      .journey-step:last-child { border-bottom:0; }
+    }
+    @media (max-width:640px){
+      .learning-callout .btn,
+      .founder-actions .btn,
+      .learning-callout .text-link { width:100%; }
+      footer nav a { padding:0 4px; }
+    }
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
@@ -424,10 +637,15 @@ function renderHomePage(settings, articles) {
           <h2 class="sec-title">不是你不够努力，可能是销售方式太依赖个人</h2>
           <p class="sec-desc">传统做法把太多工作压在一个人身上。我们想教的，是如何把这些动作拆开、整理，再借助线上内容与团队支持完成。</p>
         </div>
-        <div class="grid-3 method-cards">
-          <article class="card method-card"><span class="method-icon">01</span><h3>获客靠跑、靠熟人</h3><p>每天忙着找人、约人、解释，时间花了不少，却很难形成持续、稳定的客户连接。</p><div class="method-result">需要改变：让内容先建立初步认知</div></article>
-          <article class="card method-card"><span class="method-icon">02</span><h3>介绍靠嘴、靠个人能力</h3><p>每来一个新朋友，都从头讲一遍。有人表达能力强，有人不擅长开口，团队很难保持一致。</p><div class="method-result">需要改变：把经验整理成标准内容</div></article>
-          <article class="card method-card"><span class="method-icon">03</span><h3>成交后缺少持续服务</h3><p>客户问题分散在聊天记录里，学习资料找不到，跟进容易中断，经验也难以沉淀。</p><div class="method-result">需要改变：建立学习、答疑与复盘流程</div></article>
+        <div class="method-layout">
+          <div class="grid-3 method-cards">
+            <article class="card method-card"><span class="method-icon">01</span><h3>获客靠跑、靠熟人</h3><p>每天忙着找人、约人、解释，时间花了不少，却很难形成持续、稳定的客户连接。</p><div class="method-result">需要改变：让内容先建立初步认知</div></article>
+            <article class="card method-card"><span class="method-icon">02</span><h3>介绍靠嘴、靠个人能力</h3><p>每来一个新朋友，都从头讲一遍。有人表达能力强，有人不擅长开口，团队很难保持一致。</p><div class="method-result">需要改变：把经验整理成标准内容</div></article>
+            <article class="card method-card"><span class="method-icon">03</span><h3>成交后缺少持续服务</h3><p>客户问题分散在聊天记录里，学习资料找不到，跟进容易中断，经验也难以沉淀。</p><div class="method-result">需要改变：建立学习、答疑与复盘流程</div></article>
+          </div>
+          <figure class="product-proof method-proof">
+            <img src="/public/shots/script-rewrite.svg" alt="智讯云播话术改写界面，展示原文整理与分段改写功能" width="390" height="780" loading="lazy" />
+          </figure>
         </div>
       </div>
     </section>
@@ -439,13 +657,18 @@ function renderHomePage(settings, articles) {
           <h2 class="sec-title">我们具体教什么？</h2>
           <p class="sec-desc">不先讲复杂理论，从普通人日常能用上的基础动作开始。先学会一件，再逐步练习下一件。</p>
         </div>
-        <div class="learning-grid">
-          <article class="learning-item"><span>01</span><div><h3>客户梳理与需求识别</h3><p>如何整理已有联系人，理解不同人的兴趣与需求；不盲目打扰，不把好友数量当成客户数量。</p></div></article>
-          <article class="learning-item"><span>02</span><div><h3>内容准备与表达</h3><p>如何把复杂信息整理成容易理解的文字、图片与短内容，减少重复解释，表达更清楚。</p></div></article>
-          <article class="learning-item"><span>03</span><div><h3>一对一沟通与资料承接</h3><p>如何先了解对方想解决的问题，再提供对应资料；不强推、不催促，尊重每个人的选择。</p></div></article>
-          <article class="learning-item"><span>04</span><div><h3>社群学习与团队协作</h3><p>如何利用课程、集中答疑、实操练习和经验交流，让新人知道先做什么、遇到问题找谁。</p></div></article>
-          <article class="learning-item"><span>05</span><div><h3>客户服务与持续跟进</h3><p>如何记录客户提出的问题、按约定提供帮助，并通过反馈复盘不断改进服务。</p></div></article>
-          <article class="learning-item"><span>06</span><div><h3>AI与数字化工具辅助</h3><p>学习用工具提高资料整理和内容准备效率。工具是助手，事实核验、沟通判断和服务责任仍由人承担。</p></div></article>
+        <div class="learning-layout">
+          <div class="learning-grid">
+            <article class="learning-item"><span>01</span><div><h3>客户梳理与需求识别</h3><p>如何整理已有联系人，理解不同人的兴趣与需求；不盲目打扰，不把好友数量当成客户数量。</p></div></article>
+            <article class="learning-item"><span>02</span><div><h3>内容准备与表达</h3><p>如何把复杂信息整理成容易理解的文字、图片与短内容，减少重复解释，表达更清楚。</p></div></article>
+            <article class="learning-item"><span>03</span><div><h3>一对一沟通与资料承接</h3><p>如何先了解对方想解决的问题，再提供对应资料；不强推、不催促，尊重每个人的选择。</p></div></article>
+            <article class="learning-item"><span>04</span><div><h3>社群学习与团队协作</h3><p>如何利用课程、集中答疑、实操练习和经验交流，让新人知道先做什么、遇到问题找谁。</p></div></article>
+            <article class="learning-item"><span>05</span><div><h3>客户服务与持续跟进</h3><p>如何记录客户提出的问题、按约定提供帮助，并通过反馈复盘不断改进服务。</p></div></article>
+            <article class="learning-item"><span>06</span><div><h3>AI与数字化工具辅助</h3><p>学习用工具提高资料整理和内容准备效率。工具是助手，事实核验、沟通判断和服务责任仍由人承担。</p></div></article>
+          </div>
+          <figure class="product-proof learning-proof">
+            <img src="/public/shots/live-control.svg" alt="智讯云播新版直播中控界面，展示直播排期、弹幕和话术播报" width="390" height="780" loading="lazy" />
+          </figure>
         </div>
         <div class="learning-callout"><div><strong>没有基础，也可以从第一课开始。</strong><p>免费学习的具体内容、安排与参与方式，由老师一对一沟通时向你说明。</p><a class="text-link" href="/course">先听一节新人课程 →</a></div><button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button></div>
       </div>
@@ -528,7 +751,7 @@ function renderHomePage(settings, articles) {
   ${renderSiteFooter(settings, { current: 'home' })}
 
   <!-- Mobile Bottom Sticky Bar -->
-  <div class="mobile-bar">
+  <div class="mobile-bar" aria-hidden="true" inert>
     <a class="btn" href="/course" data-track="cta_click" data-track-label="移动底栏新人课程">新人课程</a>
     <button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button>
   </div>
@@ -610,6 +833,31 @@ function renderHomePage(settings, articles) {
       btn.setAttribute('aria-label', '打开导航菜单');
     }
     document.querySelectorAll('#mobileNav a').forEach(a => a.addEventListener('click', closeMenu));
+
+    (function mobileActionBar() {
+      const bar = document.querySelector('.mobile-bar');
+      const heroAction = document.querySelector('.hero-clean .hero-ctas .btn-primary');
+      if (!bar || !heroAction) return;
+      let scheduled = false;
+      function sync() {
+        scheduled = false;
+        const visible = window.matchMedia('(max-width: 900px)').matches
+          && heroAction.getBoundingClientRect().bottom < 0;
+        bar.classList.toggle('is-visible', visible);
+        bar.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        if (visible) bar.removeAttribute('inert');
+        else bar.setAttribute('inert', '');
+        document.body.classList.toggle('has-mobile-bar', visible);
+      }
+      function requestSync() {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(sync);
+      }
+      window.addEventListener('scroll', requestSync, { passive: true });
+      window.addEventListener('resize', requestSync);
+      sync();
+    })();
 
     function copyWechat() {
       track('copy_wechat', WECHAT_ID);

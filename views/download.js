@@ -260,6 +260,23 @@ function renderDownloadPage(settings, version) {
     .faq-item { padding:6px 20px; }
     .faq-item p { padding-bottom:12px; }
     @media (max-width:900px){ .faq-list { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:640px){
+      main > section:first-child { padding-top:32px; padding-bottom:36px; }
+      .hero-grid { gap:0; }
+      .hero-stage { display:none; }
+      .logo-row { margin-bottom:14px; }
+      .version-line--repeat,
+      .version-line--domain { display:none; }
+      .shots-scroll { scrollbar-color:#B8CCEB transparent; scrollbar-width:thin; }
+    }
+    @media (max-width:360px){
+      main > section:first-child { padding-top:24px; padding-bottom:24px; }
+      .eyebrow,
+      .version-line--meta { display:none; }
+      .logo-row { margin-bottom:10px; }
+      .hero-lead { margin:14px 0 16px; line-height:1.65; }
+      .trial-path { padding:10px 12px; margin-bottom:12px; }
+    }
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
@@ -282,10 +299,10 @@ function renderDownloadPage(settings, version) {
             <a class="btn btn-primary btn-lg" data-track="trial_click" data-track-label="下载页首屏添加老师微信" href="#trial">添加老师微信</a>
             <a class="btn btn-ghost btn-lg" data-track="download_click" data-track-label="下载安卓版" href="${apkUrl}">先下载安卓版</a>
           </div>
-          <p class="version-line">添加老师微信，备注「免费试用」，由链客云光哥帮你开通试用。</p>
-          <p class="version-line">${versionText} · <a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a> · iPhone 请用<a class="text-link" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">网页版</a></p>
+          <p class="version-line version-line--repeat">添加老师微信，备注「免费试用」，由链客云光哥帮你开通试用。</p>
+          <p class="version-line version-line--meta">${versionText} · <a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a> · iPhone 请用<a class="text-link" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">网页版</a></p>
           ${packageInfoHtml}
-          <p class="version-line">安卓包由官方下载域名 <strong>live.bfjzs.com</strong> 提供，下载前请核对浏览器地址。权限与数据处理见<a class="text-link" href="/privacy">隐私政策</a>。</p>
+          <p class="version-line version-line--domain">安卓包由官方下载域名 <strong>live.bfjzs.com</strong> 提供，下载前请核对浏览器地址。权限与数据处理见<a class="text-link" href="/privacy">隐私政策</a>。</p>
         </div>
         <div class="hero-stage">
           <div class="phone-frame">

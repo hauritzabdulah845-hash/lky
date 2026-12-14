@@ -8,7 +8,7 @@ test('前台文案为新人课程，移动底栏双按钮平齐', () => {
   const home = renderHomePage(settings, []);
   assert.ok(home.includes('>新人课程<'), '导航文案新人课程');
   assert.ok(!home.includes('>音频课程<'), '导航不再显示音频课程');
-  const bar = home.match(/<div class="mobile-bar">([\s\S]*?)<\/div>/);
+  const bar = home.match(/<div class="mobile-bar"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(bar, '存在移动底栏');
   assert.ok(bar[1].includes('href="/course"') && bar[1].includes('>新人课程</a>'), '底栏左新人课程跳 /course');
   assert.ok(bar[1].includes("openQrModal('免费学习')") && bar[1].includes('>添加老师微信</button>'), '底栏右添加老师微信开弹窗');
@@ -16,6 +16,9 @@ test('前台文案为新人课程，移动底栏双按钮平齐', () => {
   assert.ok(home.includes('.mobile-bar .btn { flex: 1 1 0;'), '双按钮等宽');
   assert.ok(home.includes('min-height: 48px'), '双按钮等高触控面积');
   assert.ok(home.includes('env(safe-area-inset-bottom)'), '安全区适配');
+  assert.ok(bar[0].includes('aria-hidden="true"') && bar[0].includes('inert'), '首屏默认隐藏且不可聚焦');
+  assert.ok(home.includes('mobileActionBar'), '滚动后按首屏主按钮位置显示');
+  assert.ok(home.includes('.mobile-bar.is-visible'), '仅在滚出首屏后显示');
 });
 
 test('课程列表页标题为新人课程', () => {

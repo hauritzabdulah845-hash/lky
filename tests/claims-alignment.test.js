@@ -62,7 +62,8 @@ test('PR2 图文一致：话术改写截图不再标成 AI 员工界面', () => 
   assert.ok(admin.includes('智讯云播话术改写界面图 URL'));
   assert.ok(!admin.includes('AI 员工界面图'));
   const home = renderHomePage(settings, articles);
-  assert.ok(!home.includes('智讯云播话术改写界面'), '首页弱化产品，不展示工具截图');
+  assert.ok(home.includes('智讯云播话术改写界面'), '首页用准确的工具界面名称支撑方法');
+  assert.ok(!home.includes('AI 员工界面'), '工具截图不得冒称 AI 员工界面');
   const visible = home.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
   assert.ok(!visible.includes('四籽油') && !visible.includes('极睡'), '首页可见内容不展示具体产品');
 });

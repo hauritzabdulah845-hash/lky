@@ -80,14 +80,14 @@ before(async () => {
 });
 after(() => server.close());
 
-test('首页方法漏斗可访问，产品截图静态资源仍可访问（下载页用）', async () => {
+test('首页方法漏斗可访问，真实界面截图可访问并用于方法说明', async () => {
   const settings = store.getSettings();
   assert.strictEqual(settings.heroScreenshotUrl, '/public/shots/script-rewrite.svg');
   const home = await fetch(base + '/');
   const html = await home.text();
   const screenshots = [settings.heroScreenshotUrl, settings.cloudLiveShotUrl];
   for (const src of screenshots) {
-    assert.ok(!html.includes(src), `首页弱化产品，不展示 ${src}`);
+    assert.ok(html.includes(src), `首页方法说明使用 ${src}`);
     const res = await fetch(base + src);
     assert.strictEqual(res.status, 200, src);
     assert.ok((res.headers.get('content-type')||'').startsWith('image/'), src);

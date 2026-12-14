@@ -36,11 +36,14 @@ test('首页围绕方法型获客漏斗展开，产品弱化', () => {
   for (const target of targets) assert.ok(ids.includes(target), `锚点 #${target} 有对应内容`);
 });
 
-test('首页首屏流程卡替代产品截图，弱化产品展示', () => {
+test('首页首屏保留流程卡，正文用真实界面支撑方法展示', () => {
   const d = renderHomePage(settings, articles);
   assert.ok(!d.includes('shot-placeholder'));
   assert.ok(d.includes('hero-visual') && d.includes('visual-flow'));
-  assert.ok(!d.includes('/public/shots/script-rewrite.svg'));
+  assert.ok(d.includes('/public/shots/script-rewrite.svg'));
+  assert.ok(d.includes('/public/shots/live-control.svg'));
+  assert.ok(d.includes('alt="智讯云播话术改写界面'));
+  assert.ok(d.includes('alt="智讯云播新版直播中控界面'));
   assert.ok(!d.includes('四籽油') && !d.includes('申请产品体验'));
 });
 

@@ -20,10 +20,12 @@ test('PR A 首页瘦身：删 STEP 面板、proof-strip、占位与示意控制�
   assert.ok(h.includes('id="journey"'));
 });
 
-test('Hero 流程卡 + CTA 统一添加老师微信/领取学习指引', () => {
+test('Hero 流程卡 + 真实界面证据 + CTA 统一添加老师微信/领取学习指引', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('hero-visual'));
-  assert.ok(!h.includes('/public/shots/live-control.svg'), '首页弱化产品截图');
+  assert.ok(h.includes('/public/shots/script-rewrite.svg'), '方法区有真实改写界面');
+  assert.ok(h.includes('/public/shots/live-control.svg'), '学习区有真实直播中控界面');
+  assert.ok(h.includes('class="product-proof learning-proof"'), '真实界面有独立的视觉框架');
   const primary = (h.match(/openQrModal\('免费学习'\)/g) || []).length;
   assert.ok(primary >= 4, `主 CTA ${primary} 处`);
   assert.ok(!h.includes("openQrModal('产品体验')"), '无产品体验入口');

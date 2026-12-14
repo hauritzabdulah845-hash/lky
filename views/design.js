@@ -102,7 +102,7 @@ const BASE_CSS = `
     box-shadow: 0 1px 0 rgba(20, 35, 59, 0.02);
   }
   .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: var(--sp-3); }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; color: var(--text); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; white-space: nowrap; color: var(--text); }
   .brand-mark { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center;
     border-radius: 9px; background: var(--brand); color: #FFFFFF; }
   .brand-mark svg { width: 21px; height: 21px; display: block; }
@@ -129,9 +129,15 @@ const BASE_CSS = `
   .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
   .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
   .footer-company a, footer nav a:hover { color:var(--cyan); }
+  footer nav a { display:inline-flex; align-items:center; min-height:44px; }
   .disclaimer { font-size:13px; line-height:1.7; margin-bottom:14px; }
   @media (max-width:900px){ .nav-links{display:none;} .menu-btn{display:inline-flex;} }
   @media (max-width:560px){ .nav-actions .btn{padding:9px 12px;font-size:14px;} }
+  @media (max-width:380px){
+    .nav-inner { gap:8px; }
+    .nav-actions > .btn { display:none !important; }
+    .brand-word { font-size:16px; }
+  }
 
   /* 按钮 */
   .btn {
