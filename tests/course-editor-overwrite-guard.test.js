@@ -22,11 +22,12 @@ function makeEditor(courses) {
   const elements = {};
   const el = id => elements[id] || (elements[id] = {
     id, value: '', textContent: '', innerHTML: '', className: '', style: {},
-    focus() {}, scrollIntoView() {}
+    pause() {}, load() {}, removeAttribute() {}, focus() {}, scrollIntoView() {}
   });
   const calls = [];
   const ctx = {
     console,
+    field: el,
     document: {
       getElementById: el,
       querySelector: () => el('coursesTbody')
@@ -54,6 +55,8 @@ function makeEditor(courses) {
     'let courseEditorOriginalTitle = "";',
     'let courseEditorInitialized = false;',
     extractFn('loadCourses'),
+    extractFn('stopPreview'),
+    extractFn('configurePreview'),
     extractFn('renderCourses'),
     extractFn('fillCourseEditor'),
     extractFn('resetCourseEditor'),
@@ -132,4 +135,15 @@ test('保存后点新增一节回到空白新增状态', async () => {
   assert.strictEqual(el('courseId').value, '');
   assert.strictEqual(el('courseTitle').value, '');
   assert.strictEqual(el('courseSaveBtn').textContent, '保存新课程');
+});
+
+test('新增课程默认保存草稿并传递指定位置', async () => {
+  const { ctx, el, calls } = makeEditor(seed);
+  await ctx.loadCourses();
+  el('courseTitle').value = '插入课程';
+  el('insertAt').value = '2';
+  await ctx.saveCourse();
+  const payload = JSON.parse(calls.find(c => c[2]?.method === 'POST')[2].body);
+  assert.equal(payload.published, false);
+  assert.equal(payload.position, 2);
 });
