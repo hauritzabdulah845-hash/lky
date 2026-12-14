@@ -22,7 +22,7 @@ function makeEditor(courses) {
   const elements = {};
   const el = id => elements[id] || (elements[id] = {
     id, value: '', textContent: '', innerHTML: '', className: '', style: {},
-    pause() {}, load() {}, removeAttribute() {}, focus() {}, scrollIntoView() {}
+    getAttribute() {}, pause() {}, load() {}, removeAttribute() {}, focus() {}, scrollIntoView() {}
   });
   const calls = [];
   const ctx = {
@@ -145,4 +145,48 @@ test('新增课程默认保存草稿并传递指定位置', async () => {
   const payload = JSON.parse(calls.find(c => c[2]?.method === 'POST')[2].body);
   assert.equal(payload.published, false);
   assert.equal(payload.position, 2);
+});
+
+test('六页课件：末页定位音频、前后翻页与回退高亮', () => {
+  const {ctx,el} = makeEditor(seed);
+  ctx.fmtSec = String;
+  const strip = el('deckStrip');
+  strip.children = Array.from({length:6},()=>({setAttribute(){this.active=true},removeAttribute(){this.active=false}}));
+  const audio = el('listenAudio');
+  audio.currentTime = 0;
+  ctx.configurePreview({audioUrl:'/media/a.mp3',slides:strip.children.map((_,i)=>({start:i*10,url:'/media/'+i+'.png'}))});
+  assert.match(strip.innerHTML,/data-page="5"/);
+  strip.onclick({target:{closest:()=>({dataset:{page:'5'}})}});
+  assert.equal(audio.currentTime,50);
+  assert.equal(el('nextSlide').disabled,true);
+  el('prevSlide').onclick();
+  assert.equal(audio.currentTime,40);
+  audio.currentTime=11;
+  audio.onseeked();
+  assert.ok(strip.children[1].active && !strip.children[4].active);
+  assert.equal(el('listenImage').src,'/media/1.png');
+});
+
+test('同步工作台：标记、撤销、阻止时间冲突并保存', async () => {
+  const {ctx,el}=makeEditor(seed);
+  const saved=[];
+  const make=()=>({append(node){this.lastChild=node},setAttribute(){},scrollIntoView(){},classList:{toggle(){}}});
+  ctx.document.createElement=make;
+  ctx.studio={preview:{audioUrl:'/media/a.wav',slides:[0,10,20].map(start=>({start,id:String(start)}))}};
+  ctx.fmtSec=String;
+  ctx.saveSlideTimes=async times=>{saved.push(times.map(t=>t.start));return true};
+  el('listenAudio').duration=30;
+  el('syncRail').replaceChildren=()=>{};
+  el('syncRoom').showModal=el('syncRoom').close=()=>{};
+  vm.runInContext('('+require('../views/sync-studio').toString()+')()',ctx);
+  el('syncMode').onclick();
+  el('syncSound').currentTime=22;
+  el('syncMark').onclick();
+  await el('syncSave').onclick();
+  assert.equal(saved.length,0);
+  el('syncUndo').onclick();
+  el('syncSound').currentTime=7;
+  el('syncMark').onclick();
+  await el('syncSave').onclick();
+  assert.equal(saved[0].join(','),'0,7,20');
 });

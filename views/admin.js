@@ -199,10 +199,30 @@ function renderAdminPage(settings) {
     #listenAudio {width:100%}
     #coverSample {display:block;width:170px;border-radius:10px;margin-bottom:12px;cursor:zoom-in}
     #deckStrip {display:flex;gap:8px;overflow:auto;margin-bottom:12px}
-    #deckStrip img {width:100px;cursor:zoom-in;border-radius:6px}
+    #deckStrip button {flex:0 0 130px;background:white;border:2px solid #dae5f2;border-radius:10px;padding:5px;color:#374c68;cursor:pointer}
+    #deckStrip button[aria-current=true] {border-color:#2563eb;background:#eff6ff;color:#16449d}
+    #deckStrip img,#deckStrip span {display:block;width:100%;height:68px;object-fit:contain;overflow:hidden;margin-bottom:5px}
+    #deckNav {display:flex;justify-content:space-between;gap:4px;margin:10px 0}
+    #deckNav .btn {padding:8px;font-size:13px}
+    #artTitle {white-space:pre-line;max-height:220px;overflow:auto;padding:12px}
     #picture {margin:auto;border:0;padding:0;background:transparent}
     #picture img {max-width:90vw;max-height:85vh}
     @media(max-width:1040px){.studio {grid-template-columns:minmax(0,1fr)}.studio aside{position:static}.studio section,.studio aside {padding:16px}}
+    #syncRoom {margin:auto;padding:20px;border:none;border-radius:18px;color:#14233b;width:min(1060px,96vw);max-height:94dvh}
+    #syncRoom::backdrop {background:#0c1f3bb3}
+    #syncRoom header,#syncRoom footer,.syncBar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+    #syncRoom header,#syncRoom footer {justify-content:space-between}
+    .syncBody {display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}
+    #syncRail {overflow:auto;max-height:60vh;display:flex;flex-direction:column;gap:6px}
+    #syncRail button {display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:#f4f7fb;border:2px solid transparent;cursor:pointer;color:#274059}
+    #syncRail img {width:66px;height:42px;object-fit:contain}
+    #syncRail button[aria-current=true]{background:#edf4ff;border-color:#2563eb}
+    #syncRail button.invalid {color:#b91c1c}
+    #syncScreen {display:grid;place-items:center;background:#102440;color:white;height:min(42vh,430px);border-radius:12px;overflow:auto;white-space:pre-line}
+    #syncImage {max-width:100%;max-height:min(42vh,430px)}
+    #syncSound {width:100%}
+    #syncNote {font-size:14px;color:#355377;outline:none}
+    @media(max-width:760px){.syncBody{display:block}#syncRail{flex-direction:row;margin-bottom:10px}#syncRail button{flex:none;flex-direction:column}#syncScreen{height:26vh}#syncImage{max-height:26vh}#syncRoom{padding:12px}}
   </style>
 </head>
 <body>
@@ -460,6 +480,7 @@ function renderAdminPage(settings) {
                     <small>建议 16:9 · 不上传则展示课程名称</small>
                   </section>
                   <section><h4>配套课件（选填）</h4>
+                    <button id="openSync" class="btn btn-primary" hidden onclick="openSyncStudio()">编辑同步时间</button>
                     <p id="deckName"></p><div id="deckStrip"></div>
                     <input id="materials" type="file" hidden multiple accept=".ppt,.pptx,.pdf,.jpg,.jpeg,.png,.webp" onchange="courseTask(uploadMaterials)">
                     <button class="drop" onclick="field('materials').click()">＋ 上传文档或追加图片</button>
@@ -494,6 +515,7 @@ function renderAdminPage(settings) {
               </div>
               <aside id="listenStage"><h4>学员视角预览</h4>
                 <div class="stage-art"><span id="artTitle"></span><img id="listenImage" alt="课程预览" hidden></div>
+                <div id="deckNav" hidden><button class="btn" id="prevSlide">上一页</button><button class="btn" id="zoomSlide">放大查看</button><button class="btn" id="nextSlide">下一页</button></div>
                 <strong id="sampleTitle"></strong><p id="listenCaption"></p>
                 <audio controls preload="metadata" id="listenAudio"></audio>
                 <p id="resources"></p>
@@ -502,6 +524,18 @@ function renderAdminPage(settings) {
                 <span id="courseSaveState" role="status"></span>
               </aside>
             </div>
+            <dialog id="syncRoom" aria-label="课件同步工作台">
+              <header><h4>课件同步工作台</h4><button class="btn" id="syncExit">返回编辑</button></header>
+              <div class="syncBody"><div id="syncRail"></div><div>
+                <div id="syncScreen"><img id="syncImage" alt="当前课件"><span id="syncText"></span></div>
+                <div class="syncBar"><button class="btn" id="syncBefore">上一页</button><strong id="syncIndex"></strong><button class="btn" id="syncAfter">下一页</button>
+                本页起点 <input id="syncStart" class="input" style="width:100px" aria-label="本页起点"></div>
+                <audio controls id="syncSound"></audio>
+                <div class="syncBar"><button class="btn" id="syncBack">−5 秒</button><button class="btn" id="syncForward">+5 秒</button><button class="btn" id="syncMode"></button><button class="btn btn-primary" id="syncMark">标记下一页</button></div>
+                <p id="syncNote" tabindex="-1" role="status"></p>
+              </div></div>
+              <footer><button id="syncAverage" class="btn">恢复平均分配</button><button class="btn" id="syncUndo">撤销</button><button class="btn btn-primary" id="syncSave"></button></footer>
+            </dialog>
             <dialog id="picture" onclick="this.close()"><img alt="放大预览"></dialog>
           </div>
         </section>
@@ -1272,7 +1306,9 @@ function renderAdminPage(settings) {
     function stopPreview() {
       document.querySelector('#coursesTable audio')?.pause?.();
       const player = field('listenAudio');
-      player.ontimeupdate = player.onloadedmetadata = null;
+      player.ontimeupdate = player.onloadedmetadata = player.onseeked = null;
+      field('deckNav').hidden = true;
+      field('deckStrip').innerHTML = '';
       player.pause();
       player.removeAttribute('src');
       player.load();
@@ -1287,19 +1323,54 @@ function renderAdminPage(settings) {
       field('courseEditorCard').preview = c;
       paintStudio(c);
       if (c.audioUrl) player.src = c.audioUrl;
-      function sync() {
-        let index = 0;
-        slides.forEach((slide,i) => {
-          const time = slide.start ?? (i * player.duration / slides.length);
-          if (time <= player.currentTime) index = i;
-        });
+      const strip = field('deckStrip');
+      field('deckNav').hidden = !slides.length;
+      let active = -1;
+      const start = i => slides[i].start ?? (i * (Number.isFinite(player.duration) ? player.duration : parseTimeInput(c.duration) || 0) / slides.length);
+      strip.innerHTML = slides.map((sl,i) => '<button data-page="'+i+'" title="跳转试听">'+
+        (sl.url ? '<img loading="lazy" alt="第 '+(i+1)+' 页" src="'+esc(sl.url)+'">' : '<span>'+esc(sl.title || '文字页')+'</span>')+
+        '第 '+(i+1)+' 页 · <time>'+fmtSec(start(i))+'</time></button>').join('');
+      function display(index) {
+        if (active === index) return;
         const slide = slides[index];
         const src = slide ? slide.url : c.coverUrl;
         image.hidden = !src;
         if (src && image.getAttribute('src') !== src) image.src = src;
         field('listenCaption').textContent = slide ? (index+1)+' / '+slides.length+' · '+(slide.title || '课件预览') : '♫ '+c.title;
+        if (slide) {
+          field('artTitle').textContent = src ? '' : [slide.title,...(slide.bullets || [])].filter(Boolean).join('\\n');
+          field('prevSlide').disabled = index===0;
+          field('nextSlide').disabled = index===slides.length-1;
+          field('zoomSlide').hidden = !src;
+          strip.children[active]?.removeAttribute('aria-current');
+          const tile = strip.children[index];
+          tile.setAttribute('aria-current','true');
+          strip.scrollLeft = tile.offsetLeft-strip.children[0].offsetLeft-(strip.clientWidth-tile.offsetWidth)/2;
+        }
+        active = index;
       }
-      player.ontimeupdate = player.onloadedmetadata = sync;
+      function jump(i) {
+        if (!slides[i]) return;
+        if (c.audioUrl) player.currentTime = start(i);
+        display(i);
+      }
+      strip.onclick = event => {
+        const tile = event.target.closest('[data-page]');
+        if (tile) jump(Number(tile.dataset.page));
+      };
+      field('prevSlide').onclick = () => jump(active-1);
+      field('nextSlide').onclick = () => jump(active+1);
+      field('zoomSlide').onclick = () => showPicture(image.src);
+      function sync() {
+        let index = 0;
+        slides.forEach((_,i) => { if (start(i) <= player.currentTime) index = i; });
+        display(index);
+      }
+      player.ontimeupdate = player.onseeked = sync;
+      player.onloadedmetadata = () => {
+        slides.forEach((_,i) => strip.children[i].querySelector('time').textContent = fmtSec(start(i)));
+        sync();
+      };
       sync();
     }
     function showPicture(src) {
@@ -1307,17 +1378,19 @@ function renderAdminPage(settings) {
       field('picture').showModal();
     }
     const studio = field('courseEditorCard');
+    ${require('./sync-studio').toString()}
     function paintStudio(c) {
+      field('openSync').hidden = !c.slides?.length;
       const slides = c.slides || [];
       const title = field('courseTitle').value || '课程名称';
       const cover = field('courseCoverUrl').value;
       field('coverSample').hidden = field('clearCover').hidden = !cover;
       if (cover) field('coverSample').src = cover;
-      field('artTitle').textContent = field('sampleTitle').textContent = title;
+      field('sampleTitle').textContent = title;
+      if (!slides.length) field('artTitle').textContent = title;
       field('audioUploadBtn').textContent = c.audioUrl ? '♫　'+(c.duration || '已上传')+'　·　更换音频' : '＋ 选择或拖入音频';
       field('resources').textContent = [c.audioUrl?'✓ 音频':'缺少音频',cover?'✓ 封面':'默认封面',slides.length?slides.length+' 页课件':'无同步页'].join('　·　');
       field('deckName').textContent = [c.coursewareName,slides.length ? slides.length+' 页 · '+(c.slidesManualTimes?'手动同步':'自动同步'):''].filter(Boolean).join(' · ');
-      field('deckStrip').innerHTML = slides.filter(sl=>sl.url).slice(0,5).map(sl=>'<img src="'+esc(sl.url)+'" alt="课件预览" onclick="showPicture(this.src)">').join('');
       if (!slides.length) {
         field('listenImage').hidden = !cover;
         if (cover) field('listenImage').src = cover;
@@ -1621,6 +1694,7 @@ function renderAdminPage(settings) {
       if (!res.ok) return alert(res.error || '时间点保存失败');
       toast('课件时间点已保存，播放时将同步翻页');
       await refreshMedia(id);
+      return true;
     }
 
     function saveSlideTimesFromInputs() {
