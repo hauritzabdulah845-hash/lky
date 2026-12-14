@@ -649,9 +649,9 @@ test('集成：批量导入预览/确认/重复导入与前台同步展示', asy
     // 前台列表按系列分组，详情同步版式
     res = await fetch(base + '/course');
     html = await res.text();
-    assert.ok(html.includes('新人课程 · 2'), '系列筛选带数量');
+    assert.ok(html.includes('新人课程 · 2 节'), '系列标题带数量');
     assert.ok(html.includes('新人第二课：从卖产品到经营客户'));
-    assert.ok(html.includes('播客音频 · 点击收听'));
+    assert.ok(html.includes('播客音频') && html.includes('点击收听'), '元信息拆行展示');
     assert.ok(html.includes('继续学习'));
     const lesson2 = data.courses.find(c => c.title.startsWith('新人第二课'));
     assert.deepEqual(lesson2.slides.map(sl => sl.start),
