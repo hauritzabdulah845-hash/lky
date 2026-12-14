@@ -318,6 +318,59 @@ function renderHomePage(settings, articles) {
       .visual-node strong,.visual-node span{overflow-wrap:anywhere}
     }
 
+
+    /* PR C：首屏证据 / 卡片留白 / 知识卡浅色封面（仅首页局部，不动共享令牌） */
+    .hero-clean .hero-lead { max-width:32em; text-wrap:pretty; }
+    .hero-clean h1 { text-wrap:balance; }
+    .hero-visual { padding:20px; }
+    .hero-evidence { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:10px; margin-bottom:16px; }
+    .evidence-person, .evidence-course { display:flex; align-items:center; gap:12px; min-height:76px; padding:10px 12px;
+      border:1px solid #e3ebf5; border-radius:14px; background:#f8fbff; }
+    .evidence-person:hover, .evidence-course:hover { border-color:#bfd4f5; background:#fff; }
+    .evidence-photo { flex:0 0 auto; width:52px; height:56px; border-radius:10px; overflow:hidden; border:1px solid #e5edf7; }
+    .evidence-photo img { width:100%; height:100%; object-fit:cover; object-position:26% 12%; transform:scale(1.55); transform-origin:30% 16%; }
+    .evidence-play { flex:0 0 auto; width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+      background:#2563EB; color:#fff; font-size:15px; padding-left:3px; }
+    .evidence-text strong { display:block; color:#172b49; font-size:15px; line-height:1.35; }
+    .evidence-text small { display:block; color:#718198; font-size:12.5px; line-height:1.5; margin-top:2px; }
+    .visual-flow { gap:8px; }
+    .visual-node { min-height:0; padding:11px 12px; }
+    .visual-foot a { color:#2563EB; font-weight:650; }
+    section { padding:clamp(48px,6vw,72px) 0; }
+    .sec-head { margin-bottom:28px; }
+    .method-card { min-height:0; padding:22px; }
+    .learning-item { padding:18px 20px; }
+    .learning-callout { padding:20px 22px; }
+    .journey-step { min-height:0; padding:22px; }
+    .promise-list>div { padding:14px 16px; }
+    /* 创始人图：人物在画面左侧，放大占比并向左裁切，减少图库感留白 */
+    .founder-card { padding:28px 32px; gap:20px 32px; }
+    .founder-photo { width:240px; }
+    .founder-photo img { aspect-ratio:3/4; object-position:26% 10%; transform:scale(1.35); transform-origin:28% 18%; }
+    /* 知识库卡：封面改全浅色品牌视觉，内容驱动高度 */
+    .insight-card { padding:16px; }
+    .insight-card .article-cover { aspect-ratio:16/8.4; margin-bottom:12px; border-color:#e3ebf5; }
+    .insight-card .article-cover-text { background:linear-gradient(135deg,#EAF2FF,#F8FBFF 62%,#FFFFFF); }
+    .insight-card .article-cover-text:before { background:linear-gradient(rgba(37,99,235,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.06) 1px,transparent 1px); background-size:34px 34px; }
+    .insight-card .article-cover-text:after { border-color:rgba(37,99,235,.16); box-shadow:0 0 0 26px rgba(37,99,235,.045),0 0 0 58px rgba(37,99,235,.03); }
+    .insight-card .cover-topline>span:first-child { color:#2563EB; }
+    .insight-card .cover-brand { color:#8296b3; }
+    .insight-card .article-cover-text strong { color:#17345F; font-size:clamp(20px,2.4vw,25px); }
+    .insight-card .cover-footline { border-top-color:#dbe7f6; color:#5d7190; }
+    .insight-card .cover-mark { border-color:#bfd4f5; color:#2563EB; background:#fff; }
+    .insight-card h3 { font-size:18.5px; margin:8px 0 6px; }
+    .insight-card .muted { font-size:14.5px; line-height:1.75; }
+    /* FAQ：双列内容驱动高度，不再等高留白 */
+    .faq-list { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; max-width:none; }
+    .faq-item { padding:6px 20px; }
+    .faq-item p { padding-bottom:12px; }
+    @media (max-width:900px){ .faq-list { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:760px){
+      .founder-card { padding:22px; }
+      .founder-photo { width:168px; }
+      .hero-evidence { grid-template-columns:minmax(0,1fr); }
+      .evidence-person, .evidence-course { min-height:68px; }
+    }
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
@@ -332,17 +385,26 @@ function renderHomePage(settings, articles) {
         <div class="hero-copy">
           <div class="eyebrow">一套普通人也能学习的线上经营方法</div>
           <h1>不出门，不开口，<br /><span class="grad">把产品卖爆的方法</span></h1>
-          <p class="hero-lead">不是让你一个人到处跑、反复解释，而是让 AI 帮助分析需求、整理内容、提升表达效率；让私域承接客户关系、持续沟通与服务。把原本依赖个人经验的销售动作，整理成一套可以学习、练习、复盘和团队协作的方法。</p>
+          <p class="hero-lead">让 AI 帮你分析需求、整理内容、提升表达效率，让私域承接客户关系与持续服务——把原本靠个人经验的销售动作，整理成可学习、可练习、可复盘的方法。</p>
           <div class="hero-ctas">
             <button class="btn btn-primary" data-track="cta_click" data-track-label="Hero添加老师微信" onclick="openQrModal('免费学习')">添加老师微信，免费学习</button>
             <a href="#method" class="btn btn-ghost">先了解这套方法</a>
           </div>
           <div class="hero-proofline">
-            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>自愿加入学习社群</span>
+            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>自愿加入享脉学习群</span><i></i><span>不需要当场决定</span>
           </div>
-          <p class="hero-note">先了解、先学习，不需要当场决定是否参与后续合作。</p>
         </div>
-        <div class="hero-visual" aria-label="从内容吸引到客户服务的四步流程">
+        <div class="hero-visual" aria-label="带你学习的人、新人课程与四步流程">
+          <div class="hero-evidence">
+            <a class="evidence-person" href="/insights/founder-story-ai-private-domain">
+              <span class="evidence-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" /></span>
+              <span class="evidence-text"><strong>链客云光哥</strong><small>20年实体经营后，把教训做成方法 · 读自述 →</small></span>
+            </a>
+            <a class="evidence-course" href="/course" data-track="cta_click" data-track-label="首屏新人课程">
+              <span class="evidence-play" aria-hidden="true">▶</span>
+              <span class="evidence-text"><strong>新人课程</strong><small>先听一节，再判断适不适合自己</small></span>
+            </a>
+          </div>
           <div class="visual-topline"><span class="visual-dot"></span>AI + 私域：一套可学习的客户经营流程</div>
           <div class="visual-flow">
             <div class="visual-node"><span class="visual-number">01</span><div><strong>AI 辅助分析与内容</strong><small>理解需求，整理表达素材</small></div><b>→</b></div>
@@ -350,7 +412,7 @@ function renderHomePage(settings, articles) {
             <div class="visual-node"><span class="visual-number">03</span><div><strong>私域沟通与学习</strong><small>一对一交流，社群答疑</small></div><b>→</b></div>
             <div class="visual-node"><span class="visual-number">04</span><div><strong>持续服务与复盘</strong><small>记录反馈，团队协作改进</small></div><b>✓</b></div>
           </div>
-          <div class="visual-foot"><span>减少重复劳动</span><span>让方法可以学习和复用</span></div>
+          <div class="visual-foot"><span>减少重复劳动</span><a href="/insights">实操知识库：先理解方法 →</a></div>
         </div>
       </div>
     </section>
@@ -408,7 +470,7 @@ function renderHomePage(settings, articles) {
 
     <section class="section-soft promise-section">
       <div class="container promise-layout">
-        <div><div class="sec-kicker">我们希望做到的事</div><h2 class="sec-title">免费教方法，认真做服务<br />不靠夸张承诺吸引你</h2><p class="sec-desc">我们更愿意把学习内容、操作步骤和真实边界讲清楚。你学到方法之后，可以自己判断是否适合、是否继续。</p></div>
+        <div><div class="sec-kicker">我们希望做到的事</div><h2 class="sec-title">免费教方法，认真做服务<br />把边界也讲在前面</h2><p class="sec-desc">「把产品卖爆」是我们对这套方法的目标说法，不是结果承诺。学习内容、操作步骤和真实边界都讲清楚，你学完之后自己判断是否适合、是否继续。</p></div>
         <div class="promise-list"><div><b>✓</b><span><strong>先学习，再判断</strong><small>不要求刚认识就作决定。</small></span></div><div><b>✓</b><span><strong>先沟通，再邀请</strong><small>不会未经同意直接拉群。</small></span></div><div><b>✓</b><span><strong>免费教学，范围说清</strong><small>免费学习内容与后续可能涉及的合作、费用分别说明。</small></span></div><div><b>✓</b><span><strong>尊重隐私与选择</strong><small>不以无差别群发、强制转发或骚扰作为获客方式。</small></span></div></div>
       </div>
     </section>
