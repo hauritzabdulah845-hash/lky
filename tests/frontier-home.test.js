@@ -20,7 +20,7 @@ const articles = [
 test('首页围绕方法型获客漏斗展开，产品弱化', () => {
   const h = renderHomePage(settings, articles);
   for (const k of [
-    '不出门，不开口，', '把产品卖爆的方法', '添加老师微信', '领取学习指引', 'hero-visual',
+    '不出门，不开口，', '把产品卖爆的方法', '添加老师微信', '领取免费学习指引', 'hero-visual',
     'AI 辅助分析与内容', '内容连接客户', '私域沟通与学习', '持续服务与复盘',
     'id="method"', 'id="learning"', 'id="journey"', 'id="methodology"', 'id="faq"',
     '不会自动进群', '不代表销量或收入保证', 'class="disclaimer"',

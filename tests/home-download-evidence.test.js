@@ -54,7 +54,7 @@ test('下载页截图：统一手机框取景避开模糊背景，图外大字�
 test('下载页 CTA 层级：试用开通路径前置且为主按钮，下载为次按钮', () => {
   const d = renderDownloadPage(settings, null);
   const pathAt = d.indexOf('开通路径');
-  const trialAt = d.indexOf('btn btn-primary btn-lg" data-track="trial_click" data-track-label="下载页首屏"');
+  const trialAt = d.indexOf('btn btn-primary btn-lg" data-track="trial_click" data-track-label="下载页首屏添加老师微信"');
   const dlAt = d.indexOf('btn btn-ghost btn-lg" data-track="download_click" data-track-label="下载安卓版"');
   assert.ok(pathAt > -1 && trialAt > pathAt && dlAt > trialAt);
   assert.ok(d.includes('备注「免费试用」→ 光哥开通 14 天试用账号'));
