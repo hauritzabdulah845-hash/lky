@@ -38,6 +38,6 @@ test('PR1 CTA层级与导航锚点保留', () => {
   }
   const primary = (h.match(/openQrModal\('免费学习'\)/g) || []).length;
   assert.ok(primary >= 4, `主 CTA ${primary}`);
-  assert.ok(h.includes('添加老师微信') && h.includes('领取学习指引'));
+  assert.ok(h.includes('添加老师微信') && !h.includes('>领取学习指引</button>') && !h.includes('>添加老师微信，免费学习</button>'));
   assert.ok(h.includes('href="/download"'), '导航保留下载入口');
 });

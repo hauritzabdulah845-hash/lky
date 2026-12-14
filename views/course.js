@@ -109,6 +109,27 @@ function groupCoursesBySeries(courses) {
   return groups;
 }
 
+// 标题里写明的课次（如「新人第二课」「第 3 课」）优先于列表顺序，
+// 避免只有第二课上架时序号标签写「第 1 课」与标题打架；解析不到且
+// 系列里只有一节时不显示序号，不误导访客以为缺课。
+const CN_NUM = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+function parseTitleLessonNo(title) {
+  const t = clean(title);
+  const digit = t.match(/第\s*(\d{1,2})\s*课/);
+  if (digit) return Number(digit[1]) || 0;
+  const cn = t.match(/第([一二三四五六七八九十])课/);
+  if (cn) return CN_NUM[cn[1]] || 0;
+  const cn2 = t.match(/新人([一二三四五六七八九十])课/);
+  if (cn2) return CN_NUM[cn2[1]] || 0;
+  return 0;
+}
+function displayLessonNo(course, groupSize) {
+  const fromTitle = parseTitleLessonNo(course && course.title);
+  if (fromTitle) return fromTitle;
+  if ((Number(groupSize) || 0) > 1 && course && course.lessonNo) return course.lessonNo;
+  return 0;
+}
+
 // 继续学习：取最近播放过、未听完且进度过半分钟的课程 id；progress 为
 // {courseId: {pos, done, ts}}，courses 为 [{id, durationSec}]
 function pickContinueCourse(courses, progress) {
@@ -134,7 +155,7 @@ function contactCta(settings, label) {
           <div>
             <p>官方微信：<strong>${escapeHtml(wechatName)}</strong>${wechatId ? `（${escapeHtml(wechatId)}）` : ''}</p>
             <p class="muted text-sm">添加时备注「免费学习」。</p>
-            ${wechatId ? `<button class="btn btn-primary mt-3" type="button" data-track="copy_wechat" data-track-label="${escapeHtml(label)}" onclick="copyWechatId()">复制微信号</button>` : ''}
+            ${wechatId ? `<button class="btn btn-primary mt-3" type="button" data-track="copy_wechat" data-track-label="${escapeHtml(label)}" onclick="copyWechatId()">添加老师微信（复制微信号）</button>` : ''}
           </div>
         </div>`;
 }
@@ -146,14 +167,16 @@ const COURSE_CSS = `
     .course-subtitle{color:var(--text-3);font-size:17px;line-height:1.75}
     .course-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:14px}
     .course-list{display:grid;gap:16px;margin-top:20px}
-    .course-card{display:flex;flex-direction:column;gap:14px;padding:18px;text-decoration:none;color:inherit}
+    .course-card{display:flex;flex-direction:row;align-items:stretch;gap:20px;padding:18px;text-decoration:none;color:inherit}
     .course-card:hover{border-color:var(--border-hi)}
     .course-thumb{flex:none;width:200px;aspect-ratio:16/9;border-radius:12px;object-fit:cover;background:#EAF2FF;display:flex;align-items:center;justify-content:center;color:#1D4ED8;font-weight:700;padding:12px;text-align:center;line-height:1.5}
     img.course-thumb{padding:0}
     .course-card-body{flex:1;min-width:0}
     .course-card-body h2{font-size:19px;line-height:1.45;margin:2px 0 6px}
     .course-card-body .sub{color:var(--text-3);line-height:1.65}
-    .course-card-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--muted);font-size:13.5px}
+    .course-card-meta{display:flex;flex-direction:column;gap:6px;margin-top:12px;color:#475569;font-size:13.5px}
+    .course-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+    .course-meta-row .dot{color:#94A3B8}
     .status-pill{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);font-size:12.5px;font-weight:700}
     .status-live{background:rgba(34,197,94,.16);color:#4ade80}
     .status-soon{background:rgba(251,191,36,.16);color:#fbbf24}
@@ -186,7 +209,14 @@ const COURSE_CSS = `
     .course-intro h2,.outline-head{font-size:22px;margin-bottom:12px}
     .course-intro p{color:var(--text-3);line-height:1.9}
     .courseware-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 18px}
-    .course-next{margin-top:28px;padding:clamp(18px,3.4vw,28px)}
+    .course-next{margin-top:24px;padding:clamp(18px,3vw,24px)}
+    .next-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .qr-modal-mask{position:fixed;inset:0;background:rgba(15,28,48,.58);display:none;align-items:center;justify-content:center;z-index:95;padding:16px}
+    .qr-modal-mask.open{display:flex}
+    .qr-modal{background:#fff;color:#14233B;border:1px solid #DCE7F5;border-radius:18px;box-shadow:0 24px 80px rgba(20,35,59,.18);max-width:360px;width:100%;padding:24px;text-align:center;position:relative}
+    .qr-modal-close{position:absolute;right:12px;top:8px;border:0;background:none;font-size:24px;line-height:1;color:#64748B;cursor:pointer}
+    .qr-modal img{width:min(240px,72vw);height:auto;border-radius:12px;background:#fff}
+    .qr-modal .muted{color:#475569}
     .back-link{display:inline-block;margin-bottom:14px;color:var(--cyan);text-decoration:none;font-weight:600}
     .lightbox{position:fixed;inset:0;background:rgba(2,6,16,.94);display:none;align-items:center;justify-content:center;z-index:90;padding:16px;cursor:zoom-out}
     .lightbox.open{display:flex}
@@ -198,10 +228,12 @@ const COURSE_CSS = `
     .continue-card{display:none;margin-top:18px;padding:16px 20px;align-items:center;gap:16px;text-decoration:none;color:inherit}
     .continue-card.show{display:flex}
     .continue-card .grow{flex:1;min-width:0}
-    .course-cover-wrap{position:relative;display:block;border-radius:14px;overflow:hidden;background:#EAF2FF}
-    .course-cover-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-    .course-cover-fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(18px,3.4vw,24px);padding:20px;text-align:center;line-height:1.5}
-    .duration-badge{position:absolute;right:10px;bottom:10px;background:rgba(2,8,20,.8);color:#fff;padding:3px 10px;border-radius:8px;font-size:13px;font-family:var(--font-mono)}
+    .course-cover-wrap{position:relative;display:block;flex:0 0 320px;align-self:flex-start;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#EAF2FF,#DCEBFF);border:1px solid #D5E4FA}
+    .course-cover-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(37,99,235,.04),rgba(20,35,59,.16));pointer-events:none}
+    .cover-play{position:absolute;left:12px;bottom:12px;z-index:1;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.94);color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 14px rgba(20,35,59,.18)}
+    .course-cover-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 32%}
+    .course-cover-fallback{aspect-ratio:16/10;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:linear-gradient(135deg,#EAF2FF,#D5E4FA);color:#1D4ED8;font-weight:800;font-size:clamp(17px,3vw,21px);padding:20px 20px 44px;text-align:center;line-height:1.5}
+    .duration-badge{position:absolute;z-index:1;right:10px;bottom:10px;background:rgba(2,8,20,.8);color:#fff;padding:3px 10px;border-radius:8px;font-size:13px;font-family:var(--font-mono)}
     .lesson-badge{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);background:rgba(37,99,235,.10);color:var(--cyan);font-size:12.5px;font-weight:700;margin-bottom:6px}
     .progress-track{display:none;height:6px;border-radius:99px;background:rgba(148,163,184,.25);margin-top:10px;overflow:hidden}
     .progress-track.show{display:block}
@@ -232,9 +264,9 @@ const COURSE_CSS = `
     .cover-player-byline{color:var(--muted);font-size:14px;margin:5px 0 14px}
     /* 全站版式对齐：统一容器宽度、标题层级、卡片描边/圆角/阴影与留白；主视觉保留舞台光晕 */
     .course-main{width:min(100% - 40px, 1040px);max-width:1040px;padding-top:40px;padding-bottom:64px}
-    .course-hero,.detail-hero{background:linear-gradient(180deg,#F8FAFC,#EAF2FF);border:1px solid #DCE7F5;border-radius:20px;color:#14233B;box-shadow:0 8px 24px rgba(20,35,59,.05)}
+    .course-hero,.detail-hero{background:linear-gradient(180deg,#F8FAFC,#EAF2FF);border:1px solid #DCE7F5;border-radius:var(--radius);color:#14233B;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-hero h1,.detail-hero h1{color:#14233B}
-    .course-subtitle,.detail-intro{color:#475569}
+    .course-subtitle,.detail-intro{color:#334155}
     .course-card,.continue-card,.stage-card,.player-card,.cover-player-card,.course-next,.coming-card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .course-card:hover{border-color:#B8CEF0;box-shadow:0 12px 28px rgba(20,35,59,.075)}
     .course-thumb,.course-cover-wrap,.course-cover-fallback,.cover-player-fallback,.stage-placeholder{background:#EAF2FF;color:#1D4ED8}
@@ -242,7 +274,7 @@ const COURSE_CSS = `
     .status-soon{background:#FFF5DB;color:#946200}
     .series-pill,.lesson-badge{background:#EAF2FF;border-color:#D5E4FA;color:#2563EB}
     .ppt-card{background:#F8FAFC;color:#14233B;border:1px solid #E2E8F0;border-radius:16px}
-    .ppt-page-label{color:#14233B}.ppt-hint{color:#64748B}
+    .ppt-page-label{color:#14233B}.ppt-hint{color:#475569}
     .slide-text-card{background:#FFFFFF;color:#14233B}
     .slide-text-card ul{color:#475569}
     .series-head,.course-intro h2,.outline-head{color:#14233B;line-height:1.35}
@@ -250,7 +282,9 @@ const COURSE_CSS = `
     .course-main .container{max-width:100%;padding-left:0;padding-right:0}
     @media(max-width:640px){.course-main{width:min(100% - 32px,1040px);padding-top:24px;padding-bottom:44px}.course-hero,.detail-hero{border-radius:16px}.course-card,.player-card,.stage-card{padding:16px}}
     @media (max-width:640px){
-      .course-card{flex-direction:column}
+      .course-card{flex-direction:column;gap:14px}
+      .course-cover-wrap{flex:none;width:100%}
+      .course-cover-img,.course-cover-fallback{aspect-ratio:16/9}
       .course-thumb{width:100%}
       .player-main{gap:14px}
       .play-btn{width:56px;height:56px}
@@ -277,15 +311,42 @@ function pageShell(settings, { title, description, canonicalPath, jsonLd, bodyHt
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  ${renderSiteHeader(settings, { current: 'course', actionHtml: '<a class="btn btn-primary" href="/#learning">免费学习</a>' })}
+  ${renderSiteHeader(settings, { current: 'course', actionHtml: '<button class="btn btn-primary" type="button" onclick="openQrModal()">添加老师微信</button>' })}
   <main id="main-content" tabindex="-1" class="container course-main">
 ${bodyHtml}
   </main>
   ${renderSiteFooter(settings, { current: 'course' })}
+  <div id="qrModal" class="qr-modal-mask" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" onclick="if(event.target===this)closeQrModal()">
+    <div class="qr-modal">
+      <button class="qr-modal-close" type="button" onclick="closeQrModal()" aria-label="关闭弹窗">×</button>
+      <h3 id="qrModalTitle" style="font-size:19px;margin:0 0 6px;">添加老师微信，领取免费学习指引</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 14px;">扫码添加后备注：<strong style="color:#2563EB;">免费学习</strong>。老师会先一对一沟通，征得你同意后再邀请进享脉学习群，不会自动进群。</p>
+      <img src="${escapeHtml(clean(settings.qrUrl, '/public/uploads/wechat-qr.jpg'))}" alt="${escapeHtml(clean(settings.wechatName, '链客云光哥'))}微信二维码" loading="lazy" onerror="this.style.display='none'" />
+      <p style="margin:12px 0 0;font-weight:700;">${escapeHtml(clean(settings.wechatName, '链客云光哥'))}</p>
+      ${clean(settings.wechatId) ? `<button class="btn btn-primary" type="button" style="width:100%;margin-top:14px;" data-track="copy_wechat" data-track-label="新人课程页复制微信号" onclick="copyWechatId()">复制微信号：${escapeHtml(clean(settings.wechatId))}</button>` : ''}
+    </div>
+  </div>
   ${SITE_ANALYTICS_SCRIPT}
   ${SITE_CHROME_SCRIPT}
   <script>
     if (window.lkyPageview) window.lkyPageview(${JSON.stringify(pageviewLabel || title)});
+    var qrLastFocused = null;
+    function openQrModal() {
+      qrLastFocused = document.activeElement;
+      document.getElementById('qrModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      var first = document.querySelector('#qrModal .qr-modal-close');
+      if (first) first.focus();
+      if (window.lkyTrack) { window.lkyTrack('cta_click', '新人课程页添加老师微信'); window.lkyTrack('open_qr', '弹窗:新人课程页'); }
+    }
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.remove('open');
+      document.body.style.overflow = '';
+      if (qrLastFocused && qrLastFocused.focus) qrLastFocused.focus();
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeQrModal();
+    });
     function copyWechatId() {
       var id = ${JSON.stringify(clean(settings.wechatId))};
       if (!id) return;
@@ -319,11 +380,12 @@ function renderCoursePage(settings, courses) {
 
   // 列表版式对齐原小程序：顶部系列筛选，卡片为封面大图（右下时长角标）+
   // 标题 + 介绍摘要 +「时长 · 播客音频 · 点击收听」；进度与继续学习由本地记录填充
-  const cardHtml = c => {
+  const cardHtml = (c, groupSize) => {
     const cover = safeMediaUrl(c.coverUrl);
     const hasAudio = Boolean(safeAudioUrl(c.audioUrl));
     const slideCount = Array.isArray(c.slides) ? c.slides.length : 0;
     const summary = clean(c.intro) || clean(c.subtitle);
+    const shownLessonNo = displayLessonNo(c, groupSize);
     return `
       <a class="card course-card" href="/course/${encodeURIComponent(c.id)}"
          data-course-id="${escapeHtml(c.id)}" data-duration-sec="${parseDurationSec(c.duration)}"
@@ -331,17 +393,17 @@ function renderCoursePage(settings, courses) {
         <span class="course-cover-wrap">
           ${cover
             ? `<img class="course-cover-img" src="${escapeHtml(cover)}" alt="${escapeHtml(c.title)}封面" loading="lazy" />`
-            : `<span class="course-cover-fallback">${escapeHtml(c.title)}</span>`}
+            : `<span class="course-cover-fallback"><span>${escapeHtml(c.title)}</span></span>`}
+          <span class="cover-play" aria-hidden="true">▶</span>
           ${c.duration ? `<span class="duration-badge">${escapeHtml(c.duration)}</span>` : ''}
         </span>
         <span class="course-card-body">
-          <span class="lesson-badge">第 ${c.lessonNo} 课</span>
+          ${shownLessonNo ? `<span class="lesson-badge">第 ${shownLessonNo} 课</span>` : ''}
           <h2>${escapeHtml(c.title)}</h2>
           ${summary ? `<span class="sub">${escapeHtml(summary.slice(0, 110))}${summary.length > 110 ? '…' : ''}</span>` : ''}
           <span class="course-card-meta">
-            <span>${c.duration ? `${escapeHtml(c.duration)} · ` : ''}播客音频 · ${hasAudio ? '点击收听' : '音频即将上线'}</span>
-            ${slideCount ? `<span>PPT 课件 ${slideCount} 页 · 同步翻页</span>` : ''}
-            <span class="status-pill ${hasAudio ? 'status-live' : 'status-soon'}">${hasAudio ? '可收听' : '音频即将上线'}</span>
+            <span class="course-meta-row">${c.duration ? `<span>时长 ${escapeHtml(c.duration)}</span><span class="dot">·</span>` : ''}<span>播客音频</span><span class="dot">·</span><span>${hasAudio ? '点击收听' : '音频即将上线'}</span></span>
+            <span class="course-meta-row">${slideCount ? `<span>PPT 课件 ${slideCount} 页</span><span class="dot">·</span><span>同步翻页</span>` : '<span>配课件同步展示</span>'}<span class="status-pill ${hasAudio ? 'status-live' : 'status-soon'}">${hasAudio ? '可收听' : '音频即将上线'}</span></span>
           </span>
           <span class="progress-track"><span class="progress-fill" style="width:0%"></span></span>
           <span class="progress-text"></span>
@@ -351,8 +413,8 @@ function renderCoursePage(settings, courses) {
 
   const groupsHtml = groups.map((g, gi) => `
     <section aria-label="${escapeHtml(g.name)}">
-      <h2 class="series-head" id="series-${gi}">${escapeHtml(g.name)} · ${g.courses.length}</h2>
-      <div class="course-list">${g.courses.map(cardHtml).join('')}</div>
+      <h2 class="series-head" id="series-${gi}">${escapeHtml(g.name)}${g.courses.length > 1 ? ` · ${g.courses.length} 节` : ''}</h2>
+      <div class="course-list">${g.courses.map(c => cardHtml(c, g.courses.length)).join('')}</div>
     </section>`).join('');
 
   const bodyHtml = `
@@ -363,9 +425,9 @@ function renderCoursePage(settings, courses) {
       <div class="course-meta">
         <span>讲师：链客云光哥</span>
         <span>大健康AI+私域</span>
-        <span>共 ${list.length} 节</span>
+        ${list.length > 1 ? `<span>共 ${list.length} 节</span>` : ''}
       </div>
-      ${groups.length ? `<nav class="series-pills" aria-label="课程系列筛选">
+      ${groups.length > 1 ? `<nav class="series-pills" aria-label="课程系列筛选">
         ${groups.map((g, gi) => `<a class="series-pill" href="#series-${gi}">${escapeHtml(g.name)} · ${g.courses.length}</a>`).join('')}
       </nav>` : ''}
     </section>
@@ -386,9 +448,9 @@ function renderCoursePage(settings, courses) {
     </section>`}
     <section class="card course-next">
       <h2 class="outline-head">听完之后，下一步怎么走</h2>
-      <p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
-      <div class="row mt-4">
-        <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程页免费学习">免费学习</a>
+      <p class="muted">添加老师微信备注「免费学习」，先一对一沟通；征得你同意后，再邀请进享脉学习群免费学习与带教，不会自动进群。</p>
+      <div class="next-cta">
+        <button class="btn btn-primary" type="button" data-track="cta_click" data-track-label="新人课程页添加老师微信" onclick="openQrModal()">添加老师微信</button>
         <a class="btn" href="/insights" data-track="article_click" data-track-label="新人课程页知识库">看实操知识库</a>
       </div>
     </section>
@@ -471,9 +533,10 @@ function renderCourseDetailPage(settings, course, courses) {
   const seriesName = clean(course.series, '新人课程');
   const groups = groupCoursesBySeries(courses);
   const seriesGroup = groups.find(g => g.name === seriesName);
-  const lessonNo = seriesGroup
+  const orderLessonNo = seriesGroup
     ? (seriesGroup.courses.findIndex(c => c.id === course.id) + 1) || 1
     : 1;
+  const lessonNo = displayLessonNo({ ...course, lessonNo: orderLessonNo }, seriesGroup ? seriesGroup.courses.length : 1);
   const views = Math.max(0, Math.floor(Number(course.views) || 0));
   const manualStarts = course.slidesManualTimes === true ||
     slides.some(sl => sl.start !== null && sl.start !== undefined && Number(sl.start) > 0) &&
@@ -594,7 +657,7 @@ function renderCourseDetailPage(settings, course, courses) {
     <section class="card detail-hero">
       ${coverUrl ? `<img class="detail-hero-bg" src="${escapeHtml(coverUrl)}" alt="" aria-hidden="true" />` : ''}
       <div class="detail-hero-inner">
-        <span class="tag-pill">${escapeHtml(seriesName)} · 第 ${lessonNo} 课${slides.length ? ' · PPT 同步' : ''}</span>
+        <span class="tag-pill">${escapeHtml(seriesName)}${lessonNo ? ` · 第 ${lessonNo} 课` : ''}${slides.length ? ' · PPT 同步' : ''}</span>
         <h1>${escapeHtml(title)}</h1>
         ${subtitle ? `<p class="course-subtitle">${escapeHtml(subtitle)}</p>` : ''}
         ${intro ? `<p class="detail-intro" style="margin-top:10px">${escapeHtml(intro)}</p>` : ''}
@@ -610,11 +673,12 @@ function renderCourseDetailPage(settings, course, courses) {
       <h2 class="outline-head">${next ? '下一节' : '听完之后，下一步怎么走'}</h2>
       ${next
         ? `<p class="muted">本节播完会自动进入下一节：${escapeHtml(next.title)}。</p>
-           <div class="row mt-4"><a class="btn btn-primary" href="/course/${encodeURIComponent(next.id)}">直接听下一节 →</a>
+           <div class="next-cta"><a class="btn btn-primary" href="/course/${encodeURIComponent(next.id)}">直接听下一节 →</a>
+           <button class="btn" type="button" onclick="openQrModal()">添加老师微信</button>
            <a class="btn" href="/course">课程列表</a></div>`
-        : `<p class="muted">先免费学习，再了解产品资料与体验规则，结合自己的时间与预算判断是否适合继续。</p>
-           <div class="row mt-4">
-             <a class="btn btn-primary" href="/#learning" data-track="cta_click" data-track-label="新人课程详情页免费学习">免费学习</a>
+        : `<p class="muted">添加老师微信备注「免费学习」，先一对一沟通；征得你同意后，再邀请进享脉学习群免费学习与带教，不会自动进群。</p>
+           <div class="next-cta">
+             <button class="btn btn-primary" type="button" data-track="cta_click" data-track-label="新人课程详情页添加老师微信" onclick="openQrModal()">添加老师微信</button>
              <a class="btn" href="/course">课程列表</a>
            </div>`}
     </section>
@@ -933,6 +997,8 @@ module.exports = {
   pickContinueCourse,
   averageSlideStarts,
   parseDurationSec,
+  parseTitleLessonNo,
+  displayLessonNo,
   fmtTime,
   DEFAULT_TITLE,
   DEFAULT_DURATION
