@@ -21,9 +21,14 @@ function navHref(item, current) {
   return current === 'home' ? item.anchor : `/${item.anchor}`;
 }
 
+// 品牌标识：纯内联 SVG 图形标记（链环）+ 链客云字标，页眉页脚共用，不引入外部图片。
+function renderBrandMark() {
+  return '<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.5 1.5"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.5-1.5"/></svg></span><span class="brand-text"><span class="brand-word">链客云</span><span class="brand-sub">私域增长系统</span></span>';
+}
+
 function renderSiteHeader(settings, options = {}) {
   const current = options.current || '';
-  const actionHtml = options.actionHtml || '<a class="btn btn-primary" href="/#learning">免费学习</a>';
+  const actionHtml = options.actionHtml || '<a class="btn btn-primary" data-track="cta_click" data-track-label="顶栏添加老师微信" href="/#learning">添加老师微信</a>';
   const links = NAV_ITEMS.map(item => {
     const currentAttr = item.key === current ? ' aria-current="page"' : '';
     return `<a href="${navHref(item, current)}"${currentAttr}>${item.label}</a>`;
@@ -34,13 +39,14 @@ function renderSiteHeader(settings, options = {}) {
       const currentAttr = item.key === current ? ' aria-current="page"' : '';
       return `<a href="${navHref(item, current)}"${currentAttr}>${label}</a>`;
     }),
-    `<a href="${current === 'home' ? '#faq' : '/#faq'}">常见问题</a>`
+    `<a href="${current === 'home' ? '#faq' : '/#faq'}">常见问题</a>`,
+    `<a class="mobile-nav-cta" data-track="cta_click" data-track-label="移动菜单添加老师微信" href="${current === 'home' ? '#learning' : '/#learning'}">添加老师微信</a>`
   ].join('');
 
   return `<a class="skip-link" href="#main-content">跳转到主要内容</a>
   <header class="nav">
     <div class="container nav-inner">
-      <a href="/" class="brand"><span class="brand-dot"></span><span>${escapeHtml(settings.siteTitle)}</span></a>
+      <a href="/" class="brand" aria-label="${escapeHtml(settings.siteTitle)} 首页">${renderBrandMark()}</a>
       <nav class="nav-links" aria-label="主导航">${links}</nav>
       <div class="nav-actions">
         ${actionHtml}
@@ -160,7 +166,7 @@ function renderSiteFooter(settings, options = {}) {
       <p class="disclaimer">${disclaimer}</p>
       <div class="footer-company">${companyItems}</div>
       <div class="footer-inner">
-        <div>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</div>
+        <div class="footer-brand">${renderBrandMark()}<span>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</span></div>
         <nav class="row" aria-label="页脚导航">${footerLinks}</nav>
       </div>
     </div>
@@ -206,7 +212,7 @@ function renderPrivacyPage(settings) {
     <article class="card privacy-card">
       <h2>1. 浏览统计</h2>
       <p>你浏览首页、知识库和文章时，本站会在你的浏览器里保存一个随机编号，用来把同一次访问中的页面浏览和按钮点击对应起来；它不包含你的姓名、手机号等个人信息。</p>
-      <p>我们会记录访问时间、看过哪些页面、点了哪些入口、使用的是手机还是电脑，以及你是从哪个推广链接或渠道进来的。点击免费学习、添加老师微信、联系光哥免费试用、下载安卓版、打开文章、打开微信二维码和复制微信号等动作也会被记录，目的是了解哪些内容和入口真正有人使用，方便改进页面；我们不通过这些统计收集姓名、手机号。</p>
+      <p>我们会记录访问时间、看过哪些页面、点了哪些入口、使用的是手机还是电脑，以及你是从哪个推广链接或渠道进来的。点击添加老师微信（备注免费学习或免费试用）、下载安卓版、打开文章、打开微信二维码和复制微信号等动作也会被记录，目的是了解哪些内容和入口真正有人使用，方便改进页面；我们不通过这些统计收集姓名、手机号。</p>
       <p>你可以在浏览器设置中清除本站保存的数据；清除后，下次访问会重新生成随机编号。</p>
 
       <h2>2. 你主动联系我们时</h2>
@@ -235,4 +241,4 @@ function renderPrivacyPage(settings) {
 </html>`;
 }
 
-module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };
+module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };

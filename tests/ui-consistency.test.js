@@ -24,7 +24,7 @@ test('全浅色卡片与导航：白色卡片+克制阴影，无玻璃/模糊材
   assert.match(css, /\.card \{\s*background: #FFFFFF;/);
   assert.doesNotMatch(css, /backdrop-filter/);
   assert.match(css, /\.nav \{[^}]*background: #FFFFFF;/);
-  assert.match(css, /\.tag-pill \{[^}]*color: #2563EB; background: #EAF2FF/);
+  assert.match(css, /\.tag-pill \{[^}]*color: var\(--eyebrow\); background: #EAF2FF/);
 });
 
 test('首页全浅色首屏：浅底+深海蓝标题，无深色舞台/极光/光晕', () => {

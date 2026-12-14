@@ -132,8 +132,8 @@ function renderDownloadPage(settings, version) {
     .mobile-nav.open { display:flex; }
     @media (max-width:900px){ .nav-links{display:none;} .menu-btn{display:inline-flex;} }
     section { padding: clamp(48px, 8vw, 88px) 0; }
-    .eyebrow { display:inline-block; padding:5px 12px; border-radius:var(--radius-pill); font-size:13px; font-weight:600;
-      color:var(--cyan); background:rgba(37,99,235,0.08); margin-bottom:16px; }
+    .eyebrow { display:inline-block; padding:5px 12px; border-radius:var(--radius-pill); font-size:13px; font-weight:700;
+      color:var(--eyebrow); background:rgba(37,99,235,0.08); margin-bottom:16px; }
     h1 { font-size:clamp(36px,6vw,58px); line-height:1.15; letter-spacing:-0.02em; font-weight:800; }
     .grad { background:var(--grad-accent); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
     .hero-lead { color:var(--muted); font-size:17px; margin:18px 0 26px; max-width:34em; }
@@ -155,7 +155,7 @@ function renderDownloadPage(settings, version) {
     .phone-frame::before { content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%);
       width:96px; height:22px; border-radius:0 0 14px 14px; background:#E2E8F0; z-index:2; }
     .phone-frame img { display:block; width:100%; height:auto; aspect-ratio:390/780; object-fit:cover; object-position:top; border-radius:32px; background:#f3f7f5; }
-    .sec-kicker { color:var(--cyan); font-size:13px; font-weight:700; letter-spacing:.14em; margin-bottom:10px; }
+    .sec-kicker { color:var(--eyebrow); font-size:13px; font-weight:800; letter-spacing:.14em; margin-bottom:10px; }
     .sec-title { font-size:clamp(28px,4vw,40px); line-height:1.25; letter-spacing:-0.01em; font-weight:750; margin-bottom:12px; }
     .sec-desc { color:var(--muted); max-width:44em; }
     .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-4); margin-top:32px; }
@@ -189,7 +189,7 @@ function renderDownloadPage(settings, version) {
     .qr-card-white { background:#fff; color:#0f172a; border-radius:var(--radius-lg); padding:22px; text-align:center; max-width:320px; margin:0 auto; width:100%; }
     .qr-card-white img { width:100%; height:auto; max-width:230px; object-fit:contain; border-radius:10px; display:block; margin:0 auto 10px; }
     .qr-wx-id { font-weight:700; font-size:16px; }
-    .qr-wx-sub { color:#64748b; font-size:13.5px; margin-top:4px; }
+    .qr-wx-sub { color:#475569; font-size:13.5px; margin-top:4px; }
     .faq-list { display:grid; gap:12px; margin-top:28px; }
     .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
     .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
@@ -205,16 +205,16 @@ function renderDownloadPage(settings, version) {
     .container{width:min(100% - 40px,1160px)}
     section{padding:clamp(44px,6vw,76px) 0}
     .sec-title{color:#14233B;line-height:1.25}
-    .sec-desc,.hero-lead,.version-line{color:#64748B}
-    .dl-card{background:#FFFFFF;color:#14233B;border:1px solid #E2E8F0;border-radius:18px;box-shadow:0 8px 24px rgba(20,35,59,.05)}
+    .sec-desc,.hero-lead,.version-line{color:#475569}
+    .dl-card{background:#FFFFFF;color:#14233B;border:1px solid #E2E8F0;border-radius:var(--radius);box-shadow:0 8px 24px rgba(20,35,59,.05)}
     .qr-card-white{box-shadow:0 8px 24px rgba(20,35,59,.10);border:1px solid #E2E8F0}
-    .qr-wx-id{color:#14233B}.qr-wx-sub{color:#64748B}
+    .qr-wx-id{color:#14233B}.qr-wx-sub{color:#475569}
     @media(max-width:600px){.container{width:min(100% - 32px,1160px)}section{padding:40px 0}}
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
-  ${renderSiteHeader(settings, { current: 'download', actionHtml: '<a class="btn btn-primary" data-track="trial_click" data-track-label="下载页顶栏" href="#trial">联系光哥免费试用</a>' })}
+  ${renderSiteHeader(settings, { current: 'download', actionHtml: '<a class="btn btn-primary" data-track="trial_click" data-track-label="下载页顶栏添加老师微信" href="#trial">添加老师微信</a>' })}
 
   <main id="main-content" tabindex="-1">
     <section>
@@ -229,8 +229,9 @@ function renderDownloadPage(settings, version) {
           <p class="hero-lead">话术按排期播报、录 10–15 秒申请克隆自己的音色、弹幕按规则辅助回复、话术逐段改写。先下载装好，再联系链客云光哥开通 <strong>14 天免费试用</strong>，试明白了再决定。</p>
           <div class="cta-row">
             <a class="btn btn-primary btn-lg" data-track="download_click" data-track-label="下载安卓版" href="${apkUrl}">下载安卓版</a>
-            <a class="btn btn-lg" data-track="trial_click" data-track-label="下载页首屏" href="#trial">联系光哥免费试用</a>
+            <a class="btn btn-lg" data-track="trial_click" data-track-label="下载页首屏添加老师微信" href="#trial">添加老师微信</a>
           </div>
+          <p class="version-line">添加老师微信，备注「免费试用」，由链客云光哥帮你开通试用。</p>
           <p class="version-line">${versionText} · <a class="text-link" href="${officialUrl}" target="_blank" rel="noopener">官方下载页</a> · iPhone 请用<a class="text-link" href="https://live.bfjzs.com/h5" target="_blank" rel="noopener">网页版</a></p>
           ${packageInfoHtml}
           <p class="version-line">安卓包由官方下载域名 <strong>live.bfjzs.com</strong> 提供，下载前请核对浏览器地址。权限与数据处理见<a class="text-link" href="/privacy">隐私政策</a>。</p>
@@ -321,7 +322,7 @@ function renderDownloadPage(settings, version) {
             <li>先试用再决定，不要求先购买</li>
           </ul>
           <div class="cta-row">
-            <button class="btn btn-primary btn-lg" type="button" onclick="copyWechat()">复制微信号：${wx}</button>
+            <button class="btn btn-primary btn-lg" type="button" onclick="copyWechat()">添加老师微信（复制微信号：${wx}）</button>
             <a class="btn btn-lg" data-track="download_click" data-track-label="先下载安卓版" href="${apkUrl}">先下载安卓版</a>
           </div>
         </div>
