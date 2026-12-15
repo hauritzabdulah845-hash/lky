@@ -5,3 +5,5 @@ data/*.tmp
 data/uploads/
 .env
 node_modules/
+data/members.json
+public/uploads/member-*-qr.*

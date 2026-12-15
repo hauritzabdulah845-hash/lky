@@ -3,7 +3,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { baseUrl, KEYWORDS, safeJsonLd, BRAND } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
 
 // points 为图外大字标注：截图内小字在卡片尺寸下不可读，关键信息在这里说清。
 // crop 决定取景：话术改写/弹幕两张素材上半部是弹窗模糊背景，取景下移避开，避免打码感。
@@ -366,7 +366,7 @@ function renderDownloadPage(settings, version) {
           <div class="qr-strip-item"><div class="qr-frame"><img src="/public/download-qr.svg" alt="扫码打开智讯云播官方下载页" width="168" height="168" loading="lazy" /></div>
             <div><strong>手机扫码下载</strong><p>电脑上看本页时，扫码打开官方下载页，在手机上装 APP。</p></div></div>
           <div class="qr-strip-item"><div class="qr-frame"><img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" /></div>
-            <div><strong>扫码加光哥微信</strong><p>备注「免费试用」，光哥帮你开通 14 天试用账号。</p></div></div>
+            <div><strong>扫码加光哥微信</strong><p>备注「免费试用」，光哥帮你开通 14 天试用账号。</p>${memberPhoneHtml(settings)}</div></div>
         </div>
         <div class="steps">
           <article class="card"><div class="step-num">第 1 步</div><h3>下载安装</h3><p>点「下载安卓版」安装 APP；提示未知应用时，确认来源后允许本次安装。</p></article>
@@ -402,7 +402,7 @@ function renderDownloadPage(settings, version) {
         <div class="qr-card-white">
           <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
           <div class="qr-wx-id">${wxName} · ${wx}</div>
-          <div class="qr-wx-sub">扫码添加，备注「免费试用」</div>
+          <div class="qr-wx-sub">扫码添加，备注「免费试用」</div>${memberPhoneHtml(settings)}
         </div>
       </div>
     </section>

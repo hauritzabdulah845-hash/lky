@@ -1,7 +1,7 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { ARTICLE_CATEGORIES, canonicalCategory, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
@@ -274,7 +274,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
         <div class="qr-name">${wxName} · ${wx}</div>
-        <div class="qr-sub">长按或扫码添加好友</div>
+        <div class="qr-sub">长按或扫码添加好友</div>${memberPhoneHtml(settings)}
       </div>
     </div>
   </main>

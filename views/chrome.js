@@ -134,6 +134,16 @@ const SITE_ANALYTICS_SCRIPT = `<script>
   })();
 </script>`;
 
+// 成员联系电话：仅当访客归属某位填了电话的团队成员时，在二维码旁展示（移动端可点拨）。
+// 无归属/成员未填电话时返回空串，主站页面与原来完全一致。
+function memberPhoneHtml(settings) {
+  const phone = clean(settings && settings.memberPhone);
+  if (!phone) return '';
+  const href = phone.replace(/[^\d+]/g, '');
+  if (!href) return '';
+  return `<div class="qr-phone" style="margin-top:6px;font-size:14px;">联系电话：<a href="tel:${escapeHtml(href)}" data-track="phone_click" data-track-label="二维码旁联系电话" style="color:inherit;font-weight:700;text-decoration:underline;">${escapeHtml(phone)}</a></div>`;
+}
+
 function renderSiteFooter(settings, options = {}) {
   const current = options.current || '';
   const companyAddress = clean(settings.companyAddress);
@@ -150,7 +160,8 @@ function renderSiteFooter(settings, options = {}) {
     publicSecurityNumber ? `<span>${escapeHtml(publicSecurityNumber)}</span>` : '',
     contactPhone ? `<span>联系电话：${phoneHref ? `<a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(contactPhone)}</a>` : escapeHtml(contactPhone)}</span>` : '',
     contactEmail ? `<span>联系邮箱：${emailIsValid ? `<a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a>` : escapeHtml(contactEmail)}</span>` : '',
-    settings.wechatId ? `<span>官方微信：${escapeHtml(settings.wechatName || '链客云光哥')}（${escapeHtml(settings.wechatId)}）</span>` : ''
+    // 页脚主体信息始终展示官方微信，不随成员归属变化
+    (settings.officialWechatId || settings.wechatId) ? `<span>官方微信：${escapeHtml(settings.officialWechatName || settings.wechatName || '链客云光哥')}（${escapeHtml(settings.officialWechatId || settings.wechatId)}）</span>` : ''
   ].filter(Boolean).join('');
   const footerLinks = [
     ['home', '/', '首页'],
@@ -177,7 +188,7 @@ function renderPrivacyPage(settings) {
   const contactPhone = clean(settings.contactPhone);
   const contactEmail = clean(settings.contactEmail);
   const contactParts = [
-    settings.wechatId ? `官方微信 ${escapeHtml(settings.wechatName || '链客云光哥')}（${escapeHtml(settings.wechatId)}）` : '',
+    (settings.officialWechatId || settings.wechatId) ? `官方微信 ${escapeHtml(settings.officialWechatName || settings.wechatName || '链客云光哥')}（${escapeHtml(settings.officialWechatId || settings.wechatId)}）` : '',
     contactPhone ? `联系电话 ${escapeHtml(contactPhone)}` : '',
     contactEmail ? `联系邮箱 ${escapeHtml(contactEmail)}` : ''
   ].filter(Boolean);
@@ -241,4 +252,4 @@ function renderPrivacyPage(settings) {
 </html>`;
 }
 
-module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };
+module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, memberPhoneHtml, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };

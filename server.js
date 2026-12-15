@@ -121,7 +121,7 @@ function acceptsGzip(req) {
 
 // 文本响应 gzip：HTML/CSS/JS/JSON/XML/TXT/SVG 压缩后体积通常降 60%+；
 // 小响应（<1KB）不压，避免无谓 CPU。带 Vary 防缓存串味。
-function send(req, res, status, contentType, body) {
+function send(req, res, status, contentType, body, extraHeaders = {}) {
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
   const compressible = /^(text\/|application\/(json|xml|javascript)|image\/svg)/.test(contentType);
   if (compressible && buf.length >= 1024 && acceptsGzip(req)) {
@@ -131,11 +131,12 @@ function send(req, res, status, contentType, body) {
       'Content-Encoding': 'gzip',
       'Content-Length': gz.length,
       'Vary': 'Accept-Encoding',
-      ...securityHeaders(req)
+      ...securityHeaders(req),
+      ...extraHeaders
     });
     return res.end(gz);
   }
-  res.writeHead(status, { 'Content-Type': contentType, 'Content-Length': buf.length, 'Vary': 'Accept-Encoding', ...securityHeaders(req) });
+  res.writeHead(status, { 'Content-Type': contentType, 'Content-Length': buf.length, 'Vary': 'Accept-Encoding', ...securityHeaders(req), ...extraHeaders });
   res.end(buf);
 }
 
@@ -195,6 +196,36 @@ function sessionCookie(req, token, maxAge) {
   // 默认带 Secure（生产走 HTTPS；localhost 亦可）。本地局域网 HTTP 调试可设 COOKIE_SECURE=0。
   const secure = process.env.COOKIE_SECURE === '0' ? '' : '; Secure';
   return `zx_admin_token=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+// 团队成员归属：专属链接 ?ref=<slug> 首次进入时写 Cookie（30 天），
+// 后续无参数访问继续显示该成员的二维码/微信/电话；成员停用或不存在则回退主站。
+const MEMBER_COOKIE = 'lky_ref';
+const MEMBER_COOKIE_MAX_AGE = 30 * 24 * 3600;
+
+function memberCookie(req, slug) {
+  const secure = process.env.COOKIE_SECURE === '0' ? '' : '; Secure';
+  return `${MEMBER_COOKIE}=${encodeURIComponent(slug)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${MEMBER_COOKIE_MAX_AGE}${secure}`;
+}
+
+// 解析本次请求的成员归属。ref 参数优先：指向启用成员则归属并刷新 Cookie；
+// 指向不存在/停用成员则本次回退主站（不清除已有 Cookie，避免渠道参数误伤归属）；
+// 无 ref 参数时看 Cookie，成员仍启用才归属。
+function resolveMemberAttribution(req, parsedUrl) {
+  const ref = parsedUrl.searchParams.get('ref');
+  if (ref !== null && ref.trim() !== '') {
+    const member = store.findEnabledMember(ref);
+    return member ? { member, setCookie: true } : { member: null, setCookie: false };
+  }
+  const cookieSlug = getCookie(req, MEMBER_COOKIE);
+  const member = cookieSlug ? store.findEnabledMember(cookieSlug) : null;
+  return { member, setCookie: false };
+}
+
+function memberPageHeaders(req, attribution) {
+  return attribution && attribution.setCookie && attribution.member
+    ? { 'Set-Cookie': memberCookie(req, attribution.member.slug) }
+    : {};
 }
 
 // 登录失败限流：同一 IP 15 分钟内失败 5 次锁定 15 分钟
@@ -329,6 +360,14 @@ function serveMedia(req, res, pathname) {
   res.writeHead(200, { ...baseHeaders, 'Content-Length': stat.size });
   if (req.method === 'HEAD') return res.end();
   return fs.createReadStream(full).pipe(res);
+}
+
+// 删除成员二维码文件：只删 public/uploads/member-*-qr.*，绝不碰主二维码
+function deleteMemberQrFile(url) {
+  const u = String(url || '');
+  if (!/^\/public\/uploads\/member-[a-z0-9-]+-qr\.(jpg|png|webp)$/.test(u)) return;
+  const file = resolvePublicFile(u.replace(/^\/public\//, ''));
+  if (file) { try { fs.unlinkSync(file); } catch {} }
 }
 
 // 删除站内上传文件：只删 data/uploads 内文件，且没有其他课程还在引用时才删
@@ -659,6 +698,10 @@ const server = http.createServer(async (req, res) => {
 
     const settings = store.getSettings();
     const articles = store.getArticles();
+    // 团队成员归属：内容全站共用，仅二维码/微信/电话按成员切换（canonical 仍为主站 URL）
+    const attribution = resolveMemberAttribution(req, parsedUrl);
+    const pageSettings = store.applyMemberContact(settings, attribution.member);
+    const pageHeaders = memberPageHeaders(req, attribution);
 
     // 2. GEO Crawler Files
     if (pathname === '/robots.txt' && req.method === 'GET') {
@@ -673,14 +716,14 @@ const server = http.createServer(async (req, res) => {
 
     // 3. Public SSR Pages
     if (pathname === '/' && req.method === 'GET') {
-      return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(settings, articles, store.getCourses(settings)));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(pageSettings, articles, store.getCourses(settings)), pageHeaders);
     }
     if ((pathname === '/download' || pathname === '/download/') && req.method === 'GET') {
       const version = await getAppVersion();
-      return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(settings, version));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(pageSettings, version), pageHeaders);
     }
     if ((pathname === '/course' || pathname === '/course/') && req.method === 'GET') {
-      return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(settings, store.getCourses(settings)));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(pageSettings, store.getCourses(settings)), pageHeaders);
     }
     // PPT 当前页按需接口：前台不内嵌全部页图，播放翻到哪页才取哪页
     if (pathname === '/api/course-slide' && req.method === 'GET') {
@@ -719,19 +762,19 @@ const server = http.createServer(async (req, res) => {
       const counted = course.published !== false && !isAuthed(req)
         ? (store.incrementCourseViews(settings, course.id) || course)
         : course;
-      return send(req, res, 200, 'text/html; charset=utf-8', renderCourseDetailPage(settings, counted, courses));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderCourseDetailPage(pageSettings, counted, courses), pageHeaders);
     }
     if ((pathname === '/privacy' || pathname === '/privacy/') && req.method === 'GET') {
-      return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(settings));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(pageSettings), pageHeaders);
     }
     if (pathname === '/insights' && req.method === 'GET') {
-      return send(req, res, 200, 'text/html; charset=utf-8', renderInsightsListPage(settings, articles));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderInsightsListPage(pageSettings, articles), pageHeaders);
     }
     if (pathname.startsWith('/insights/') && req.method === 'GET') {
       const slug = pathname.replace(/^\/insights\//, '').replace(/\/$/, '');
       const art = articles.find(a => a.slug === slug && (a.status === 'published' || isAuthed(req)));
       if (!art) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('文章不存在'));
-      return send(req, res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(settings, art, articles));
+      return send(req, res, 200, 'text/html; charset=utf-8', renderArticleDetailPage(pageSettings, art, articles), pageHeaders);
     }
 
     // 4. Public Analytics Beacon
@@ -740,6 +783,12 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 429, { ok: false, error: 'Too Many Requests' });
       }
       const body = await parseBody(req, 64 * 1024);
+      // 成员归属以服务端 Cookie 为准（前端传值不可信）；首访 Cookie 未生效时
+      // 允许用链接 ref 参数兜底，但必须对应启用中的成员。
+      const cookieMember = store.findEnabledMember(getCookie(req, MEMBER_COOKIE) || '');
+      const refMember = cookieMember ? null
+        : store.findEnabledMember(String(body.member || body.ref || ''));
+      body.member = (cookieMember || refMember || {}).slug || '';
       store.recordAnalyticsEvent(body);
       return sendJson(req, res, 200, { ok: true });
     }
@@ -790,13 +839,19 @@ const server = http.createServer(async (req, res) => {
       if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && rejectCrossOrigin(req, res)) return;
 
       if (pathname === '/api/admin/analytics' && req.method === 'GET') {
-        return sendJson(req, res, 200, store.getAnalyticsSummary());
+        const summary = store.getAnalyticsSummary();
+        const nameBySlug = new Map(store.getMembers().map(m => [m.slug, m.name]));
+        summary.memberStats = (summary.memberStats || []).map(ms => ({
+          ...ms,
+          name: ms.slug ? (nameBySlug.get(ms.slug) || ms.slug) : '主站（无成员归属）'
+        }));
+        return sendJson(req, res, 200, summary);
       }
       if (pathname === '/api/admin/analytics/export.csv' && req.method === 'GET') {
         const { events } = store.getAnalytics();
-        const header = '时间,访客ID,设备,动作,页面,详情,来源,媒介,活动,原始来源\n';
+        const header = '时间,访客ID,设备,动作,页面,详情,来源,媒介,活动,原始来源,成员归属\n';
         const rows = events.map(e =>
-          [e.ts, e.sid, e.device, e.type, e.path, e.label, e.source || e.ref, e.medium, e.campaign, e.ref]
+          [e.ts, e.sid, e.device, e.type, e.path, e.label, e.source || e.ref, e.medium, e.campaign, e.ref, e.member || '']
             .map(v => store.csvCell(v)).join(',')
         ).join('\n');
         res.writeHead(200, {
@@ -936,6 +991,75 @@ const server = http.createServer(async (req, res) => {
         const qrUrl = `/public/uploads/${filename}`;
         store.saveSettings({ qrUrl });
         return sendJson(req, res, 200, { ok: true, qrUrl });
+      }
+
+      // 团队成员专属二维码：成员各用自己的二维码/微信/电话，内容全站共用。
+      // 专属链接形如 https://lky.zhixunsys.cn/?ref=<slug>。
+      if (pathname === '/api/admin/members' && req.method === 'GET') {
+        return sendJson(req, res, 200, store.getMembers());
+      }
+      if (pathname === '/api/admin/members' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const members = store.getMembers();
+        const check = store.validateMemberInput(body, members);
+        if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
+        const now = new Date().toISOString();
+        let member;
+        if (body.originalSlug) {
+          member = members.find(m => m.slug === check.slug);
+          Object.assign(member, check, { updatedAt: now });
+        } else {
+          member = { ...check, qrUrl: '', createdAt: now, updatedAt: now };
+          members.push(member);
+        }
+        const saved = store.saveMembers(members);
+        return sendJson(req, res, 200, { ok: true, member: saved.find(m => m.slug === check.slug), members: saved });
+      }
+      if (pathname === '/api/admin/members/toggle' && req.method === 'POST') {
+        const body = await parseBody(req);
+        const members = store.getMembers();
+        const member = members.find(m => m.slug === String(body.slug || '').trim().toLowerCase());
+        if (!member) return sendJson(req, res, 404, { ok: false, error: '成员不存在' });
+        member.enabled = body.enabled !== false;
+        member.updatedAt = new Date().toISOString();
+        const saved = store.saveMembers(members);
+        return sendJson(req, res, 200, { ok: true, member: saved.find(m => m.slug === member.slug), members: saved });
+      }
+      if (pathname === '/api/admin/members' && req.method === 'DELETE') {
+        const slug = String(parsedUrl.searchParams.get('slug') || '').trim().toLowerCase();
+        const members = store.getMembers();
+        const member = members.find(m => m.slug === slug);
+        if (!member) return sendJson(req, res, 404, { ok: false, error: '成员不存在' });
+        const saved = store.saveMembers(members.filter(m => m.slug !== slug));
+        deleteMemberQrFile(member.qrUrl);
+        return sendJson(req, res, 200, { ok: true, members: saved });
+      }
+      if (pathname === '/api/admin/members/upload-qr' && req.method === 'POST') {
+        const slug = String(parsedUrl.searchParams.get('slug') || '').trim().toLowerCase();
+        const members = store.getMembers();
+        const member = members.find(m => m.slug === slug);
+        if (!member) return sendJson(req, res, 404, { ok: false, error: '成员不存在，请先保存成员再上传二维码' });
+        const body = await parseBody(req, 5 * 1024 * 1024);
+        const match = String(body.dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+        if (!match) return sendJson(req, res, 400, { ok: false, error: '无效的图片格式' });
+        const buf = Buffer.from(match[2], 'base64');
+        // 与主二维码上传同一套校验：验文件头，不信任声明的 MIME
+        const ext = store.detectImageType(buf);
+        if (!ext) return sendJson(req, res, 400, { ok: false, error: '图片内容不合法，请上传 PNG/JPG/WebP 图片' });
+        // 文件名带 slug 区分，不覆盖主二维码与其他成员二维码
+        const filename = `member-${member.slug}-qr.${ext}`;
+        const outPath = path.join(PUBLIC_DIR, 'uploads', filename);
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, buf);
+        const previous = member.qrUrl;
+        member.qrUrl = `/public/uploads/${filename}`;
+        member.updatedAt = new Date().toISOString();
+        const saved = store.saveMembers(members);
+        if (previous && previous !== member.qrUrl) deleteMemberQrFile(previous);
+        return sendJson(req, res, 200, {
+          ok: true, qrUrl: member.qrUrl,
+          member: saved.find(m => m.slug === member.slug), members: saved
+        });
       }
 
       // 音频课程库管理（后台持续上传多节课：音频/封面/PPT课件图/课件文件）
