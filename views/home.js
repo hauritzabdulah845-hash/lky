@@ -586,12 +586,6 @@ function renderHomePage(settings, articles, courses = []) {
       .learning-callout .text-link { width:100%; }
       footer nav a { padding:0 4px; }
     }
-    .examples { margin-top:48px; border-top:1px solid #dce5ef; padding-top:32px; }
-    .examples h3 { font-size:clamp(22px,3vw,30px); color:#14233b; }
-    .examples details { border-bottom:1px solid #dce5ef; }
-    .examples summary { padding:18px 0; cursor:pointer; color:#1d4ed8; font-weight:600; }
-    .examples p { color:#334155; line-height:1.85; margin:0 0 16px; }
-    .examples .sample { background:#f1f6ff; padding:16px 20px; border-radius:12px; }
     #trust .founder-card { display:grid; grid-template-columns:44% 1fr; gap:0; padding:0; overflow:hidden; border:none; background:white; }
     #trust .founder-photo { width:100%; height:100%; border:0; border-radius:0; }
     #trust .founder-photo img { height:100%; aspect-ratio:1; object-position:32% top; mask-image:linear-gradient(to right, black 68%, transparent); }
@@ -711,25 +705,6 @@ function renderHomePage(settings, articles, courses = []) {
           <figure class="product-proof method-proof">
             <img src="/public/shots/script-rewrite.svg" alt="智讯云播话术改写界面，展示原文整理与分段改写功能" width="390" height="780" loading="lazy" />
           </figure>
-        </div>
-        <div class="examples">
-          <h3>同一盒蓝莓，三个经营场景</h3>
-          <p>展开看看怎么问 AI。以下为预设示例，发送前请核对商品信息。</p>
-          <details name="shop-example" open>
-            <summary>写朋友圈 · 新货到店</summary>
-            <p>我问：今天新到云南蓝莓，想告诉附近的老顾客，别写得像广告。</p>
-            <p class="sample">AI 示例：今天店里来了云南蓝莓。早上喜欢吃酸奶的朋友，可以加一小把试试。想看看这批果子的大小？我拍张近照发你。</p>
-          </details>
-          <details name="shop-example">
-            <summary>跟进客户 · 问完价格没下单</summary>
-            <p>我问：顾客昨天问过蓝莓价格，怎么补充信息又不催单？</p>
-            <p class="sample">AI 示例：昨天您问的蓝莓，我可以把包装上的净含量和果子大小拍给您，方便您比较。需要的话跟我说一声就好。</p>
-          </details>
-          <details name="shop-example">
-            <summary>直播介绍 · 展示商品</summary>
-            <p>我问：开播时怎么介绍这盒蓝莓，不夸大甜度？</p>
-            <p class="sample">AI 示例：我把镜头拉近，先给大家看看这一盒的果子大小。再翻到背面，看标签上的产地和净含量。喜欢酸甜口还是偏甜口？我现场尝一颗，说说这一颗的口感。</p>
-          </details>
         </div>
       </div>
     </section>
