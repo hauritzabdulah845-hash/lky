@@ -68,3 +68,12 @@ test('下载页三端卡密度平衡与二维码样式统一', () => {
   assert.ok(d.includes('手机扫码下载') && d.includes('扫码加光哥微信'));
   assert.ok(!d.includes('dl-qr'), '旧二维码样式移除');
 });
+
+test('首页优先展示有音频的已发布新人课程，不暴露草稿与其他系列',()=>{
+  const course={series:'新人课程',id:'one',audioUrl:'/media/lesson.mp3',title:'课程一',published:true};
+  const html=renderHomePage(settings,articles,[{...course,published:false,title:'未发布测试'}, {...course,series:'进阶',title:'进阶测试'},course]);
+  assert.ok(html.includes('免费听新人第一课') && html.includes('id="lessonAudio"'));
+  assert.ok(html.indexOf('id="newLessons"') < html.indexOf('id="method"'));
+  assert.ok(!html.includes('未发布测试') && !html.includes('进阶测试'));
+  assert.ok(!renderHomePage(settings,articles,[{...course,audioUrl:''}]).includes('id="lessonAudio"'));
+});

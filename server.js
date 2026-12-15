@@ -716,7 +716,7 @@ const server = http.createServer(async (req, res) => {
 
     // 3. Public SSR Pages
     if (pathname === '/' && req.method === 'GET') {
-      return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(pageSettings, articles), pageHeaders);
+      return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(pageSettings, articles, store.getCourses(settings)), pageHeaders);
     }
     if ((pathname === '/download' || pathname === '/download/') && req.method === 'GET') {
       const version = await getAppVersion();
