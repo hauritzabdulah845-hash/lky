@@ -261,6 +261,7 @@ function renderAdminPage(settings) {
         <button class="nav-item" onclick="switchTab('courses', this)" role="tab" id="tabbtn-courses" aria-controls="tab-courses" aria-selected="false" tabindex="-1">${icon('audio')} 音频课程管理</button>
         <div class="nav-group">站点</div>
         <button class="nav-item" onclick="switchTab('settings', this)" role="tab" id="tabbtn-settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1">${icon('gear')} 站点与二维码配置</button>
+        <button class="nav-item" onclick="switchTab('members', this)" role="tab" id="tabbtn-members" aria-controls="tab-members" aria-selected="false" tabindex="-1">${icon('chat')} 团队成员二维码</button>
         <button class="nav-item" onclick="switchTab('geo', this)" role="tab" id="tabbtn-geo" aria-controls="tab-geo" aria-selected="false" tabindex="-1">${icon('bot')} GEO 抓取自检</button>
         <button class="nav-item" id="navPassword" onclick="switchTab('password', this)" role="tab" aria-controls="tab-password" aria-selected="false" tabindex="-1">${icon('lock')} 修改密码</button>
       </nav>
@@ -303,6 +304,10 @@ function renderAdminPage(settings) {
               <h3 class="mb-3">热门模块 & 页面热度</h3>
               <div class="scroll-x"><table id="pageTable"><thead><tr><th>页面 / 交互动作</th><th>次数</th></tr></thead><tbody></tbody></table></div>
             </div>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">团队成员归属（专属链接访问量与扫码转化）</h3>
+            <div class="scroll-x"><table id="memberStatsTable"><thead><tr><th>成员</th><th>访问量 PV</th><th>独立访客 UV</th><th>打开二维码</th><th>复制微信号</th><th>拨打电话</th></tr></thead><tbody></tbody></table></div>
           </div>
           <div class="card">
             <h3 class="mb-3">最近实时访客行为流（最新 40 条）</h3>
@@ -589,6 +594,67 @@ function renderAdminPage(settings) {
           </div>
         </section>
 
+        <!-- Tab: Team Members -->
+        <section id="tab-members" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-members" tabindex="0">
+          <div class="row-between pane-head">
+            <h2>${icon('chat')} 团队成员专属二维码</h2>
+            <button class="btn btn-primary" onclick="newMember()">+ 新增成员</button>
+          </div>
+          <p class="hint mb-3">文章、课程等内容全站共用；访客从成员专属链接（首页网址后加 <code>?ref=链接标识</code>）进入后，全站二维码、微信号与联系电话显示该成员的，并记住归属 30 天。无归属访客显示站点主二维码。链接标识创建后不能修改。</p>
+          <div class="card scroll-x">
+            <table id="membersTable">
+              <thead><tr><th>成员</th><th>专属链接</th><th>微信号</th><th>联系电话</th><th>二维码</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="card" id="memberEditorCard" style="display:none;">
+            <h3 class="mb-3" id="memberEditorTitle">新增成员</h3>
+            <input type="hidden" id="memberOriginalSlug" />
+            <div class="grid-2">
+              <div>
+                <label>链接标识（英文/数字/连字符，创建后不可改）*</label>
+                <input id="memberSlug" class="input" placeholder="例：zhangsan" />
+              </div>
+              <div>
+                <label>成员显示名 *</label>
+                <input id="memberName" class="input" placeholder="例：张三" />
+              </div>
+              <div>
+                <label>成员微信号（留空显示主站微信号）</label>
+                <input id="memberWechatId" class="input" placeholder="例：zhangsan-wechat" />
+              </div>
+              <div>
+                <label>成员微信昵称（留空显示成员显示名）</label>
+                <input id="memberWechatName" class="input" placeholder="例：张三老师" />
+              </div>
+              <div>
+                <label>联系电话（选填，填了会在二维码旁展示，手机可点拨）</label>
+                <input id="memberPhone" class="input" placeholder="例：13800000000" />
+              </div>
+              <div>
+                <label>状态</label>
+                <select id="memberEnabled" class="select">
+                  <option value="1">启用（专属链接生效）</option>
+                  <option value="0">停用（回退主站二维码）</option>
+                </select>
+              </div>
+            </div>
+            <div class="row mt-4">
+              <button class="btn btn-primary" onclick="saveMember()">保存成员</button>
+              <button class="btn" onclick="cancelMemberEdit()">取消</button>
+            </div>
+            <div id="memberQrBox" style="display:none;margin-top:20px;">
+              <h3 class="mb-3">成员微信二维码</h3>
+              <div class="qr-preview-box">
+                <img id="memberQrPreview" alt="成员微信二维码预览" width="888" height="1131" loading="lazy" style="display:none;" />
+                <p class="text-sm muted" id="memberQrEmpty">尚未上传，访客将看到主站二维码。保存成员后在此上传专属二维码。</p>
+              </div>
+              <input type="file" id="memberQrFile" accept="image/*" class="input" />
+              <button class="btn btn-primary w-full mt-3" onclick="uploadMemberQr()">上传并替换该成员二维码</button>
+            </div>
+          </div>
+        </section>
+
         <!-- Tab 5: GEO Self Check -->
         <section id="tab-geo" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-geo" tabindex="0">
           <h2 class="pane-head">${icon('bot')} GEO 抓取文件实时预览</h2>
@@ -642,6 +708,7 @@ function renderAdminPage(settings) {
   <script>
     let articlesCache = [];
     let coursesCache = [];
+    let membersCache = [];
     let courseEditorOriginalTitle = '';
     let courseEditorInitialized = false;
     let artPage = 1;
@@ -738,6 +805,7 @@ function renderAdminPage(settings) {
       if (id === 'articles') loadArticles();
       if (id === 'courses') loadCourses();
       if (id === 'settings') loadSettings();
+      if (id === 'members') loadMembers();
       if (id === 'geo') loadGeoFiles();
       if (id === 'password') document.getElementById('chgCurrent').focus();
     }
@@ -763,6 +831,7 @@ function renderAdminPage(settings) {
         await loadArticles();
         await loadCourses();
         await loadSettings();
+        await loadMembers();
       } catch (e) {}
     }
 
@@ -781,6 +850,9 @@ function renderAdminPage(settings) {
       document.querySelector('#refTable tbody').innerHTML = (d.topRefs || []).map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
       const combined = [...(d.topModules || []), ...(d.topPages || [])].slice(0, 10);
       document.querySelector('#pageTable tbody').innerHTML = combined.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') || '<tr><td colspan="2">暂无数据</td></tr>';
+      document.querySelector('#memberStatsTable tbody').innerHTML = (d.memberStats || []).map(m =>
+        '<tr><td>' + esc(m.name || m.slug || '主站（无成员归属）') + (m.slug ? '（' + esc(m.slug) + '）' : '') + '</td><td>' + esc(m.pv) + '</td><td>' + esc(m.uv) + '</td><td>' + esc(m.qrOpens) + '</td><td>' + esc(m.wechatCopies) + '</td><td>' + esc(m.phoneClicks) + '</td></tr>'
+      ).join('') || '<tr><td colspan="6">暂无数据</td></tr>';
       document.querySelector('#recentTable tbody').innerHTML = (d.recent || []).slice(0, 40).map(e =>
         '<tr><td>' + esc(String(e.ts || '').replace('T',' ').slice(5,16)) + '</td><td>' + (e.device === 'mobile' ? '手机' : '电脑') + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.label || e.path) + '</td><td>' + esc([e.source || e.ref, e.medium, e.campaign].filter(Boolean).join(' / ')) + '</td></tr>'
       ).join('') || '<tr><td colspan="5">暂无访客记录</td></tr>';
@@ -1842,6 +1914,141 @@ function renderAdminPage(settings) {
           document.getElementById('qrPreview').src = res.qrUrl + '?t=' + Date.now();
           toast('全站微信二维码已更新！');
         }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadMembers() {
+      membersCache = await api('/api/admin/members');
+      renderMembers();
+    }
+
+    function memberLink(slug) {
+      return location.origin + '/?ref=' + encodeURIComponent(slug);
+    }
+
+    function renderMembers() {
+      document.querySelector('#membersTable tbody').innerHTML = membersCache.map(m => \`
+        <tr>
+          <td>\${esc(m.name)}</td>
+          <td><code>?ref=\${esc(m.slug)}</code> <button class="btn" onclick="copyMemberLink('\${esc(m.slug)}')">复制链接</button></td>
+          <td>\${esc(m.wechatId || '（主站）')}</td>
+          <td>\${esc(m.phone || '—')}</td>
+          <td>\${m.qrUrl ? '已上传' : '未上传（主站）'}</td>
+          <td>\${m.enabled ? '启用' : '停用'}</td>
+          <td>
+            <button class="btn" onclick="editMember('\${esc(m.slug)}')">编辑</button>
+            <button class="btn" onclick="toggleMember('\${esc(m.slug)}', \${m.enabled ? 'false' : 'true'})">\${m.enabled ? '停用' : '启用'}</button>
+            <button class="btn btn-danger" onclick="deleteMember('\${esc(m.slug)}')">删除</button>
+          </td>
+        </tr>\`
+      ).join('') || '<tr><td colspan="7">暂无成员，点击「新增成员」为团队成员开通专属二维码</td></tr>';
+    }
+
+    function copyMemberLink(slug) {
+      const link = memberLink(slug);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(() => toast('专属链接已复制：' + link));
+      } else {
+        prompt('复制成员专属链接', link);
+      }
+    }
+
+    function showMemberEditor(member) {
+      document.getElementById('memberEditorCard').style.display = 'block';
+      document.getElementById('memberEditorTitle').textContent = member ? '编辑成员：' + member.name : '新增成员';
+      document.getElementById('memberOriginalSlug').value = member ? member.slug : '';
+      const slugInput = document.getElementById('memberSlug');
+      slugInput.value = member ? member.slug : '';
+      slugInput.disabled = Boolean(member);
+      document.getElementById('memberName').value = member ? member.name : '';
+      document.getElementById('memberWechatId').value = member ? (member.wechatId || '') : '';
+      document.getElementById('memberWechatName').value = member ? (member.wechatName || '') : '';
+      document.getElementById('memberPhone').value = member ? (member.phone || '') : '';
+      document.getElementById('memberEnabled').value = member && !member.enabled ? '0' : '1';
+      const qrBox = document.getElementById('memberQrBox');
+      qrBox.style.display = member ? 'block' : 'none';
+      if (member) {
+        const preview = document.getElementById('memberQrPreview');
+        const empty = document.getElementById('memberQrEmpty');
+        if (member.qrUrl) {
+          preview.src = member.qrUrl + '?t=' + Date.now();
+          preview.style.display = 'block';
+          empty.style.display = 'none';
+        } else {
+          preview.style.display = 'none';
+          empty.style.display = 'block';
+        }
+      }
+      document.getElementById('memberEditorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function newMember() { showMemberEditor(null); }
+
+    function editMember(slug) {
+      const member = membersCache.find(m => m.slug === slug);
+      if (member) showMemberEditor(member);
+    }
+
+    function cancelMemberEdit() {
+      document.getElementById('memberEditorCard').style.display = 'none';
+    }
+
+    async function saveMember() {
+      const originalSlug = document.getElementById('memberOriginalSlug').value;
+      const body = {
+        slug: document.getElementById('memberSlug').value.trim().toLowerCase(),
+        name: document.getElementById('memberName').value.trim(),
+        wechatId: document.getElementById('memberWechatId').value.trim(),
+        wechatName: document.getElementById('memberWechatName').value.trim(),
+        phone: document.getElementById('memberPhone').value.trim(),
+        enabled: document.getElementById('memberEnabled').value === '1'
+      };
+      if (originalSlug) body.originalSlug = originalSlug;
+      const res = await api('/api/admin/members', { method: 'POST', body: JSON.stringify(body) });
+      if (!res.ok) return alert(res.error || '保存失败');
+      membersCache = res.members || membersCache;
+      renderMembers();
+      toast(originalSlug ? '成员已更新' : '成员已创建，接着上传他的专属二维码');
+      showMemberEditor(res.member);
+    }
+
+    async function toggleMember(slug, enabled) {
+      const res = await api('/api/admin/members/toggle', {
+        method: 'POST', body: JSON.stringify({ slug, enabled })
+      });
+      if (!res.ok) return alert(res.error || '操作失败');
+      membersCache = res.members || membersCache;
+      renderMembers();
+      toast(enabled ? '成员已启用，专属链接生效' : '成员已停用，专属链接回退主站二维码');
+    }
+
+    async function deleteMember(slug) {
+      const member = membersCache.find(m => m.slug === slug);
+      if (!confirm('确定删除成员「' + (member ? member.name : slug) + '」吗？其专属链接将失效，访客回退主站二维码。')) return;
+      const res = await api('/api/admin/members?slug=' + encodeURIComponent(slug), { method: 'DELETE' });
+      if (!res.ok) return alert(res.error || '删除失败');
+      membersCache = res.members || membersCache;
+      renderMembers();
+      cancelMemberEdit();
+      toast('成员已删除');
+    }
+
+    function uploadMemberQr() {
+      const slug = document.getElementById('memberOriginalSlug').value;
+      if (!slug) return alert('请先保存成员，再上传二维码');
+      const file = document.getElementById('memberQrFile').files[0];
+      if (!file) return alert('请先选择一张微信二维码图片');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await api('/api/admin/members/upload-qr?slug=' + encodeURIComponent(slug), {
+          method: 'POST', body: JSON.stringify({ dataUrl: reader.result })
+        });
+        if (!res.ok) return alert(res.error || '上传失败');
+        membersCache = res.members || membersCache;
+        renderMembers();
+        showMemberEditor(res.member);
+        toast('该成员专属二维码已更新');
       };
       reader.readAsDataURL(file);
     }
