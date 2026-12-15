@@ -714,6 +714,16 @@ const server = http.createServer(async (req, res) => {
 
     const settings = store.getSettings();
     const articles = store.getArticles();
+
+    // 百度站长文件验证备用通道：只认后台保存的这一条精确根路径，不做任意文件读取。
+    // 文件名与内容都已在 store 层校验；未配置、未成对或路径不匹配时继续走原有逻辑。
+    if (method === 'GET'
+      && settings.baiduVerifyFileName
+      && settings.baiduVerifyFileContent
+      && pathname === '/' + settings.baiduVerifyFileName) {
+      return send(req, res, 200, 'text/html; charset=utf-8', settings.baiduVerifyFileContent);
+    }
+
     // 团队成员归属：内容全站共用，仅二维码/微信/电话按成员切换（canonical 仍为主站 URL）
     const attribution = resolveMemberAttribution(req, parsedUrl);
     const pageSettings = store.applyMemberContact(settings, attribution.member);
@@ -976,9 +986,27 @@ const server = http.createServer(async (req, res) => {
           if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
           baiduPushToken = check.value;
         }
+        // 百度文件验证：未传则保留原值，传了必须通过格式校验；文件名与内容须成对填写或同时留空
+        let baiduVerifyFileName = settings.baiduVerifyFileName || '';
+        if (body.baiduVerifyFileName !== undefined) {
+          const check = store.validateBaiduVerifyFileName(body.baiduVerifyFileName);
+          if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
+          baiduVerifyFileName = check.value;
+        }
+        let baiduVerifyFileContent = settings.baiduVerifyFileContent || '';
+        if (body.baiduVerifyFileContent !== undefined) {
+          const check = store.validateBaiduVerifyFileContent(body.baiduVerifyFileContent);
+          if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
+          baiduVerifyFileContent = check.value;
+        }
+        if (Boolean(baiduVerifyFileName) !== Boolean(baiduVerifyFileContent)) {
+          return sendJson(req, res, 400, { ok: false, error: '百度验证文件名和文件内容需同时填写或同时留空' });
+        }
         const update = {
           baiduSiteVerification,
           baiduPushToken,
+          baiduVerifyFileName,
+          baiduVerifyFileContent,
           companyName: body.companyName || settings.companyName,
           siteTitle: body.siteTitle || settings.siteTitle,
           domain: (body.domain || settings.domain).replace(/^https?:\/\//, '').replace(/\/$/, ''),

@@ -558,6 +558,8 @@ function renderAdminPage(settings) {
               <label>百度推送 Token（选填；百度搜索资源平台「普通收录-API 推送」的 16 位 Token，填后发文自动推送百度；只存服务器、不明文回显）</label><input id="setBaiduPushToken" class="input" type="password" autocomplete="off" placeholder="16 位字母或数字，留空不推送" />
               <p class="hint" id="baiduPushTokenState">未设置（也可在服务器环境变量 BAIDU_PUSH_TOKEN 中配置，后台填写优先）</p>
               <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="clearBaiduPushToken" type="checkbox" /> 清除已保存的百度推送 Token（保存后生效）</label>
+              <label>百度验证文件名（选填；百度搜索资源平台「文件验证」下载文件的文件名，须与下一栏成对填写，保存后根目录自动提供该文件）</label><input id="setBaiduVerifyFileName" class="input" placeholder="如 baidu_verify_codeva-xxxxxxxx.html" />
+              <label>百度验证文件内容（选填；打开百度下载的验证文件，复制文件里的那串字符填到这里；与上一栏同时留空则关闭文件验证）</label><input id="setBaiduVerifyFileContent" class="input" placeholder="如 codeva-xxxxxxxx" />
               <label>官方微信号</label><input id="setWx" class="input" />
               <label>微信昵称</label><input id="setWxName" class="input" />
               <label>智讯云播话术改写界面图 URL（推荐竖屏 390×780；默认 /public/shots/script-rewrite.svg）</label><input id="setHeroShot" class="input" placeholder="/public/shots/script-rewrite.svg" />
@@ -1127,6 +1129,8 @@ function renderAdminPage(settings) {
       document.getElementById('baiduPushTokenState').textContent = s.baiduPushTokenSet
         ? '已设置（尾号 ' + (s.baiduPushTokenTail || '****') + '）；留空保存不修改，填新值则替换'
         : '未设置（也可在服务器环境变量 BAIDU_PUSH_TOKEN 中配置，后台填写优先）';
+      document.getElementById('setBaiduVerifyFileName').value = s.baiduVerifyFileName || '';
+      document.getElementById('setBaiduVerifyFileContent').value = s.baiduVerifyFileContent || '';
       document.getElementById('setWx').value = s.wechatId || '';
       document.getElementById('setWxName').value = s.wechatName || '';
       document.getElementById('setHeroShot').value = s.heroScreenshotUrl || '';
@@ -1159,6 +1163,8 @@ function renderAdminPage(settings) {
         siteTitle: document.getElementById('setTitle').value.trim(),
         domain: document.getElementById('setDomain').value.trim(),
         baiduSiteVerification: document.getElementById('setBaiduSiteVerification').value.trim(),
+        baiduVerifyFileName: document.getElementById('setBaiduVerifyFileName').value.trim(),
+        baiduVerifyFileContent: document.getElementById('setBaiduVerifyFileContent').value.trim(),
         wechatId: document.getElementById('setWx').value.trim(),
         wechatName: document.getElementById('setWxName').value.trim(),
         heroScreenshotUrl: document.getElementById('setHeroShot').value.trim(),
