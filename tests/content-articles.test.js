@@ -21,10 +21,11 @@ const EXPECTED_SLUGS = [
   'four-dimensions-good-business',
   'trust-first-sampling-logic',
   'value-marketing-talent-system',
-  'product-usage-faq'
+  'product-usage-faq',
+  'siyu-zenme-zuo-cong-ling-kaishi'
 ];
 
-test('内容矩阵：7 篇 slug 齐全、字段完整、GEO 结构（结论+对比表+FAQ）', () => {
+test('内容矩阵：8 篇 slug 齐全、字段完整、GEO 结构（结论+对比表+FAQ）', () => {
   assert.deepStrictEqual(CONTENT_ARTICLES.map(a => a.slug), EXPECTED_SLUGS);
   for (const a of CONTENT_ARTICLES) {
     assert.ok(a.title && a.category && a.summary.length >= 60, a.slug);
@@ -58,16 +59,16 @@ test('文章内链：站内链接渲染且目标 slug 存在', () => {
   }
 });
 
-test('种子幂等注入：已有站点补齐 7 篇，编辑/删除不被覆盖或复活', () => {
+test('种子幂等注入：已有站点补齐 8 篇，编辑/删除不被覆盖或复活', () => {
   // 模拟已部署站点：只有管理员自己的文章
   const mine = { id: 'mine', slug: 'my-post', title: '我的文章', category: 'x', summary: 's', content: 'c', faqs: [], status: 'published' };
   fs.writeFileSync(path.join(tmpData, 'articles.json'), JSON.stringify([mine]));
   const first = store.getArticles();
-  assert.strictEqual(first.length, 8);
+  assert.strictEqual(first.length, 9);
   assert.ok(first.some(a => a.slug === 'my-post'));
   for (const slug of EXPECTED_SLUGS) assert.ok(first.some(a => a.slug === slug), slug);
   // 重复调用不重复注入
-  assert.strictEqual(store.getArticles().length, 8);
+  assert.strictEqual(store.getArticles().length, 9);
   // 管理员改标题后不被种子覆盖
   const edited = store.getArticles().map(a => a.slug === EXPECTED_SLUGS[0] ? { ...a, title: '我改的标题' } : a);
   store.saveArticles(edited);
