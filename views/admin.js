@@ -555,6 +555,9 @@ function renderAdminPage(settings) {
               <label>网站主抬头</label><input id="setTitle" class="input" />
               <label>绑定二级域名（不含 https://）</label><input id="setDomain" class="input" placeholder="lky.zhixunsys.cn" />
               <label>百度站长验证码（选填；百度搜索资源平台 HTML 标签验证的 content 值，填后全站页面 head 自动输出验证标签，留空不输出）</label><input id="setBaiduSiteVerification" class="input" placeholder="如 codeva-xxxxxxxx" />
+              <label>百度推送 Token（选填；百度搜索资源平台「普通收录-API 推送」的 16 位 Token，填后发文自动推送百度；只存服务器、不明文回显）</label><input id="setBaiduPushToken" class="input" type="password" autocomplete="off" placeholder="16 位字母或数字，留空不推送" />
+              <p class="hint" id="baiduPushTokenState">未设置（也可在服务器环境变量 BAIDU_PUSH_TOKEN 中配置，后台填写优先）</p>
+              <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="clearBaiduPushToken" type="checkbox" /> 清除已保存的百度推送 Token（保存后生效）</label>
               <label>官方微信号</label><input id="setWx" class="input" />
               <label>微信昵称</label><input id="setWxName" class="input" />
               <label>智讯云播话术改写界面图 URL（推荐竖屏 390×780；默认 /public/shots/script-rewrite.svg）</label><input id="setHeroShot" class="input" placeholder="/public/shots/script-rewrite.svg" />
@@ -1118,6 +1121,12 @@ function renderAdminPage(settings) {
       document.getElementById('setTitle').value = s.siteTitle || '';
       document.getElementById('setDomain').value = s.domain || '';
       document.getElementById('setBaiduSiteVerification').value = s.baiduSiteVerification || '';
+      // 百度推送 Token 不明文回显：只显示已设置状态与尾号，输入框留空保存不修改
+      document.getElementById('setBaiduPushToken').value = '';
+      document.getElementById('clearBaiduPushToken').checked = false;
+      document.getElementById('baiduPushTokenState').textContent = s.baiduPushTokenSet
+        ? '已设置（尾号 ' + (s.baiduPushTokenTail || '****') + '）；留空保存不修改，填新值则替换'
+        : '未设置（也可在服务器环境变量 BAIDU_PUSH_TOKEN 中配置，后台填写优先）';
       document.getElementById('setWx').value = s.wechatId || '';
       document.getElementById('setWxName').value = s.wechatName || '';
       document.getElementById('setHeroShot').value = s.heroScreenshotUrl || '';
@@ -1174,9 +1183,14 @@ function renderAdminPage(settings) {
         apkMinAndroid: document.getElementById('setApkMinAndroid').value.trim(),
         customAnalyticsScript: document.getElementById('setScript').value
       };
+      // 百度推送 Token：勾选清除时传空串；填了新值才传；留空不传（保留原值）
+      const baiduTokenInput = document.getElementById('setBaiduPushToken').value.trim();
+      if (document.getElementById('clearBaiduPushToken').checked) payload.baiduPushToken = '';
+      else if (baiduTokenInput) payload.baiduPushToken = baiduTokenInput;
       const res = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify(payload) });
       if (res.ok) {
         toast('站点配置已保存生效！');
+        loadSettings();
       } else {
         alert(res.error || '保存失败，请稍后重试');
       }

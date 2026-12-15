@@ -121,7 +121,9 @@ function acceptsGzip(req) {
 
 // 文本响应 gzip：HTML/CSS/JS/JSON/XML/TXT/SVG 压缩后体积通常降 60%+；
 // 小响应（<1KB）不压，避免无谓 CPU。带 Vary 防缓存串味。
+// HEAD 与 GET 返回相同状态码与响应头（含 Content-Length），但不返回 body。
 function send(req, res, status, contentType, body, extraHeaders = {}) {
+  const isHead = req.method === 'HEAD';
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
   const compressible = /^(text\/|application\/(json|xml|javascript)|image\/svg)/.test(contentType);
   if (compressible && buf.length >= 1024 && acceptsGzip(req)) {
@@ -134,10 +136,10 @@ function send(req, res, status, contentType, body, extraHeaders = {}) {
       ...securityHeaders(req),
       ...extraHeaders
     });
-    return res.end(gz);
+    return res.end(isHead ? undefined : gz);
   }
   res.writeHead(status, { 'Content-Type': contentType, 'Content-Length': buf.length, 'Vary': 'Accept-Encoding', ...securityHeaders(req), ...extraHeaders });
-  res.end(buf);
+  res.end(isHead ? undefined : buf);
 }
 
 function sendJson(req, res, status, obj) {
@@ -639,9 +641,18 @@ function parseSlideStart(value) {
   return total <= 6 * 3600 ? total : undefined;
 }
 
+// 百度推送 Token 来源：后台 settings 优先（不用宝塔也能在后台填），
+// 未填时回退环境变量 BAIDU_PUSH_TOKEN，两者都无/非法则不推送。
+function resolveBaiduPushToken(settings) {
+  const fromSettings = String((settings && settings.baiduPushToken) || '').trim();
+  if (baiduSubmit.isValidBaiduToken(fromSettings)) return fromSettings;
+  const fromEnv = String(process.env.BAIDU_PUSH_TOKEN || '').trim();
+  return baiduSubmit.isValidBaiduToken(fromEnv) ? fromEnv : '';
+}
+
 function notifyBaidu(settings, paths) {
-  const token = String(process.env.BAIDU_PUSH_TOKEN || '').trim();
-  if (!baiduSubmit.isValidBaiduToken(token)) return;
+  const token = resolveBaiduPushToken(settings);
+  if (!token) return;
   const base = geo.baseUrl(settings);
   const host = new URL(base).host;
   const urls = [...new Set((Array.isArray(paths) ? paths : [])
@@ -654,6 +665,10 @@ const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = safeDecode(parsedUrl.pathname);
+    // HEAD 与 GET 走同一套页面/静态路由（状态码与响应头一致，body 在 send/静态段抑制）；
+    // 搜索引擎与站长验证抓取会用 HEAD 探活，返回 404 会被误判为站点不可达。
+    const isHead = req.method === 'HEAD';
+    const method = isHead ? 'GET' : req.method;
 
     // 1. Static files (/public/*)
     if (pathname.startsWith('/public/')) {
@@ -682,12 +697,13 @@ const server = http.createServer(async (req, res) => {
           'Content-Type': contentType, 'Content-Encoding': 'gzip', 'Content-Length': gz.length,
           'Cache-Control': cacheControl, 'ETag': etag, 'Vary': 'Accept-Encoding', ...securityHeaders(req)
         });
-        return res.end(gz);
+        return res.end(isHead ? undefined : gz);
       }
       res.writeHead(200, {
         'Content-Type': contentType, 'Content-Length': stat.size,
         'Cache-Control': cacheControl, 'ETag': etag, ...securityHeaders(req)
       });
+      if (isHead) return res.end();
       return fs.createReadStream(full).pipe(res);
     }
 
@@ -704,29 +720,29 @@ const server = http.createServer(async (req, res) => {
     const pageHeaders = memberPageHeaders(req, attribution);
 
     // 2. GEO Crawler Files
-    if (pathname === '/robots.txt' && req.method === 'GET') {
+    if (pathname === '/robots.txt' && method === 'GET') {
       return send(req, res, 200, 'text/plain; charset=utf-8', geo.generateRobotsTxt(settings));
     }
-    if (pathname === '/sitemap.xml' && req.method === 'GET') {
+    if (pathname === '/sitemap.xml' && method === 'GET') {
       return send(req, res, 200, 'application/xml; charset=utf-8', geo.generateSitemapXml(settings, articles, store.getCourses(settings)));
     }
-    if (pathname === '/llms.txt' && req.method === 'GET') {
+    if (pathname === '/llms.txt' && method === 'GET') {
       return send(req, res, 200, 'text/plain; charset=utf-8', geo.generateLlmsTxt(settings, articles));
     }
 
     // 3. Public SSR Pages
-    if (pathname === '/' && req.method === 'GET') {
+    if (pathname === '/' && method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderHomePage(pageSettings, articles, store.getCourses(settings)), pageHeaders);
     }
-    if ((pathname === '/download' || pathname === '/download/') && req.method === 'GET') {
+    if ((pathname === '/download' || pathname === '/download/') && method === 'GET') {
       const version = await getAppVersion();
       return send(req, res, 200, 'text/html; charset=utf-8', renderDownloadPage(pageSettings, version), pageHeaders);
     }
-    if ((pathname === '/course' || pathname === '/course/') && req.method === 'GET') {
+    if ((pathname === '/course' || pathname === '/course/') && method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderCoursePage(pageSettings, store.getCourses(settings)), pageHeaders);
     }
     // PPT 当前页按需接口：前台不内嵌全部页图，播放翻到哪页才取哪页
-    if (pathname === '/api/course-slide' && req.method === 'GET') {
+    if (pathname === '/api/course-slide' && method === 'GET') {
       const courseId = parsedUrl.searchParams.get('courseId') || '';
       const index = Number(parsedUrl.searchParams.get('index'));
       const courses = store.getCourses(settings);
@@ -753,24 +769,24 @@ const server = http.createServer(async (req, res) => {
         slide: { markup: sl.markup, url: sl.url, start: starts[index], title: sl.title, bullets: sl.bullets }
       });
     }
-    if (pathname.startsWith('/course/') && req.method === 'GET') {
+    if (pathname.startsWith('/course/') && method === 'GET') {
       const courseId = pathname.replace(/^\/course\//, '').replace(/\/$/, '');
       const courses = store.getCourses(settings);
       const course = courses.find(c => c.id === courseId && (c.published !== false || isAuthed(req)));
       if (!course) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('课程不存在'));
-      // 前台详情浏览计数（「链客云光哥 · 创始人 · N 次浏览」）；后台预览不计数
-      const counted = course.published !== false && !isAuthed(req)
+      // 前台详情浏览计数（「链客云光哥 · 创始人 · N 次浏览」）；后台预览与 HEAD 探活不计数
+      const counted = course.published !== false && !isAuthed(req) && !isHead
         ? (store.incrementCourseViews(settings, course.id) || course)
         : course;
       return send(req, res, 200, 'text/html; charset=utf-8', renderCourseDetailPage(pageSettings, counted, courses), pageHeaders);
     }
-    if ((pathname === '/privacy' || pathname === '/privacy/') && req.method === 'GET') {
+    if ((pathname === '/privacy' || pathname === '/privacy/') && method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderPrivacyPage(pageSettings), pageHeaders);
     }
-    if (pathname === '/insights' && req.method === 'GET') {
+    if (pathname === '/insights' && method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderInsightsListPage(pageSettings, articles), pageHeaders);
     }
-    if (pathname.startsWith('/insights/') && req.method === 'GET') {
+    if (pathname.startsWith('/insights/') && method === 'GET') {
       const slug = pathname.replace(/^\/insights\//, '').replace(/\/$/, '');
       const art = articles.find(a => a.slug === slug && (a.status === 'published' || isAuthed(req)));
       if (!art) return send(req, res, 404, 'text/html; charset=utf-8', renderNotFoundPage('文章不存在'));
@@ -794,7 +810,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // 5. Admin Page & Auth APIs
-    if (pathname === '/admin' && req.method === 'GET') {
+    if (pathname === '/admin' && method === 'GET') {
       return send(req, res, 200, 'text/html; charset=utf-8', renderAdminPage(settings));
     }
     if (pathname === '/api/admin/login' && req.method === 'POST') {
@@ -937,6 +953,11 @@ const server = http.createServer(async (req, res) => {
         const safe = { ...settings };
         delete safe.adminPassHash;
         delete safe.adminSalt;
+        // 百度推送 Token 不明文回显：只回已设置状态与尾号，后台留空保存不修改
+        const savedToken = String(safe.baiduPushToken || '');
+        delete safe.baiduPushToken;
+        safe.baiduPushTokenSet = Boolean(savedToken);
+        safe.baiduPushTokenTail = savedToken ? savedToken.slice(-4) : '';
         return sendJson(req, res, 200, safe);
       }
       if (pathname === '/api/admin/settings' && req.method === 'POST') {
@@ -948,8 +969,16 @@ const server = http.createServer(async (req, res) => {
           if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
           baiduSiteVerification = check.value;
         }
+        // 百度推送 Token：未传则保留原值（后台留空不修改），传空串=清除，传值须为 16 位字母数字
+        let baiduPushToken = settings.baiduPushToken || '';
+        if (body.baiduPushToken !== undefined) {
+          const check = store.validateBaiduPushToken(body.baiduPushToken);
+          if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
+          baiduPushToken = check.value;
+        }
         const update = {
           baiduSiteVerification,
+          baiduPushToken,
           companyName: body.companyName || settings.companyName,
           siteTitle: body.siteTitle || settings.siteTitle,
           domain: (body.domain || settings.domain).replace(/^https?:\/\//, '').replace(/\/$/, ''),
@@ -1358,4 +1387,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, SESSIONS, LOGIN_FAILS, ASSET_VERSION };
+module.exports = { server, SESSIONS, LOGIN_FAILS, ASSET_VERSION, resolveBaiduPushToken };
