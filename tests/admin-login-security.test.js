@@ -81,7 +81,7 @@ test('后台登录与预览关键代码渲染正确（doLogin/Markdown 图片/�
   assert.ok(html.includes(String.raw`/^(?:(\d+):)?(\d{1,2}):(\d{2})$/`), 'parseTimeInput mm:ss 正则渲染正确');
   assert.ok(html.includes(String.raw`.split(/\r?\n/)`), '批量时间 split 正则渲染正确');
   // 课程/课件按钮 onclick 的单引号必须转义，否则整段脚本语法错误
-  assert.ok(html.includes(String.raw`onclick="editCourse(\''`), 'editCourse 引号转义正确');
+  assert.ok(html.includes(`onclick="editCourse(coursesCache['+i+'].id)"`), "编辑按钮用行索引读取 ID，不拼接用户输入");
   assert.ok(html.includes(String.raw`onclick="moveSlide(\''`), 'moveSlide 引号转义正确');
 });
 

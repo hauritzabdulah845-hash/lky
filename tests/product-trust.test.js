@@ -38,7 +38,7 @@ test('PR B 署名统一链客云光哥，全站不出现全名', () => {
   assert.strictEqual(scrubFounderName(`${FULL_NAME}（光哥）`), '链客云光哥');
 });
 
-test('PR1 创始人信任条用选定客厅站立照（4:5、宽高防 CLS、后台可覆盖）', () => {
+test('PR1 创始人信任条用选定窗边工作照（4:5、宽高防 CLS、后台可覆盖）', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('src="/public/founder.svg"'));
   assert.ok(h.includes('alt="链客云光哥" width="640" height="800"'));
@@ -47,6 +47,9 @@ test('PR1 创始人信任条用选定客厅站立照（4:5、宽高防 CLS、后
   assert.ok(svg.length < 120 * 1024, `创始人图体积 ${svg.length}`);
   const custom = renderHomePage({ ...settings, founderPhotoUrl: '/custom-founder.jpg' }, []);
   assert.ok(custom.includes('src="/custom-founder.jpg"'));
+  assert.ok(custom.includes("/public/founder-livingroom.webp"));
+  const story = renderHomePage({ ...settings, founderStoryPhotoUrl: "/story.webp" }, []);
+  assert.ok(story.includes("/story.webp") && story.includes("/public/founder.svg"));
 });
 
 test('首页弱化产品、保留创始人信任复盘', () => {

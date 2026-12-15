@@ -30,7 +30,7 @@ test('首页文案调和：保留卖爆主张，后文讲边界而非否定式�
   assert.ok(h.includes('text-wrap:pretty'), '副文案断行优化，避免孤行');
 });
 
-test('首页卡片留白收紧：内容驱动高度、FAQ 双列、知识卡浅色封面、创始人图放大左裁', () => {
+test('首页卡片留白收紧：内容驱动高度、FAQ 双列、知识卡浅色封面、创始人图居中展示', () => {
   const h = renderHomePage(settings, articles);
   assert.ok(h.includes('.method-card { min-height:0;'));
   assert.ok(h.includes('.journey-step { min-height:0;'));
@@ -38,7 +38,7 @@ test('首页卡片留白收紧：内容驱动高度、FAQ 双列、知识卡浅�
   assert.ok(h.includes('.insight-card .article-cover-text { background:linear-gradient(135deg,#EAF2FF'));
   assert.equal((h.match(/article-cover/g) || []).length >= 3, true);
   assert.ok(h.includes('.founder-photo { width:240px; }'));
-  assert.ok(h.includes('object-position:26% 10%'));
+  assert.ok(h.includes('object-position:center top'));
   // 核心转化路径保留
   for (const k of ['添加老师微信', '老师一对一沟通', '自愿邀请进入享脉学习群']) assert.ok(h.includes(k), k);
 });
@@ -67,4 +67,13 @@ test('下载页三端卡密度平衡与二维码样式统一', () => {
   assert.equal((d.match(/class="qr-frame"/g) || []).length, 2, '下载码与微信码同框同尺寸');
   assert.ok(d.includes('手机扫码下载') && d.includes('扫码加光哥微信'));
   assert.ok(!d.includes('dl-qr'), '旧二维码样式移除');
+});
+
+test('首页优先展示有音频的已发布新人课程，不暴露草稿与其他系列',()=>{
+  const course={series:'新人课程',id:'one',audioUrl:'/media/lesson.mp3',title:'课程一',published:true};
+  const html=renderHomePage(settings,articles,[{...course,published:false,title:'未发布测试'}, {...course,series:'进阶',title:'进阶测试'},course]);
+  assert.ok(html.includes('免费听新人第一课') && html.includes('id="lessonAudio"'));
+  assert.ok(html.indexOf('id="newLessons"') < html.indexOf('id="method"'));
+  assert.ok(!html.includes('未发布测试') && !html.includes('进阶测试'));
+  assert.ok(!renderHomePage(settings,articles,[{...course,audioUrl:''}]).includes('id="lessonAudio"'));
 });

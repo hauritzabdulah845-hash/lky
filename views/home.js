@@ -4,12 +4,14 @@ const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { canonicalCategory, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
-function renderHomePage(settings, articles) {
+function renderHomePage(settings, articles, courses = []) {
   const HOME_ARTICLE_SLUGS = ['39-boxes-lesson-private-domain','private-domain-1-0-2-0','four-dimensions-good-business'];
   const allPublished = articles.filter(a => a.status === 'published');
   const preferredArticles = HOME_ARTICLE_SLUGS.map(slug => allPublished.find(a => a.slug === slug)).filter(Boolean);
   const homeArticles = [...preferredArticles, ...allPublished.filter(a => !HOME_ARTICLE_SLUGS.includes(a.slug))].slice(0, 3);
+  const storyPhoto = escapeHtml(settings.founderStoryPhotoUrl || '/public/founder-livingroom.webp');
   const founderPhoto = escapeHtml(settings.founderPhotoUrl || '/public/founder.svg');
+  const player = require('./home-player')(courses, founderPhoto);
   const jsonLd = buildHomeJsonLd(settings, articles);
   const canonical = `${baseUrl(settings)}/`;
   const wx = escapeHtml(settings.wechatId);
@@ -328,7 +330,7 @@ function renderHomePage(settings, articles) {
       border:1px solid #e3ebf5; border-radius:14px; background:#f8fbff; }
     .evidence-person:hover, .evidence-course:hover { border-color:#bfd4f5; background:#fff; }
     .evidence-photo { flex:0 0 auto; width:52px; height:56px; border-radius:10px; overflow:hidden; border:1px solid #e5edf7; }
-    .evidence-photo img { width:100%; height:100%; object-fit:cover; object-position:26% 12%; transform:scale(1.55); transform-origin:30% 16%; }
+    .evidence-photo img { width:100%; height:100%; object-fit:cover; object-position:center 20%; transform:scale(1.45); transform-origin:45% 24%; }
     .evidence-play { flex:0 0 auto; width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
       background:#2563EB; color:#fff; font-size:15px; padding-left:3px; }
     .evidence-text strong { display:block; color:#172b49; font-size:15px; line-height:1.35; }
@@ -346,7 +348,7 @@ function renderHomePage(settings, articles) {
     /* 创始人图：人物在画面左侧，放大占比并向左裁切，减少图库感留白 */
     .founder-card { padding:28px 32px; gap:20px 32px; }
     .founder-photo { width:240px; }
-    .founder-photo img { aspect-ratio:3/4; object-position:26% 10%; transform:scale(1.35); transform-origin:28% 18%; }
+    .founder-photo img { aspect-ratio:3/4; object-position:center top; }
     /* 知识库卡：封面改全浅色品牌视觉，内容驱动高度 */
     .insight-card { padding:16px; }
     .insight-card .article-cover { aspect-ratio:16/8.4; margin-bottom:12px; border-color:#e3ebf5; }
@@ -584,30 +586,91 @@ function renderHomePage(settings, articles) {
       .learning-callout .text-link { width:100%; }
       footer nav a { padding:0 4px; }
     }
+    .examples { margin-top:48px; border-top:1px solid #dce5ef; padding-top:32px; }
+    .examples h3 { font-size:clamp(22px,3vw,30px); color:#14233b; }
+    .examples details { border-bottom:1px solid #dce5ef; }
+    .examples summary { padding:18px 0; cursor:pointer; color:#1d4ed8; font-weight:600; }
+    .examples p { color:#334155; line-height:1.85; margin:0 0 16px; }
+    .examples .sample { background:#f1f6ff; padding:16px 20px; border-radius:12px; }
+    #trust .founder-card { display:grid; grid-template-columns:44% 1fr; gap:0; padding:0; overflow:hidden; border:none; background:white; }
+    #trust .founder-photo { width:100%; height:100%; border:0; border-radius:0; }
+    #trust .founder-photo img { height:100%; aspect-ratio:1; object-position:32% top; mask-image:linear-gradient(to right, black 68%, transparent); }
+    #trust .founder-main { padding:clamp(24px,4vw,60px) 6% clamp(24px,4vw,60px) 2%; }
+    #trust h2 { text-wrap:balance; margin:12px 0 20px; }
+    @media(max-width:760px) {
+      #trust .founder-card { grid-template-columns:100%; }
+      #trust .founder-photo img { height:auto; aspect-ratio:4/3; mask-image:linear-gradient(black 78%,transparent); }
+      #trust .founder-main { padding:8px 20px 28px; }
+    }
+    #lessonCard{background:white;border-radius:24px;box-shadow:0 18px 60px #133d821c;overflow:hidden;border:1px solid #dfebfc;min-width:0;width:100%}
+    .lessonPoster{position:relative;aspect-ratio:16/9;background:#102957;overflow:hidden}
+    #lessonArt{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:center 24%;mask-image:linear-gradient(90deg,transparent,black 42%)}
+    .customArt #lessonArt{width:100%;mask-image:none}.customArt .lessonBrand{display:none}
+    .lessonBrand{position:absolute;left:6%;top:18%;color:white;font-size:13px}
+    .lessonBrand strong{display:block;font-size:clamp(26px,3vw,40px);margin-top:8px}
+    #lessonToggle{position:absolute;left:6%;bottom:12%;border:none;background:white;border-radius:50%;width:54px;height:54px;color:#1d4ed8;font-size:21px;cursor:pointer;box-shadow:0 3px 18px #12264833}
+    .lessonInfo{padding:20px 24px}.lessonInfo small,.lessonLine small{color:#526580;display:block;font-size:13px}
+    #lessonTitle{display:block;color:#14233b;font-weight:700;font-size:19px;margin:5px 0}
+    #lessonAudio{width:100%;height:42px;margin:8px 0}
+    #newLessons .container{max-width:920px} #newLessons p{color:#526580;margin-bottom:20px}
+    .lessonLine{display:flex;align-items:center;gap:20px;border-top:1px solid #dce5f3;padding:20px 0}.lessonLine b{color:#2563eb}.lessonLine a{flex:1;font-weight:600;color:#14233b}.lessonLine small{font-weight:400;margin-top:5px}
+    #lessonMini:not([hidden]){display:flex;align-items:center;gap:12px;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#112b53;color:white;border-radius:18px;width:min(92vw,530px);padding:10px;z-index:80}
+    #lessonMini a{flex:1;color:white;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#lessonMini button{color:white;background:none;border:none;cursor:pointer;font-size:20px;width:44px;height:44px}
+    body:has(#lessonMini:not([hidden])) .mobile-bar,body:has(#qrModal.open) #lessonMini:not([hidden]){display:none}
+    @media(max-width:720px){.hero-clean:has(#lessonCard){padding:20px 0;min-height:0}.hero-clean:has(#lessonCard) .hero-grid{grid-template-columns:100%;gap:16px}.hero-clean:has(#lessonCard) .hero-ctas{display:flex;gap:8px;margin:12px 0}.hero-clean:has(#lessonCard) .hero-ctas .btn{width:auto;padding:12px;font-size:14px;flex:auto}.lessonInfo{padding:14px}.lessonLine{gap:10px}.lessonLine .btn{padding:10px}}
+    .hero-clean .hero-copy { container-type:inline-size }
+    .hero-clean .hero-copy h1 { font-size:clamp(30px,11.9cqw,66px); font-weight:800; line-height:1.18; color:#14233b }
+    .hero-clean .hero-copy h1 .grad {color:#2563eb}
+    .hero-lead span {display:block}
+    #listenNow {min-height:56px;padding-inline:24px;font-size:17px}
+    .hero-clean #listenNow + button {background:transparent;border-color:transparent;color:#445878;box-shadow:none}
+    .hero-clean #listenNow + button:hover {color:#1d4ed8;text-decoration:underline}
+    @media(max-width:720px){
+      .hero-clean .hero-copy h1 {font-size:clamp(28px,9.6vw,42px);margin:8px 0 12px}
+      .hero-clean:has(#lessonCard) .hero-copy {display:contents}
+      .hero-clean:has(#lessonCard) .hero-grid {gap:0}
+      .hero-clean:has(#lessonCard) .eyebrow {justify-self:start;margin:0}
+      .hero-clean:has(#lessonCard) .hero-lead {font-size:16px;line-height:1.55;margin:0 0 14px;text-wrap:pretty}
+      .hero-clean:has(#lessonCard) .hero-lead span {display:none}
+      #lessonCard {grid-row:4;box-sizing:border-box}
+      .hero-clean:has(#lessonCard) .hero-ctas {grid-row:5;flex-wrap:nowrap;align-items:center}
+      .hero-clean:has(#lessonCard) .hero-proofline {grid-row:6;justify-content:center;font-size:12px}
+      #listenNow {min-height:50px;padding-inline:8px;font-size:15px}
+      #listenNow + button {padding-inline:3px;min-width:0}
+      #lessonTitle {font-size:16px;margin:2px 0}
+      #lessonAudio {height:36px;margin:3px 0}
+      .lessonInfo {padding:10px 14px}
+      .lessonInfo .text-link {font-size:13px}
+      #lessonToggle {height:44px;width:44px;bottom:8%}
+      .lessonBrand {top:11%}
+    }
   </style>
   ${settings.customAnalyticsScript || ''}
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  ${renderSiteHeader(settings, { current: 'home', actionHtml: `<button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button>` })}
+  ${renderSiteHeader(settings, { current: 'home', actionHtml: player ? `<a class="btn btn-primary" href="#newLessons">▶ 新人课程</a>` : `<button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button>` })}
 
   <main id="main-content" tabindex="-1">
     <section class="hero hero-clean">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow">一套普通人也能学习的线上经营方法</div>
+          <div class="eyebrow">${player ? "AI + 私域经营实战教学" : "一套普通人也能学习的线上经营方法"}</div>
           <h1>不出门，不开口，<br /><span class="grad">把产品卖爆的方法</span></h1>
-          <p class="hero-lead">让 AI 帮你分析需求、整理内容、提升表达效率，让私域承接客户关系与持续服务——把原本靠个人经验的销售动作，整理成可学习、可练习、可复盘的方法。</p>
+          ${player ? `<p class="hero-lead">不会直播、不懂技术、不擅长销售，也能开始吗？<span>听听光哥的新人第一课，了解 AI 与私域经营的新方法。</span></p>
+          <div class="hero-ctas"><button id="listenNow" class="btn btn-primary" data-track="cta_click" data-track-label="首页免费听课">▶ 免费听新人第一课</button><button class="btn btn-ghost" onclick="openQrModal('免费学习')">添加老师微信</button></div>
+          <div class="hero-proofline">免费学习　·　无需下载　·　随时收听</div>` : `          <p class="hero-lead">用 AI 写朋友圈、介绍产品、跟进客户。老师带你用自己的生意做练习，从第一条文案开始。</p>
           <div class="hero-ctas">
             <button class="btn btn-primary" data-track="cta_click" data-track-label="Hero添加老师微信" onclick="openQrModal('免费学习')">添加老师微信</button>
             <a href="#method" class="btn btn-ghost">先了解这套方法</a>
           </div>
           <div class="hero-proofline">
-            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>自愿加入享脉学习群</span><i></i><span>不需要当场决定</span>
+            <span>免费了解方法</span><i></i><span>老师一对一沟通</span><i></i><span>不需要当场决定</span>
           </div>
+`}
         </div>
-        <div class="hero-visual" aria-label="带你学习的人、新人课程与四步流程">
+        ${player?.card || `        <div class="hero-visual" aria-label="带你学习的人、新人课程与四步流程">
           <div class="hero-evidence">
             <a class="evidence-person" href="/insights/founder-story-ai-private-domain">
               <span class="evidence-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" /></span>
@@ -627,9 +690,11 @@ function renderHomePage(settings, articles) {
           </div>
           <div class="visual-foot"><span>减少重复劳动</span><a href="/insights">实操知识库：先理解方法 →</a></div>
         </div>
+`}
       </div>
     </section>
 
+    ${player?.list || ''}
     <section id="method" class="section-white">
       <div class="container">
         <div class="sec-head centered-head">
@@ -646,6 +711,25 @@ function renderHomePage(settings, articles) {
           <figure class="product-proof method-proof">
             <img src="/public/shots/script-rewrite.svg" alt="智讯云播话术改写界面，展示原文整理与分段改写功能" width="390" height="780" loading="lazy" />
           </figure>
+        </div>
+        <div class="examples">
+          <h3>同一盒蓝莓，三个经营场景</h3>
+          <p>展开看看怎么问 AI。以下为预设示例，发送前请核对商品信息。</p>
+          <details name="shop-example" open>
+            <summary>写朋友圈 · 新货到店</summary>
+            <p>我问：今天新到云南蓝莓，想告诉附近的老顾客，别写得像广告。</p>
+            <p class="sample">AI 示例：今天店里来了云南蓝莓。早上喜欢吃酸奶的朋友，可以加一小把试试。想看看这批果子的大小？我拍张近照发你。</p>
+          </details>
+          <details name="shop-example">
+            <summary>跟进客户 · 问完价格没下单</summary>
+            <p>我问：顾客昨天问过蓝莓价格，怎么补充信息又不催单？</p>
+            <p class="sample">AI 示例：昨天您问的蓝莓，我可以把包装上的净含量和果子大小拍给您，方便您比较。需要的话跟我说一声就好。</p>
+          </details>
+          <details name="shop-example">
+            <summary>直播介绍 · 展示商品</summary>
+            <p>我问：开播时怎么介绍这盒蓝莓，不夸大甜度？</p>
+            <p class="sample">AI 示例：我把镜头拉近，先给大家看看这一盒的果子大小。再翻到背面，看标签上的产地和净含量。喜欢酸甜口还是偏甜口？我现场尝一颗，说说这一颗的口感。</p>
+          </details>
         </div>
       </div>
     </section>
@@ -701,7 +785,7 @@ function renderHomePage(settings, articles) {
 
     <div class="founder-strip section-light" id="trust"><div class="container">
       <div class="founder-card">
-        <div class="founder-photo"><img src="${founderPhoto}" alt="链客云光哥" width="640" height="800" loading="lazy" /></div>
+        <div class="founder-photo"><img src="${storyPhoto}" alt="链客云光哥" width="1040" height="1040" loading="lazy" /></div>
         <div class="founder-main">
           <div class="sec-kicker">带你学习的人</div>
           <h2>链客云光哥：20年实体经营后，把教训做成方法</h2>
@@ -859,15 +943,23 @@ function renderHomePage(settings, articles) {
       sync();
     })();
 
-    function copyWechat() {
+    async function copyWechat() {
       track('copy_wechat', WECHAT_ID);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(WECHAT_ID).then(() => showToast('已复制微信号：' + WECHAT_ID + '，快去微信粘贴添加吧'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = WECHAT_ID; document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); document.body.removeChild(ta);
-        showToast('已复制微信号：' + WECHAT_ID);
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(WECHAT_ID);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = WECHAT_ID;
+          document.body.appendChild(ta);
+          try {
+            ta.select();
+            if (!document.execCommand('copy')) throw new Error('copy denied');
+          } finally { ta.remove(); }
+        }
+        showToast('已复制微信号：' + WECHAT_ID + '，请打开微信添加好友');
+      } catch {
+        showToast('复制失败，请手动搜索微信号：' + WECHAT_ID);
       }
     }
 

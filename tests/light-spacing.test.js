@@ -10,10 +10,10 @@ test('浅色段留白收紧：创始人与方法论同口径，不再上下各 1
   assert.ok(h.includes('.section-light .sec-head { margin-bottom:28px; }'));
 });
 
-test('创始人卡片放大：照片 240px 向左裁切减留白，小屏收回', () => {
+test('创始人卡片放大：照片 240px 居中保留办公场景，小屏收回', () => {
   const h = renderHomePage(settings, []);
   assert.ok(h.includes('.founder-photo { width:240px; }'));
-  assert.ok(h.includes('object-position:26% 10%'));
+  assert.ok(h.includes('object-position:center top'));
   assert.ok(h.includes('font-size:clamp(28px,3.4vw,34px)'));
   assert.ok(h.includes('.founder-photo { width:168px; }'));
 });

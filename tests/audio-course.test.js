@@ -143,8 +143,8 @@ test('首页、后台、sitemap、llms 均有新人课程入口', () => {
   assert.ok(admin.includes('id="tab-courses"'));
   assert.ok(admin.includes('id="audioFile"') && admin.includes('uploadCourseAudio'));
   assert.ok(admin.includes('id="coverFile"') && admin.includes('uploadCourseCover'));
-  assert.ok(admin.includes('id="slidesFile"') && admin.includes('multiple'), '课件图可多选批量上传');
-  assert.ok(admin.includes('id="coursewareFile"') && admin.includes('uploadCourseware'));
+  assert.ok(admin.includes('id="materials"') && admin.includes('multiple'), '课件图可多选批量上传');
+  assert.ok(admin.includes('id="materials"') && admin.includes('uploadCourseware'));
   assert.ok(admin.includes('averageDistribute'), '平均分配时间点');
   assert.ok(admin.includes('applyBatchTimes'), '批量粘贴时间列表');
   assert.ok(admin.includes('/api/admin/courses'));
@@ -383,6 +383,17 @@ test('集成：课程库增删改、上传绑定、同步时间点、上下架�
     assert.ok(!fs.existsSync(audioFile), '旧音频文件已清理');
     assert.ok(fs.existsSync(path.join(dir, 'uploads', path.basename(newAudio.url))));
 
+    const reorder = (original, ids) => fetch(base + '/api/admin/courses/reorder', {
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ original, ids })
+    });
+    const beforeOrder = (await (await fetch(base + '/api/admin/courses', { headers: jsonHeaders })).json()).map(c => c.id);
+    const reversed = beforeOrder.slice().reverse();
+    assert.equal((await reorder(beforeOrder, beforeOrder.map(() => created.id))).status, 400);
+    const reordered = await (await reorder(beforeOrder, reversed)).json();
+    assert.deepEqual(reordered.courses.map(c => c.id), reversed);
+    assert.equal((await reorder(beforeOrder, reversed)).status, 409);
+    assert.equal((await reorder(reversed, beforeOrder)).status, 200);
+
     // 排序上移 + 下架后前台消失、详情 404
     res = await fetch(base + '/api/admin/courses/move', {
       method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id: created.id, direction: 'up' })
@@ -428,6 +439,20 @@ test('集成：课程库增删改、上传绑定、同步时间点、上下架�
     courses = await res.json();
     assert.equal(courses.length, 1);
     assert.equal(courses[0].id, 'course-xinren-diyi-ke');
+    const draft = (await (await fetch(base+'/api/admin/courses', {
+      method:'POST',headers:jsonHeaders,body:JSON.stringify({title:'HTML 试听',duration:'0:15',published:false})
+    })).json()).course;
+    const deck = starts => fetch(base+'/api/admin/courses/html-deck', {
+      method:'POST',headers:jsonHeaders,body:JSON.stringify({courseId:draft.id,
+        pages:starts.map((start,i)=>({markup:`<section>画面${i}</section>`,title:'标题'+i,bullets:['要点'],start}))})
+    });
+    assert.equal((await deck([0,5,4])).status,400);
+    for (const starts of [[null,null,null],[0,4,9]]) {
+      assert.equal((await deck(starts)).status,200);
+      const list = await (await fetch(base+'/api/admin/courses',{headers:jsonHeaders})).json();
+      assert.equal(list.find(c=>c.id===draft.id).slides[1].markup,"<section>画面1</section>");
+      assert.deepEqual(list.find(c=>c.id===draft.id).slides.map(sl=>sl.start),starts[0]===null?[0,5,10]:starts);
+    }
   } finally {
     child.kill('SIGTERM');
     fs.rmSync(dir, { recursive: true, force: true });
