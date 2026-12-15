@@ -3,7 +3,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { baseUrl, KEYWORDS, safeJsonLd, BRAND } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
 
 // points 为图外大字标注：截图内小字在卡片尺寸下不可读，关键信息在这里说清。
 // crop 决定取景：话术改写/弹幕两张素材上半部是弹窗模糊背景，取景下移避开，避免打码感。
@@ -119,6 +119,7 @@ function renderDownloadPage(settings, version) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  ${baiduSiteVerificationMeta(settings)}
   <title>智讯云播下载 — 安卓 APP · 联系光哥免费试用 | ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="下载智讯云播安卓 APP：话术按排期播报、录制 10–15 秒申请克隆音色、弹幕辅助回复、话术改写。联系链客云光哥开通 14 天免费试用（2 小时直播、3 万字、50 算力）。iPhone 可用网页版。" />
   <meta name="keywords" content="智讯云播下载,智讯云播APP,AI助播,声音克隆,${KEYWORDS}" />

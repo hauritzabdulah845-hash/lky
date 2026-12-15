@@ -16,6 +16,14 @@ function clean(value) {
   return String(value || '').trim();
 }
 
+// 百度搜索资源平台 HTML 标签验证：后台填了验证码才输出 meta，留空不输出。
+// 渲染层再做一次字符集校验 + 转义，双保险防注入（保存时 store 已校验）。
+function baiduSiteVerificationMeta(settings) {
+  const code = clean(settings && settings.baiduSiteVerification);
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(code)) return '';
+  return `<meta name="baidu-site-verification" content="${escapeHtml(code)}" />`;
+}
+
 function navHref(item, current) {
   if (item.href) return item.href;
   return current === 'home' ? item.anchor : `/${item.anchor}`;
@@ -199,6 +207,7 @@ function renderPrivacyPage(settings) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${baiduSiteVerificationMeta(settings)}
   <title>隐私政策 — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="${escapeHtml(settings.companyName)}隐私政策：说明本站浏览统计、微信联系、安卓包下载与后台登录的实际处理方式。" />
   <link rel="canonical" href="${baseUrl(settings)}/privacy" />
@@ -252,4 +261,4 @@ function renderPrivacyPage(settings) {
 </html>`;
 }
 
-module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, memberPhoneHtml, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };
+module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };

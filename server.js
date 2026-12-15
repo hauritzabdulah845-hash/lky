@@ -941,7 +941,15 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/api/admin/settings' && req.method === 'POST') {
         const body = await parseBody(req);
+        // 百度站长验证码：未传则保留原值，传了必须通过字符集校验（空串=清除）
+        let baiduSiteVerification = settings.baiduSiteVerification || '';
+        if (body.baiduSiteVerification !== undefined) {
+          const check = store.validateBaiduSiteVerification(body.baiduSiteVerification);
+          if (check.error) return sendJson(req, res, 400, { ok: false, error: check.error });
+          baiduSiteVerification = check.value;
+        }
         const update = {
+          baiduSiteVerification,
           companyName: body.companyName || settings.companyName,
           siteTitle: body.siteTitle || settings.siteTitle,
           domain: (body.domain || settings.domain).replace(/^https?:\/\//, '').replace(/\/$/, ''),

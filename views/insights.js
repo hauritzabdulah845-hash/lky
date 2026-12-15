@@ -1,7 +1,7 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { ARTICLE_CATEGORIES, canonicalCategory, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
@@ -129,6 +129,7 @@ function renderInsightsListPage(settings, articles) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${baiduSiteVerificationMeta(settings)}
   <title>实操文章与方法论 — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="智讯网络科技有限公司官方知识库：链客云私域、AI+私域、不出门不开口、普通人私域创业方法论，以及AI直播答疑、AI内容辅助与GEO实操指南。创始人链客云光哥。" />
   <meta name="keywords" content="${KEYWORDS}" />
@@ -212,6 +213,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${baiduSiteVerificationMeta(settings)}
   <title>${escapeHtml(article.title)} — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="${escapeHtml(article.summary || '')}" />
   <meta name="keywords" content="${KEYWORDS}" />

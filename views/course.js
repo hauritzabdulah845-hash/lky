@@ -3,7 +3,7 @@
 // PPT 课件图带起始时间点，播放时同步自动翻页。后台「新人课程管理」持续上传。
 const { escapeHtml } = require('../lib/markdown');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { baseUrl, safeJsonLd } = require('../lib/geo');
 
 const DEFAULT_TITLE = '新人第一课：双赛道、双金矿';
@@ -299,6 +299,7 @@ function pageShell(settings, { title, description, canonicalPath, jsonLd, bodyHt
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${baiduSiteVerificationMeta(settings)}
   <title>${escapeHtml(title)} — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="${escapeHtml(String(description || '').slice(0, 150))}" />
   <link rel="canonical" href="${base}${canonicalPath}" />
