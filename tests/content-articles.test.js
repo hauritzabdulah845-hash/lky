@@ -116,6 +116,33 @@ test('每日排期：到点才上线、每天一篇、内链不指向未发布�
   });
 });
 
+test('提前放出的排期文章：自动收回、到点再上线，编辑过和删除过的不动', () => {
+  const at = iso => Date.parse(iso);
+  const articlesPath = path.join(tmpData, 'articles.json');
+  const statePath = path.join(tmpData, 'seed-state.json');
+  const [first, edited, deleted, ...rest] = CONTENT_ARTICLES.slice(EXPECTED_SLUGS.indexOf('haojiu-meilianxi-zenme-kaikou'));
+  const mine = { id: 'mine', slug: 'my-post', title: '我的文章', category: 'x', summary: 's', content: 'c', faqs: [], status: 'published' };
+  // 模拟旧版 store.js 一次放出全部；其中一篇后台改过，一篇后台已删除
+  const released = CONTENT_ARTICLES.filter(a => a !== deleted)
+    .map(a => a === edited ? { ...a, title: '站长改过', updatedAt: '2026-12-23T10:00:00.000Z' } : a);
+  fs.writeFileSync(articlesPath, JSON.stringify([mine, ...released]));
+  fs.writeFileSync(statePath, JSON.stringify({ appliedSeedSlugs: CONTENT_ARTICLES.map(a => a.slug), claimsAlignmentVersion: 1 }));
+  const slugs = iso => store.getArticles(at(iso)).map(a => a.slug);
+
+  const today = slugs('2026-12-23T12:00:00.000Z');
+  for (const a of [first, ...rest]) assert.ok(!today.includes(a.slug), `${a.slug} 应收回`);
+  assert.ok(today.includes('my-post') && today.includes('weixin-biaoqian-zenme-da'), '已到时间和站长自己的文章不动');
+  assert.ok(today.includes(edited.slug), '后台编辑过的保留');
+  assert.strictEqual(JSON.parse(fs.readFileSync(statePath, 'utf8')).claimsAlignmentVersion, 1, '其他状态不丢');
+
+  assert.deepStrictEqual(slugs('2026-12-24T00:00:00.000Z'), [...today, first.slug], '到点重新上线一篇');
+  const end = slugs('2026-12-31T00:00:00.000Z');
+  assert.ok(rest.every(a => end.includes(a.slug)), '最终全部上线');
+  assert.ok(!end.includes(deleted.slug), '后台删除的不复活');
+  assert.strictEqual(new Set(end).size, end.length, '没有重复');
+  assert.strictEqual(store.getArticles(at('2026-12-31T00:00:00.000Z')).find(a => a.slug === edited.slug).title, '站长改过');
+});
+
 test('GEO 同步：llms.txt 与 sitemap 含新文章', () => {
   const settings = { domain: 'lky.example.cn', protocol: 'https', companyName: '智讯网络科技有限公司', siteTitle: '链客云', founderName: '链客云光哥', wechatId: 'LKYSYS001', wechatName: '链客云光哥', communityApp: '社群', afternoonClass: 'a', eveningClass: 'b' };
   const llms = geo.generateLlmsTxt(settings, CONTENT_ARTICLES);
