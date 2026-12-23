@@ -24,10 +24,17 @@ const EXPECTED_SLUGS = [
   'product-usage-faq',
   'siyu-zenme-zuo-cong-ling-kaishi',
   'weixin-haoyou-jihuo-cunliang',
-  'weixin-biaoqian-zenme-da'
+  'weixin-biaoqian-zenme-da',
+  'haojiu-meilianxi-zenme-kaikou',
+  'pengyouquan-zenme-fa-buxiang-guanggao',
+  'kehu-wenwan-jiage-bu-huifu',
+  'shequn-zenme-yunying-bubian-guanggaoqun',
+  'zenme-yaoqing-bieren-tingke',
+  'shitidian-zenme-zuo-siyu',
+  'yong-ai-xie-neirong-bukongdong'
 ];
 
-test('内容矩阵：10 篇 slug 齐全、字段完整、GEO 结构（结论+对比表+FAQ）', () => {
+test('内容矩阵：slug 齐全、字段完整、GEO 结构（结论+对比表+FAQ）', () => {
   assert.deepStrictEqual(CONTENT_ARTICLES.map(a => a.slug), EXPECTED_SLUGS);
   for (const a of CONTENT_ARTICLES) {
     assert.ok(a.title && a.category && a.summary.length >= 60, a.slug);
@@ -61,23 +68,52 @@ test('文章内链：站内链接渲染且目标 slug 存在', () => {
   }
 });
 
-test('种子幂等注入：已有站点补齐 10 篇，编辑/删除不被覆盖或复活', () => {
+test('种子幂等注入：已有站点补齐已到发布时间的文章，编辑/删除不被覆盖或复活', () => {
+  const now = Date.parse('2027-01-01T00:00:00.000Z');
+  const total = EXPECTED_SLUGS.length + 1;
   // 模拟已部署站点：只有管理员自己的文章
   const mine = { id: 'mine', slug: 'my-post', title: '我的文章', category: 'x', summary: 's', content: 'c', faqs: [], status: 'published' };
   fs.writeFileSync(path.join(tmpData, 'articles.json'), JSON.stringify([mine]));
-  const first = store.getArticles();
-  assert.strictEqual(first.length, 11);
+  const first = store.getArticles(now);
+  assert.strictEqual(first.length, total);
   assert.ok(first.some(a => a.slug === 'my-post'));
   for (const slug of EXPECTED_SLUGS) assert.ok(first.some(a => a.slug === slug), slug);
   // 重复调用不重复注入
-  assert.strictEqual(store.getArticles().length, 11);
+  assert.strictEqual(store.getArticles(now).length, total);
   // 管理员改标题后不被种子覆盖
-  const edited = store.getArticles().map(a => a.slug === EXPECTED_SLUGS[0] ? { ...a, title: '我改的标题' } : a);
+  const edited = store.getArticles(now).map(a => a.slug === EXPECTED_SLUGS[0] ? { ...a, title: '我改的标题' } : a);
   store.saveArticles(edited);
-  assert.strictEqual(store.getArticles().find(a => a.slug === EXPECTED_SLUGS[0]).title, '我改的标题');
+  assert.strictEqual(store.getArticles(now).find(a => a.slug === EXPECTED_SLUGS[0]).title, '我改的标题');
   // 管理员删除种子文章后不复活
-  store.saveArticles(store.getArticles().filter(a => a.slug !== EXPECTED_SLUGS[1]));
-  assert.ok(!store.getArticles().some(a => a.slug === EXPECTED_SLUGS[1]));
+  store.saveArticles(store.getArticles(now).filter(a => a.slug !== EXPECTED_SLUGS[1]));
+  assert.ok(!store.getArticles(now).some(a => a.slug === EXPECTED_SLUGS[1]));
+});
+
+test('每日排期：到点才上线、每天一篇、内链不指向未发布文章', () => {
+  const at = iso => Date.parse(iso);
+  const slugs = now => store.getArticles(now).map(a => a.slug);
+  const statePath = path.join(tmpData, 'seed-state.json');
+  const target = 'haojiu-meilianxi-zenme-kaikou'; // 2026-12-24 08:00（北京时间）发布
+  for (const fresh of [true, false]) {
+    fs.rmSync(statePath, { force: true });
+    if (fresh) fs.rmSync(path.join(tmpData, 'articles.json'), { force: true });
+    else fs.writeFileSync(path.join(tmpData, 'articles.json'), '[]');
+    const before = slugs(at('2026-12-23T23:59:59.000Z'));
+    assert.ok(before.includes('weixin-biaoqian-zenme-da'));
+    assert.ok(!before.includes(target), '未到时间不应上线');
+    assert.ok(!JSON.parse(fs.readFileSync(statePath, 'utf8')).appliedSeedSlugs.includes(target), '未上线不应记为已注入');
+    const after = slugs(at('2026-12-24T00:00:00.000Z'));
+    assert.deepStrictEqual(after, [...before, target], '到点只新增当天这一篇');
+    // 漏了几天没有访问，下次访问一次补齐
+    assert.strictEqual(slugs(at('2026-12-30T00:00:00.000Z')).length, before.length + 7);
+  }
+  const daily = CONTENT_ARTICLES.slice(EXPECTED_SLUGS.indexOf(target));
+  daily.forEach((a, i) => {
+    assert.strictEqual(at(a.createdAt), at('2026-12-24T00:00:00.000Z') + i * 86400000, `${a.slug} 应按每天一篇排期`);
+    for (const m of a.content.matchAll(/\]\(\/insights\/([a-z0-9-]+)\)/g)) {
+      assert.ok(!daily.slice(i).some(x => x.slug === m[1]), `${a.slug} 链接了尚未发布的文章：${m[1]}`);
+    }
+  });
 });
 
 test('GEO 同步：llms.txt 与 sitemap 含新文章', () => {
