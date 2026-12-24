@@ -14,6 +14,9 @@ const geo = require('../lib/geo');
 const { renderMarkdown } = require('../lib/markdown');
 const { CONTENT_ARTICLES } = require('../lib/content-articles');
 
+// 全部排期文章都已上线的时间点；随排期自动后移，新增文章不用改
+const ALL_LIVE = Math.max(...CONTENT_ARTICLES.map(a => Date.parse(a.createdAt)));
+
 const EXPECTED_SLUGS = [
   'founder-story-ai-private-domain',
   '39-boxes-lesson-private-domain',
@@ -31,7 +34,21 @@ const EXPECTED_SLUGS = [
   'shequn-zenme-yunying-bubian-guanggaoqun',
   'zenme-yaoqing-bieren-tingke',
   'shitidian-zenme-zuo-siyu',
-  'yong-ai-xie-neirong-bukongdong'
+  'yong-ai-xie-neirong-bukongdong',
+  'nianzhong-huifang-lao-kehu',
+  'xinnian-zhufu-zenme-fa',
+  'siyu-jihua-zenme-ding',
+  'siyu-he-gongyu-de-qubie',
+  'jia-weixin-haoyou-yanzhengyu-zenme-xie',
+  'xin-jia-kehu-bu-shuohua',
+  'kehu-bu-manyi-zenme-chuli',
+  'lao-kehu-zhuanjieshao-zenme-zuo',
+  'weixin-zidai-gongneng-guanli-kehu',
+  'yong-ai-zhengli-kehu-changjian-wenti',
+  'xinshou-zhibo-zhunbei-qingdan',
+  'shangbanzu-zuo-siyu-shijian-anpai',
+  'chuangye-xiangmu-kaopu-panduan',
+  'neixiang-neng-zuo-siyu-ma'
 ];
 
 test('内容矩阵：slug 齐全、字段完整、GEO 结构（结论+对比表+FAQ）', () => {
@@ -69,7 +86,7 @@ test('文章内链：站内链接渲染且目标 slug 存在', () => {
 });
 
 test('种子幂等注入：已有站点补齐已到发布时间的文章，编辑/删除不被覆盖或复活', () => {
-  const now = Date.parse('2027-01-01T00:00:00.000Z');
+  const now = ALL_LIVE;
   const total = EXPECTED_SLUGS.length + 1;
   // 模拟已部署站点：只有管理员自己的文章
   const mine = { id: 'mine', slug: 'my-post', title: '我的文章', category: 'x', summary: 's', content: 'c', faqs: [], status: 'published' };
@@ -136,11 +153,11 @@ test('提前放出的排期文章：自动收回、到点再上线，编辑过�
   assert.strictEqual(JSON.parse(fs.readFileSync(statePath, 'utf8')).claimsAlignmentVersion, 1, '其他状态不丢');
 
   assert.deepStrictEqual(slugs('2026-12-24T00:00:00.000Z'), [...today, first.slug], '到点重新上线一篇');
-  const end = slugs('2026-12-31T00:00:00.000Z');
+  const end = slugs(new Date(ALL_LIVE).toISOString());
   assert.ok(rest.every(a => end.includes(a.slug)), '最终全部上线');
   assert.ok(!end.includes(deleted.slug), '后台删除的不复活');
   assert.strictEqual(new Set(end).size, end.length, '没有重复');
-  assert.strictEqual(store.getArticles(at('2026-12-31T00:00:00.000Z')).find(a => a.slug === edited.slug).title, '站长改过');
+  assert.strictEqual(store.getArticles(ALL_LIVE).find(a => a.slug === edited.slug).title, '站长改过');
 });
 
 test('GEO 同步：llms.txt 与 sitemap 含新文章', () => {

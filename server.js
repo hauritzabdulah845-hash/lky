@@ -17,6 +17,7 @@ const { renderCoursePage, renderCourseDetailPage, safeAudioUrl, safeMediaUrl, pa
 const { getAppVersion } = require('./lib/app-version');
 const { renderNotFoundPage } = require('./views/design');
 const baiduSubmit = require('./lib/baidu-submit');
+const baiduAutoPush = require('./lib/baidu-auto-push');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -654,11 +655,10 @@ function notifyBaidu(settings, paths) {
   const token = resolveBaiduPushToken(settings);
   if (!token) return;
   const base = geo.baseUrl(settings);
-  const host = new URL(base).host;
   const urls = [...new Set((Array.isArray(paths) ? paths : [])
     .filter(p => typeof p === 'string' && p.trim())
     .map(p => `${base}/${p.replace(/^\/+/, '')}`))];
-  if (urls.length) void baiduSubmit.submitUrls({ site: host, token, urls, logger: console });
+  if (urls.length) void baiduSubmit.submitUrls({ site: geo.baiduSite(base), token, urls, logger: console });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -968,6 +968,7 @@ const server = http.createServer(async (req, res) => {
         delete safe.baiduPushToken;
         safe.baiduPushTokenSet = Boolean(savedToken);
         safe.baiduPushTokenTail = savedToken ? savedToken.slice(-4) : '';
+        safe.baiduLastPush = baiduAutoPush.lastPush();
         return sendJson(req, res, 200, safe);
       }
       if (pathname === '/api/admin/settings' && req.method === 'POST') {
@@ -1408,6 +1409,13 @@ if (require.main === module) {
   // 退出前把防抖中的埋点刷盘，避免丢最近 2 秒数据
   for (const sig of ['SIGTERM', 'SIGINT']) {
     process.on(sig, () => { try { store.flushAnalytics(); } catch {} process.exit(0); });
+  }
+  // 排期文章到点后自动上线并推送百度；BAIDU_AUTO_PUSH=off 可关闭（更新脚本试运行时使用）
+  if (process.env.BAIDU_AUTO_PUSH !== 'off') {
+    const tick = () => baiduAutoPush.pushDueArticle({ token: resolveBaiduPushToken(store.getSettings()) })
+      .catch(err => console.warn('[baidu-auto-push]', err && err.message));
+    setTimeout(tick, 60 * 1000).unref();
+    setInterval(tick, 5 * 60 * 1000).unref();
   }
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`✅ 智讯网络科技｜链客云 GEO 官网与后台已启动: http://0.0.0.0:${PORT}`);

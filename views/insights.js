@@ -2,7 +2,7 @@ const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
-const { ARTICLE_CATEGORIES, canonicalCategory, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
+const { ARTICLE_CATEGORIES, canonicalCategory, newestFirst, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
   body {
@@ -100,7 +100,7 @@ function truncateSummary(text, max = 90) {
 }
 
 function renderInsightsListPage(settings, articles) {
-  const published = articles.filter(a => a.status === 'published');
+  const published = newestFirst(articles.filter(a => a.status === 'published'));
   const counts = {};
   for (const a of published) {
     const c = canonicalCategory(a);
@@ -173,10 +173,11 @@ function renderArticleDetailPage(settings, article, articles = []) {
   const canonical = `${baseUrl(settings)}/insights/${encodeURIComponent(article.slug)}`;
   const bodyHtml = renderMarkdown(article.content);
   const toc = extractToc(article.content);
-  const published = (articles || []).filter(a => a.status === 'published');
+  const published = newestFirst((articles || []).filter(a => a.status === 'published'));
   const idx = published.findIndex(a => a.slug === article.slug);
-  const prev = idx > 0 ? published[idx - 1] : null;
-  const next = idx >= 0 && idx < published.length - 1 ? published[idx + 1] : null;
+  // 按发布时间：上一篇更早，下一篇更新
+  const prev = idx >= 0 && idx < published.length - 1 ? published[idx + 1] : null;
+  const next = idx > 0 ? published[idx - 1] : null;
   const tocHtml = toc.length ? `<details class="toc" open><summary>本文目录</summary><nav aria-label="文章目录">${toc.map(t =>
     `<a class="lv${t.level}" href="#${encodeURIComponent(t.id)}">${escapeHtml(t.text)}</a>`).join('')}</nav></details>
   <script>if(innerWidth<=900){var d=document.querySelector('.toc');if(d)d.removeAttribute('open')}</script>` : '';

@@ -555,8 +555,9 @@ function renderAdminPage(settings) {
               <label>网站主抬头</label><input id="setTitle" class="input" />
               <label>绑定二级域名（不含 https://）</label><input id="setDomain" class="input" placeholder="lky.zhixunsys.cn" />
               <label>百度站长验证码（选填；百度搜索资源平台 HTML 标签验证的 content 值，填后全站页面 head 自动输出验证标签，留空不输出）</label><input id="setBaiduSiteVerification" class="input" placeholder="如 codeva-xxxxxxxx" />
-              <label>百度推送 Token（选填；百度搜索资源平台「普通收录-API 推送」的 16 位 Token，填后发文自动推送百度；只存服务器、不明文回显）</label><input id="setBaiduPushToken" class="input" type="password" autocomplete="off" placeholder="16 位字母或数字，留空不推送" />
+              <label>百度推送 Token（选填；百度搜索资源平台「普通收录-API 推送」的 16 位 Token，填后发文和每日排期文章都会自动推送百度；只存服务器、不明文回显）</label><input id="setBaiduPushToken" class="input" type="password" autocomplete="off" placeholder="16 位字母或数字，留空不推送" />
               <p class="hint" id="baiduPushTokenState">未设置（也可在服务器环境变量 BAIDU_PUSH_TOKEN 中配置，后台填写优先）</p>
+              <p class="hint" id="baiduLastPush"></p>
               <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="clearBaiduPushToken" type="checkbox" /> 清除已保存的百度推送 Token（保存后生效）</label>
               <label>百度验证文件名（选填；百度搜索资源平台「文件验证」下载文件的文件名，须与下一栏成对填写，保存后根目录自动提供该文件）</label><input id="setBaiduVerifyFileName" class="input" placeholder="如 baidu_verify_codeva-xxxxxxxx.html" />
               <label>百度验证文件内容（选填；打开百度下载的验证文件，复制文件里的那串字符填到这里；与上一栏同时留空则关闭文件验证）</label><input id="setBaiduVerifyFileContent" class="input" placeholder="如 codeva-xxxxxxxx" />
@@ -1126,6 +1127,9 @@ function renderAdminPage(settings) {
       // 百度推送 Token 不明文回显：只显示已设置状态与尾号，输入框留空保存不修改
       document.getElementById('setBaiduPushToken').value = '';
       document.getElementById('clearBaiduPushToken').checked = false;
+      document.getElementById('baiduLastPush').textContent = s.baiduLastPush
+        ? '最近一次自动推送：' + new Date(s.baiduLastPush.at).toLocaleString('zh-CN') + '，' + (s.baiduLastPush.ok ? '成功' : '没有成功（' + s.baiduLastPush.message + '），稍后会自动重试') + '，《' + s.baiduLastPush.title + '》'
+        : '每日排期文章还没有自动推送过；填好 Token 后，最近一天内上线的文章会在几分钟内推送';
       document.getElementById('baiduPushTokenState').textContent = s.baiduPushTokenSet
         ? '已设置（尾号 ' + (s.baiduPushTokenTail || '****') + '）；留空保存不修改，填新值则替换'
         : '未设置（也可在服务器环境变量 BAIDU_PUSH_TOKEN 中配置，后台填写优先）';
