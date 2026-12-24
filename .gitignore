@@ -7,3 +7,4 @@ data/uploads/
 node_modules/
 data/members.json
 public/uploads/member-*-qr.*
+data/baidu-auto-push.json

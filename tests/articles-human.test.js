@@ -34,3 +34,15 @@ test('移动端目录可折叠不挡正文', () => {
   assert.ok(html.includes('<details class="toc"'));
   assert.ok(html.includes('本文目录'));
 });
+
+test('新文章有入口：列表最新在前，接着读先推同类最新，上一篇更早、下一篇更新', () => {
+  const dated = ['old', 'mid', 'new', 'newest'].map((slug, i) => ({ ...mk(slug, '方法论'), createdAt: `2026-12-0${i + 1}T00:00:00.000Z` }));
+  const list = renderInsightsListPage(settings, dated);
+  const order = [...list.matchAll(/data-track-label="([a-z]+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(order, ['newest', 'new', 'mid', 'old']);
+  const html = renderArticleDetailPage(settings, dated[1], dated);
+  const nav = html.slice(html.indexOf('class="prev-next"'));
+  assert.ok(nav.indexOf('/insights/old') < nav.indexOf('/insights/new'));
+  const related = html.slice(html.indexOf('接着读</h2>'));
+  assert.deepStrictEqual([...related.matchAll(/data-track-label="([a-z]+)"/g)].map(m => m[1]).slice(0, 3), ['newest', 'new', 'old']);
+});

@@ -42,7 +42,7 @@ function renderHomePage(settings, articles, courses = []) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   ${baiduSiteVerificationMeta(settings)}
-  <title>链客云｜不出门、不硬推销的线上经营方法</title>
+  <title>链客云私域｜不出门、不硬推销的私域经营方法</title>
   <meta name="description" content="链客云分享可学习、可实践的线上客户经营方法，帮助普通人理解客户连接、内容表达、社群学习与持续服务。" />
   <meta name="keywords" content="${KEYWORDS}" />
   <link rel="canonical" href="${canonical}" />
