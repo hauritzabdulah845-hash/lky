@@ -109,7 +109,6 @@ const BASE_CSS = `
   .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
   .brand-word { font-size: 17px; font-weight: 800; letter-spacing: .08em; color: var(--text); }
   .brand-sub { font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--muted); }
-  .footer-brand { display: inline-flex; align-items: center; gap: 10px; }
   @media (max-width: 560px) { .brand-sub { display: none; } .brand-mark { width: 32px; height: 32px; } }
 
   .nav-links { display:flex; align-items:center; gap:20px; font-size:15px; color:var(--text-3); }
@@ -125,12 +124,31 @@ const BASE_CSS = `
   .mobile-nav a:last-child { border-bottom:0; }
   .mobile-nav a[aria-current="page"] { color:var(--eyebrow); font-weight:700; background:var(--brand-soft); }
   .mobile-nav a.mobile-nav-cta { color:var(--eyebrow); font-weight:800; }
-  footer { border-top:1px solid #E2E8F0; padding:28px 0; margin-top:32px; font-size:14px; color:var(--muted); background:#FFFFFF; }
-  .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
-  .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
-  .footer-company a, footer nav a:hover { color:var(--cyan); }
-  footer nav a { display:inline-flex; align-items:center; min-height:44px; }
-  .disclaimer { font-size:13px; line-height:1.7; margin-bottom:14px; }
+  /* 页脚：品牌 / 栏目 / 联系方式三块，说明与备案在最下面；全站只在这里定义 */
+  .site-footer { border-top:1px solid #E2E8F0; padding:36px 0 28px; margin-top:32px; font-size:14px; color:var(--muted); background:#FFFFFF; }
+  .footer-main { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.3fr); gap:28px 40px; }
+  .footer-brand { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .site-footer .brand-sub { display:block; }
+  .footer-title { font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px; }
+  .footer-links { display:grid; grid-template-columns:repeat(3,max-content); column-gap:28px; }
+  .footer-links a { display:inline-flex; align-items:center; min-height:44px; }
+  .footer-contact ul { list-style:none; }
+  .footer-contact li { padding:6px 0; overflow-wrap:anywhere; }
+  .footer-contact a { color:var(--cyan); }
+  .footer-links a:hover, .footer-legal a:hover { color:var(--cyan); }
+  .footer-links a[aria-current="page"] { color:var(--brand); font-weight:700; }
+  .footer-bottom { border-top:1px solid #E2E8F0; margin-top:24px; padding-top:18px; font-size:13px; line-height:1.7; }
+  .footer-legal { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; margin-top:10px; }
+  .footer-legal a { display:inline-flex; align-items:center; min-height:44px; }
+  @media (max-width: 900px) {
+    .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .footer-about { grid-column:1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .site-footer { padding-top:28px; }
+    .footer-main { grid-template-columns:minmax(0,1fr); gap:22px; }
+    .footer-links { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:8px; }
+  }
   @media (max-width:900px){ .nav-links{display:none;} .menu-btn{display:inline-flex;} }
   @media (max-width:560px){ .nav-actions .btn{padding:9px 12px;font-size:14px;} }
   @media (max-width:380px){

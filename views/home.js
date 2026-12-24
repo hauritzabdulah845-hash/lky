@@ -98,7 +98,6 @@ function renderHomePage(settings, articles, courses = []) {
     .journey-step .text-link { align-self: flex-start; margin-top: 14px; }
     .text-link { background:none; border:0; padding:10px 2px; min-height:44px; display:inline-flex; align-items:center; font:inherit; font-weight:600; color:var(--cyan); cursor:pointer; text-align:left; }
     .text-link:hover { text-decoration:underline; }
-    .disclaimer { max-width:860px; margin:0 auto 18px; color:var(--muted); font-size:13px; line-height:1.7; text-align:center; }
 
     /* Section */
     section { padding: clamp(64px, 9vw, 110px) 0; }
@@ -151,8 +150,6 @@ function renderHomePage(settings, articles, courses = []) {
     }
 
     /* Footer & Mobile Bar */
-    footer { border-top: 1px solid var(--border); padding: 28px 0; margin-top: 32px; font-size: 14px; color: var(--muted); }
-    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
     .mobile-bar {
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       background: #FFFFFF; box-shadow: 0 -8px 24px rgba(20,35,59,.06);
@@ -263,7 +260,6 @@ function renderHomePage(settings, articles, courses = []) {
     .founder-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top; }
     .founder-main { flex:1 1 320px; }
     @media (max-width:760px) { .founder-card { padding:24px; } .founder-photo { width:140px; } }
-    footer { background:#FFFFFF;border-top:1px solid #e2e8f0;color:#475569; }
     .toast { background:#14233b;color:#fff; }
     .modal-mask { background:rgba(15,28,48,.58); }.modal { background:#fff;color:#14233b;border:1px solid #dbe5f2;box-shadow:0 24px 80px rgba(20,35,59,.18); }.modal .muted { color:#475569; }.modal-close { color:#475569; }
     @media(max-width:900px){ .hero-clean .hero-grid,.promise-layout { grid-template-columns:1fr; }.hero-visual { max-width:620px; }.mobile-nav.open { background:#fff; }.nav-actions .btn { display:inline-flex; min-height:40px; padding:8px 12px; font-size:13px; } }
@@ -312,7 +308,6 @@ function renderHomePage(settings, articles, courses = []) {
       .container{padding-left:16px;padding-right:16px}
       .card,.learning-item,.method-card,.journey-step{min-width:0}
       .sec-title,.page-title{overflow-wrap:anywhere}
-      .footer-inner{align-items:flex-start;flex-direction:column}
     }
     @media (max-width:360px){
       .container{padding-left:14px;padding-right:14px}
@@ -585,7 +580,6 @@ function renderHomePage(settings, articles, courses = []) {
       .learning-callout .btn,
       .founder-actions .btn,
       .learning-callout .text-link { width:100%; }
-      footer nav a { padding:0 4px; }
     }
     #trust .founder-card { display:grid; grid-template-columns:44% 1fr; gap:0; padding:0; overflow:hidden; border:none; background:white; }
     #trust .founder-photo { width:100%; height:100%; border:0; border-radius:0; }
