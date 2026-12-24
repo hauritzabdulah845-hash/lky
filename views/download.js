@@ -202,10 +202,6 @@ function renderDownloadPage(settings, version) {
     .faq-item summary { cursor:pointer; font-weight:700; font-size:16.5px; min-height:44px; display:flex; align-items:center; }
     .faq-item summary:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
     .faq-item p { color:var(--muted); font-size:16px; margin-top:10px; }
-    footer { border-top:1px solid var(--border); padding:28px 0; margin-top:32px; font-size:14px; color:var(--muted); }
-    .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
-    .footer-company { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:10px; }
-    .disclaimer { font-size:13px; line-height:1.7; margin-bottom:14px; }
     .text-link { color:var(--cyan); font-weight:600; }
     /* 下载页版式对齐：全浅色统一容器、标题层级、白色卡片与间距 */
     body{background:#F8FAFC;color:#14233B}

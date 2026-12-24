@@ -161,32 +161,48 @@ function renderSiteFooter(settings, options = {}) {
   const contactEmail = clean(settings.contactEmail);
   const phoneHref = contactPhone.replace(/[^\d+]/g, '');
   const emailIsValid = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contactEmail);
-  const companyItems = [
-    `<span>运营主体：${escapeHtml(settings.companyName)}</span>`,
-    companyAddress ? `<span>地址：${escapeHtml(companyAddress)}</span>` : '',
-    icpNumber ? `<span>${escapeHtml(icpNumber)}</span>` : '',
-    publicSecurityNumber ? `<span>${escapeHtml(publicSecurityNumber)}</span>` : '',
-    contactPhone ? `<span>联系电话：${phoneHref ? `<a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(contactPhone)}</a>` : escapeHtml(contactPhone)}</span>` : '',
-    contactEmail ? `<span>联系邮箱：${emailIsValid ? `<a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a>` : escapeHtml(contactEmail)}</span>` : '',
-    // 页脚主体信息始终展示官方微信，不随成员归属变化
-    (settings.officialWechatId || settings.wechatId) ? `<span>官方微信：${escapeHtml(settings.officialWechatName || settings.wechatName || '链客云光哥')}（${escapeHtml(settings.officialWechatId || settings.wechatId)}）</span>` : ''
+  const beianLink = 'https://beian.miit.gov.cn/';
+  // 页脚主体信息始终展示官方微信，不随成员归属变化
+  const wechatId = settings.officialWechatId || settings.wechatId;
+  const contactItems = [
+    wechatId ? `<li>官方微信：${escapeHtml(settings.officialWechatName || settings.wechatName || '链客云光哥')}（${escapeHtml(wechatId)}）</li>` : '',
+    contactPhone ? `<li>联系电话：${phoneHref ? `<a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(contactPhone)}</a>` : escapeHtml(contactPhone)}</li>` : '',
+    contactEmail ? `<li>联系邮箱：${emailIsValid ? `<a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a>` : escapeHtml(contactEmail)}</li>` : '',
+    companyAddress ? `<li>地址：${escapeHtml(companyAddress)}</li>` : ''
+  ].filter(Boolean).join('');
+  const legalItems = [
+    `<span>© 2026 ${escapeHtml(settings.companyName)}</span>`,
+    icpNumber ? `<a href="${beianLink}" target="_blank" rel="noopener nofollow">${escapeHtml(icpNumber)}</a>` : '',
+    publicSecurityNumber ? `<span>${escapeHtml(publicSecurityNumber)}</span>` : ''
   ].filter(Boolean).join('');
   const footerLinks = [
     ['home', '/', '首页'],
-    ['download', '/download', '下载智讯云播'],
     ['course', '/course', '新人课程'],
     ['insights', '/insights', '实操知识库'],
+    ['download', '/download', '下载智讯云播'],
     ['privacy', '/privacy', '隐私政策']
   ].map(([key, href, label]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');
 
   const disclaimer = options.disclaimer || '说明：本站内容用于学习与了解，不代表销量或收入保证，不作医疗疗效或固定收益承诺；产品、课程与工具的具体规则以正式资料、平台规则和开通时说明为准，健康问题请咨询专业医疗人员。';
-  return `<footer>
+  return `<footer class="site-footer">
     <div class="container">
-      <p class="disclaimer">${disclaimer}</p>
-      <div class="footer-company">${companyItems}</div>
-      <div class="footer-inner">
-        <div class="footer-brand">${renderBrandMark()}<span>© 2026 ${escapeHtml(settings.companyName)} · ${escapeHtml(settings.siteTitle)}</span></div>
-        <nav class="row" aria-label="页脚导航">${footerLinks}</nav>
+      <div class="footer-main">
+        <div class="footer-about">
+          <div class="footer-brand">${renderBrandMark()}</div>
+          <p>运营主体：${escapeHtml(settings.companyName)}</p>
+        </div>
+        <nav class="footer-nav" aria-label="页脚导航">
+          <p class="footer-title">网站栏目</p>
+          <div class="footer-links">${footerLinks}</div>
+        </nav>
+        ${contactItems ? `<div class="footer-contact">
+          <p class="footer-title">联系我们</p>
+          <ul>${contactItems}</ul>
+        </div>` : ''}
+      </div>
+      <div class="footer-bottom">
+        <p class="disclaimer">${disclaimer}</p>
+        <div class="footer-legal">${legalItems}</div>
       </div>
     </div>
   </footer>`;
