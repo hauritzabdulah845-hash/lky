@@ -1,5 +1,5 @@
 const { escapeHtml } = require('../lib/markdown');
-const { buildHomeJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
+const { buildHomeJsonLd, baseUrl, KEYWORDS, ogImageMeta } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { canonicalCategory, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
@@ -52,6 +52,7 @@ function renderHomePage(settings, articles, courses = []) {
   <meta property="og:url" content="${canonical}" />
   <meta property="og:site_name" content="链客云" />
   <meta property="og:locale" content="zh_CN" />
+  ${ogImageMeta(settings)}
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">${jsonLd}</script>
   <style>${BASE_CSS}${ARTICLE_COVER_CSS}

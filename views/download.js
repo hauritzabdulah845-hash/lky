@@ -1,7 +1,7 @@
 // 智讯云播下载页 /download
 // 主推联系光哥免费试用；安卓下载直链最新包（版本信息服务端动态拉取，不写死）。
 const { escapeHtml } = require('../lib/markdown');
-const { baseUrl, KEYWORDS, safeJsonLd, BRAND } = require('../lib/geo');
+const { baseUrl, KEYWORDS, safeJsonLd, BRAND, ogImageMeta } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
 
@@ -128,6 +128,7 @@ function renderDownloadPage(settings, version) {
   <meta property="og:title" content="智讯云播下载 — 联系光哥免费试用" />
   <meta property="og:description" content="安卓 APP 直链最新版，联系链客云光哥开通 14 天免费试用。" />
   <meta property="og:url" content="${canonical}" />
+  ${ogImageMeta(settings)}
   <script type="application/ld+json">${jsonLd}</script>
   <style>${BASE_CSS}
     .nav-links { display:flex; align-items:center; gap:20px; font-size:15px; color:var(--muted); }

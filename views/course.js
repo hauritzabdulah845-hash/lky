@@ -4,7 +4,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
-const { baseUrl, safeJsonLd } = require('../lib/geo');
+const { baseUrl, safeJsonLd, ogImageMeta } = require('../lib/geo');
 
 const DEFAULT_TITLE = '新人第一课：双赛道、双金矿';
 const DEFAULT_DURATION = '37:10';
@@ -307,6 +307,7 @@ function pageShell(settings, { title, description, canonicalPath, jsonLd, bodyHt
   <meta property="og:description" content="${escapeHtml(String(description || '').slice(0, 150))}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${base}${canonicalPath}" />
+  ${ogImageMeta(settings)}
   ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ''}
   <style>${BASE_CSS}${COURSE_CSS}</style>
   ${settings.customAnalyticsScript || ''}

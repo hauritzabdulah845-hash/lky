@@ -1,7 +1,7 @@
 // 全站统一页眉/页脚：首页、下载、知识库、文章、隐私页共用，避免导航与主体信息各写一份。
 const { escapeHtml } = require('../lib/markdown');
 const { BASE_CSS } = require('./design');
-const { baseUrl } = require('../lib/geo');
+const { baseUrl, ogImageMeta } = require('../lib/geo');
 
 const NAV_ITEMS = [
   { key: 'method', label: '方法介绍', anchor: '#method' },
@@ -227,6 +227,10 @@ function renderPrivacyPage(settings) {
   <title>隐私政策 — ${escapeHtml(settings.siteTitle)}</title>
   <meta name="description" content="${escapeHtml(settings.companyName)}隐私政策：说明本站浏览统计、微信联系、安卓包下载与后台登录的实际处理方式。" />
   <link rel="canonical" href="${baseUrl(settings)}/privacy" />
+  <meta property="og:title" content="隐私政策 — ${escapeHtml(settings.siteTitle)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="${baseUrl(settings)}/privacy" />
+  ${ogImageMeta(settings)}
   <style>${BASE_CSS}
     .privacy-main{max-width:860px;padding-top:44px;padding-bottom:56px}
     .privacy-main h1{font-size:clamp(28px,4vw,40px);line-height:1.25;margin-bottom:12px}

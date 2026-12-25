@@ -1,5 +1,5 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
-const { buildArticleJsonLd, baseUrl, KEYWORDS } = require('../lib/geo');
+const { buildArticleJsonLd, baseUrl, KEYWORDS, ogImageMeta, shareImageUrl } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
 const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { ARTICLE_CATEGORIES, canonicalCategory, newestFirst, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
@@ -139,6 +139,7 @@ function renderInsightsListPage(settings, articles) {
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
   <meta property="og:locale" content="zh_CN" />
+  ${ogImageMeta(settings)}
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
@@ -207,7 +208,11 @@ function renderArticleDetailPage(settings, article, articles = []) {
   const wxName = escapeHtml(settings.wechatName);
   const qrUrl = escapeHtml(settings.qrUrl || '/public/uploads/wechat-qr.jpg');
   const cover = getArticleCover(article, settings);
-  const ogImage = cover.kind === 'image' ? (cover.src.startsWith('http') ? cover.src : baseUrl(settings) + cover.src) : '';
+  // 微信只认 JPG/PNG 转发图；封面是 svg/webp 或纯文字封面时兜底用站点转发封面，避免灰色占位
+  const coverImage = cover.kind === 'image' && /\.(jpe?g|png)(\?|$)/i.test(cover.src)
+    ? (cover.src.startsWith('http') ? cover.src : baseUrl(settings) + cover.src)
+    : '';
+  const ogImage = coverImage || shareImageUrl(settings);
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -226,7 +231,7 @@ function renderArticleDetailPage(settings, article, articles = []) {
   <meta property="og:url" content="${canonical}" />
   <meta property="og:site_name" content="智讯网络科技｜链客云私域增长系统" />
   <meta property="og:locale" content="zh_CN" />
-  ${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}" />` : ''}
+  ${ogImageMeta(settings, ogImage)}
   <script type="application/ld+json">${jsonLd}</script>
   <style>${SHARED_STYLES}</style>
   ${settings.customAnalyticsScript || ''}
