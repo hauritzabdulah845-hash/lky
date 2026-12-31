@@ -12,6 +12,7 @@ process.env.COOKIE_SECURE = '0';
 delete process.env.TRUST_PROXY;
 
 const store = require('../lib/store');
+const { memberContactHtml } = require('../views/chrome');
 const { server } = require('../server');
 
 let base;
@@ -126,6 +127,17 @@ test('后台成员增删改与上传二维码（未登录拒绝、文件名带 s
   assert.strictEqual(edited.member.qrUrl, '/public/uploads/member-test-member-qr.png', '编辑不应丢二维码');
 });
 
+test('二维码卡第二行：微信号和电话并排，名字单独一行，无电话只显示微信号', () => {
+  const both = memberContactHtml({ wechatId: 'wx-1', memberPhone: '13800000000' });
+  assert.ok(both.includes('qr-contact-row'));
+  assert.ok(both.includes('微信：wx-1'));
+  assert.ok(both.includes('电话：<a href="tel:13800000000"'));
+  assert.ok(both.indexOf('微信：') < both.indexOf('电话：'), '微信在前电话在后，同一行');
+  const onlyWx = memberContactHtml({ wechatId: 'wx-1', memberPhone: '' });
+  assert.ok(onlyWx.includes('微信：wx-1') && !onlyWx.includes('电话：'));
+  assert.strictEqual(memberContactHtml({ wechatId: '', memberPhone: '' }), '');
+});
+
 test('前台归属：ref 显示成员信息并写 Cookie，后续无参数继续归属，canonical 不变', async () => {
   // 恢复电话便于断言展示
   await adminFetch('/api/admin/members', {
@@ -141,6 +153,9 @@ test('前台归属：ref 显示成员信息并写 Cookie，后续无参数继续
   assert.ok(firstHtml.includes('/public/uploads/member-test-member-qr.png'), '应显示成员二维码');
   assert.ok(firstHtml.includes('test-member-wx'), '应显示成员微信号');
   assert.ok(firstHtml.includes('href="tel:13800000000"'), '电话应可点拨');
+  assert.ok(firstHtml.includes('qr-contact-row'), '第二行应并排显示微信号和电话');
+  assert.ok(firstHtml.includes('微信：test-member-wx'), '第二行应显示成员微信号');
+  assert.ok(!firstHtml.includes('测试老师 · test-member-wx'), '名字行不应再拼接微信号');
   const canonicalHref = (firstHtml.match(/rel="canonical" href="([^"]*)"/) || [])[1] || '';
   assert.ok(canonicalHref, '应有 canonical');
   assert.ok(!canonicalHref.includes('?ref='), 'canonical 不应带 ref 参数');
@@ -196,6 +211,8 @@ test('回退主站：无归属、ref 不存在、成员停用、成员无电话�
   const noPhone = await fetch(base + '/?ref=test-member').then(r => r.text());
   assert.ok(noPhone.includes('/public/uploads/member-test-member-qr.png'));
   assert.ok(!noPhone.includes('联系电话：'), '成员未填电话不应显示电话行');
+  assert.ok(!noPhone.includes('电话：<a href="tel:'), '成员未填电话第二行不应出现电话');
+  assert.ok(noPhone.includes('微信：test-member-wx'), '成员未填电话第二行只显示微信号');
 });
 
 test('统计归属：埋点按 Cookie 打成员标，后台汇总含成员维度，伪造归属被拒', async () => {
