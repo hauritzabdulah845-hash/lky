@@ -60,6 +60,7 @@
 1. **备份**：宝塔「文件」里把整个 `data/` 目录和 `public/uploads/` 复制一份到站点目录外（如 `/www/backup/lky-日期/`），或打包下载。建议宝塔「计划任务」每天自动备份站点目录。
 2. **升级**：只覆盖代码文件（`server.js`、`lib/`、`views/`、`DEPLOY.md` 等），**不要删除或覆盖服务器上的 `data/` 和 `public/uploads/`**。用压缩包解压覆盖时，若提示同名文件，`data/articles.json`、`data/analytics.json` 选择保留服务器版本。
    - 官网服务器（systemd 部署）用 `scripts/update-site.sh`：下载某个提交的压缩包并解压后运行，会自动核对、试运行、备份、替换、重启，启动失败自动恢复。它只认 `scripts/known-versions.txt` 里登记过的旧文件，**每次发布新版前要先把当前线上版本的 `server.js`、`lib/*.js`、`views/*.js` 的 sha256 追加进去**：`sha256sum server.js lib/*.js views/*.js | sed 's/  / /' >> scripts/known-versions.txt`。
+   - 客户专员二维码传错时订正（一次性，通用更新脚本不碰 `public/` 和 `data/`，不会自动带上）：在解压后的新版目录运行 `bash lky-<提交号>/scripts/fix-customer-specialist-qr.sh`，它把仓库 `public/uploads/customer-specialist-qr.png` 装到服务器并只改「客户专员」那位成员的 `qrUrl`，其他字段和成员不动；运行前备份成员数据和旧图到 `~/backups/customer-qr-before-<时间>/`。认不准是哪一位时脚本只打印成员名单、不改数据，把输出发回确认即可。不用重启网站。
 3. **恢复**：若误覆盖，把备份的 `data/`、`public/uploads/` 拷回原位后重启 Node 项目即可，密码与文章不丢失。
 4. **换服务器迁移**：新服务器先部署代码，再把旧服务器的 `data/`、`public/uploads/` 整体拷过去，启动即沿用原配置与密码。
 

@@ -32,6 +32,14 @@ test('下载页：主推联系光哥免费试用，试用额度如实写、无�
   for (const gone of ['免费开通', '自助注册', '立即注册']) assert.ok(!h.includes(gone), gone);
 });
 
+test('下载页：正式价格写明月租150元+直播3元/分钟，两项相加', () => {
+  const h = renderDownloadPage(settings, version);
+  for (const k of ['月租 150 元/月', '直播 3 元/分钟', '两项相加', '免费试用结束后怎么收费？']) {
+    assert.ok(h.includes(k), k);
+  }
+  assert.ok(geo.generateLlmsTxt(settings, []).includes('月租150元/月 + 直播3元/分钟'), 'llms 同步正式价格');
+});
+
 test('版本解析：只接受官方域名直链，异常回退官方下载页', async () => {
   assert.equal(parseAppVersion({ data: { enabled: true, versionName: '1.0', apkUrl: 'https://evil.example.com/a.apk' } }), null);
   assert.equal(parseAppVersion({ data: { enabled: false, apkUrl: 'https://live.bfjzs.com/a.apk' } }), null);
