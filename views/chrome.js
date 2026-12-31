@@ -152,6 +152,19 @@ function memberPhoneHtml(settings) {
   return `<div class="qr-phone" style="margin-top:6px;font-size:14px;">联系电话：<a href="tel:${escapeHtml(href)}" data-track="phone_click" data-track-label="二维码旁联系电话" style="color:inherit;font-weight:700;text-decoration:underline;">${escapeHtml(phone)}</a></div>`;
 }
 
+// 二维码卡第二行：名字单独一行，下面这一行并排显示微信号和电话（电话仅成员填了时显示，手机可点拨）。
+// 两项都没有时返回空串；只有微信号时只显示微信号，不再让电话单独掉到下一行。
+function memberContactHtml(settings) {
+  const phone = clean(settings && settings.memberPhone);
+  const href = phone ? phone.replace(/[^\d+]/g, '') : '';
+  const wechatId = clean(settings && settings.wechatId);
+  const parts = [];
+  if (wechatId) parts.push(`微信：${escapeHtml(wechatId)}`);
+  if (phone && href) parts.push(`电话：<a href="tel:${escapeHtml(href)}" data-track="phone_click" data-track-label="二维码旁联系电话">${escapeHtml(phone)}</a>`);
+  if (!parts.length) return '';
+  return `<div class="qr-contact-row">${parts.join('<span class="qr-contact-sep">·</span>')}</div>`;
+}
+
 function renderSiteFooter(settings, options = {}) {
   const current = options.current || '';
   const companyAddress = clean(settings.companyAddress);
@@ -281,4 +294,4 @@ function renderPrivacyPage(settings) {
 </html>`;
 }
 
-module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };
+module.exports = { renderSiteHeader, renderSiteFooter, renderPrivacyPage, renderBrandMark, memberPhoneHtml, memberContactHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT, NAV_ITEMS };

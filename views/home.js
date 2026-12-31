@@ -1,7 +1,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { buildHomeJsonLd, baseUrl, KEYWORDS, ogImageMeta } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberContactHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { canonicalCategory, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 function renderHomePage(settings, articles, courses = []) {
@@ -132,6 +132,9 @@ function renderHomePage(settings, articles, courses = []) {
     }
     .qr-card-white img { width: 100%; height: auto; max-width: 210px; object-fit: contain; border-radius: 10px; display: block; margin: 0 auto 8px; }
     .qr-wx-id { font-weight: 700; font-size: 15px; color: #14233B; }
+    .qr-contact-row { font-size: 13.5px; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .qr-contact-row a { color: #14233B; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .qr-contact-sep { margin: 0 4px; opacity: .7; }
     .qr-wx-sub { font-size: 12px; color: #475569; }
 
     /* Modal */
@@ -797,7 +800,7 @@ function renderHomePage(settings, articles, courses = []) {
       <div class="container">
         <div class="qr-section qr-section-clean">
           <div><div class="sec-kicker">从一次真实沟通开始</div><h2 class="sec-title">想学这套方法？<br />先添加老师微信</h2><p class="sec-desc">添加后备注“免费学习”。老师会先与你一对一沟通，了解你的情况并发送学习指引；如果你愿意继续，再邀请你进入享脉学习群。</p><div class="hero-ctas"><button class="btn btn-primary" onclick="openQrModal('免费学习')">添加老师微信</button><button class="btn btn-ghost" onclick="copyWechat()">复制微信号：${wx}</button></div><p class="qr-small-note">不会自动进群，不需要立即作出合作决定。</p></div>
-          <div class="qr-card-white"><img src="${qrUrl}" alt="${wxName} 微信个人二维码" width="888" height="1131" loading="lazy" /><div class="qr-wx-id">${wxName}</div><div class="qr-wx-sub">微信扫码添加老师</div>${memberPhoneHtml(settings)}</div>
+          <div class="qr-card-white"><img src="${qrUrl}" alt="${wxName} 微信个人二维码" width="888" height="1131" loading="lazy" /><div class="qr-wx-id">${wxName}</div>${memberContactHtml(settings)}<div class="qr-wx-sub">微信扫码添加老师</div></div>
         </div>
       </div>
     </section>
@@ -820,8 +823,9 @@ function renderHomePage(settings, articles, courses = []) {
       <p class="muted" style="font-size:13px;margin-bottom:14px;">扫码添加后备注：<strong id="modalKeyword" style="color:var(--cyan);">免费学习</strong>。老师会先一对一沟通，征得你同意后再邀请进享脉学习群。</p>
       <div class="qr-card-white" style="margin-bottom:14px;">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
-        <div class="qr-wx-id">${wxName} · ${wx}</div>
-        <div class="qr-wx-sub">不会自动进群 · 由老师一对一沟通</div>${memberPhoneHtml(settings)}
+        <div class="qr-wx-id">${wxName}</div>
+        ${memberContactHtml(settings)}
+        <div class="qr-wx-sub">不会自动进群 · 由老师一对一沟通</div>
       </div>
       <button class="btn btn-primary w-full" onclick="copyWechat()">一键复制微信号：${wx}</button>
     </div>

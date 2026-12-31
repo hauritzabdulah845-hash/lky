@@ -3,7 +3,7 @@
 // PPT 课件图带起始时间点，播放时同步自动翻页。后台「新人课程管理」持续上传。
 const { escapeHtml } = require('../lib/markdown');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberContactHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { baseUrl, safeJsonLd, ogImageMeta } = require('../lib/geo');
 
 const DEFAULT_TITLE = '新人第一课：双赛道、双金矿';
@@ -153,8 +153,9 @@ function contactCta(settings, label) {
         <div class="coming-cta">
           <img src="${escapeHtml(qrUrl)}" alt="${escapeHtml(wechatName)}微信二维码" width="160" height="160" loading="lazy" />
           <div>
-            <p>官方微信：<strong>${escapeHtml(wechatName)}</strong>${wechatId ? `（${escapeHtml(wechatId)}）` : ''}</p>
-            <p class="muted text-sm">添加时备注「免费学习」。</p>${memberPhoneHtml(settings)}
+            <p><strong>${escapeHtml(wechatName)}</strong></p>
+            ${memberContactHtml(settings)}
+            <p class="muted text-sm">添加时备注「免费学习」。</p>
             ${wechatId ? `<button class="btn btn-primary mt-3" type="button" data-track="copy_wechat" data-track-label="${escapeHtml(label)}" onclick="copyWechatId()">添加老师微信（复制微信号）</button>` : ''}
           </div>
         </div>`;
@@ -217,6 +218,7 @@ const COURSE_CSS = `
     .qr-modal-close{position:absolute;right:12px;top:8px;border:0;background:none;font-size:24px;line-height:1;color:#64748B;cursor:pointer}
     .qr-modal img{width:min(240px,72vw);height:auto;border-radius:12px;background:#fff}
     .qr-modal .muted{color:#475569}
+    .qr-contact-row{font-size:13.5px;color:#475569;margin-top:4px;line-height:1.5}.qr-contact-row a{color:#14233B;font-weight:700;text-decoration:underline;text-underline-offset:2px}.qr-contact-sep{margin:0 4px;opacity:.7}
     .back-link{display:inline-block;margin-bottom:14px;color:var(--cyan);text-decoration:none;font-weight:600}
     .lightbox{position:fixed;inset:0;background:rgba(2,6,16,.94);display:none;align-items:center;justify-content:center;z-index:90;padding:16px;cursor:zoom-out}
     .lightbox.open{display:flex}
@@ -324,7 +326,8 @@ ${bodyHtml}
       <h3 id="qrModalTitle" style="font-size:19px;margin:0 0 6px;">添加老师微信，领取免费学习指引</h3>
       <p class="muted" style="font-size:13px;margin:0 0 14px;">扫码添加后备注：<strong style="color:#2563EB;">免费学习</strong>。老师会先一对一沟通，征得你同意后再邀请进享脉学习群，不会自动进群。</p>
       <img src="${escapeHtml(clean(settings.qrUrl, '/public/uploads/wechat-qr.jpg'))}" alt="${escapeHtml(clean(settings.wechatName, '链客云光哥'))}微信二维码" loading="lazy" onerror="this.style.display='none'" />
-      <p style="margin:12px 0 0;font-weight:700;">${escapeHtml(clean(settings.wechatName, '链客云光哥'))}</p>${memberPhoneHtml(settings)}
+      <p style="margin:12px 0 0;font-weight:700;">${escapeHtml(clean(settings.wechatName, '链客云光哥'))}</p>
+      ${memberContactHtml(settings)}
       ${clean(settings.wechatId) ? `<button class="btn btn-primary" type="button" style="width:100%;margin-top:14px;" data-track="copy_wechat" data-track-label="新人课程页复制微信号" onclick="copyWechatId()">复制微信号：${escapeHtml(clean(settings.wechatId))}</button>` : ''}
     </div>
   </div>

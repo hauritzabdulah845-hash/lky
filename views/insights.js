@@ -1,7 +1,7 @@
 const { escapeHtml, renderMarkdown, extractToc } = require('../lib/markdown');
 const { buildArticleJsonLd, baseUrl, KEYWORDS, ogImageMeta, shareImageUrl } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberContactHtml, baiduSiteVerificationMeta, SITE_CHROME_SCRIPT, SITE_ANALYTICS_SCRIPT } = require('./chrome');
 const { ARTICLE_CATEGORIES, canonicalCategory, newestFirst, getArticleCover, renderArticleCover, ARTICLE_COVER_CSS } = require('../lib/article-meta');
 
 const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
@@ -61,6 +61,7 @@ const SHARED_STYLES = BASE_CSS + ARTICLE_COVER_CSS + `
   .md-h2,.md-h3,.md-h4{scroll-margin-top:84px}
   .cta-title{font-size:20px;margin-bottom:8px}.cta-desc{color:var(--muted);margin-bottom:16px}
   .qr-name{font-weight:700}.qr-sub{font-size:12px;color:#475569}
+  .qr-contact-row{font-size:13.5px;color:#475569;margin-top:4px;line-height:1.5}.qr-contact-row a{color:#14233B;font-weight:700;text-decoration:underline;text-underline-offset:2px}.qr-contact-sep{margin:0 4px;opacity:.7}
   /* PR3 阅读进度 + 目录 + 上下篇 */
   .read-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:var(--grad-accent)}
   .article-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
@@ -281,8 +282,9 @@ function renderArticleDetailPage(settings, article, articles = []) {
       </div>
       <div class="qr-white">
         <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
-        <div class="qr-name">${wxName} · ${wx}</div>
-        <div class="qr-sub">长按或扫码添加好友</div>${memberPhoneHtml(settings)}
+        <div class="qr-name">${wxName}</div>
+        ${memberContactHtml(settings)}
+        <div class="qr-sub">长按或扫码添加好友</div>
       </div>
     </div>
   </main>

@@ -3,7 +3,7 @@
 const { escapeHtml } = require('../lib/markdown');
 const { baseUrl, KEYWORDS, safeJsonLd, BRAND, ogImageMeta } = require('../lib/geo');
 const { BASE_CSS } = require('./design');
-const { renderSiteHeader, renderSiteFooter, memberPhoneHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
+const { renderSiteHeader, renderSiteFooter, memberContactHtml, baiduSiteVerificationMeta, SITE_ANALYTICS_SCRIPT, SITE_CHROME_SCRIPT } = require('./chrome');
 
 // points 为图外大字标注：截图内小字在卡片尺寸下不可读，关键信息在这里说清。
 // crop 决定取景：话术改写/弹幕两张素材上半部是弹窗模糊背景，取景下移避开，避免打码感。
@@ -201,6 +201,9 @@ function renderDownloadPage(settings, version) {
     .qr-card-white { background:#fff; color:#0f172a; border-radius:var(--radius-lg); padding:22px; text-align:center; max-width:320px; margin:0 auto; width:100%; }
     .qr-card-white img { width:100%; height:auto; max-width:230px; object-fit:contain; border-radius:10px; display:block; margin:0 auto 10px; }
     .qr-wx-id { font-weight:700; font-size:16px; }
+    .qr-contact-row { font-size:13.5px; color:#475569; margin-top:4px; line-height:1.5; }
+    .qr-contact-row a { color:#14233B; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+    .qr-contact-sep { margin:0 4px; opacity:.7; }
     .qr-wx-sub { color:#475569; font-size:13.5px; margin-top:4px; }
     .faq-list { display:grid; gap:12px; margin-top:28px; }
     .faq-item { border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--panel); padding:18px 22px; }
@@ -368,7 +371,7 @@ function renderDownloadPage(settings, version) {
           <div class="qr-strip-item"><div class="qr-frame"><img src="/public/download-qr.svg" alt="扫码打开智讯云播官方下载页" width="168" height="168" loading="lazy" /></div>
             <div><strong>手机扫码下载</strong><p>电脑上看本页时，扫码打开官方下载页，在手机上装 APP。</p></div></div>
           <div class="qr-strip-item"><div class="qr-frame"><img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" /></div>
-            <div><strong>扫码加光哥微信</strong><p>备注「免费试用」，光哥帮你开通 14 天试用账号。</p>${memberPhoneHtml(settings)}</div></div>
+            <div><strong>扫码加光哥微信</strong>${memberContactHtml(settings)}<p>备注「免费试用」，光哥帮你开通 14 天试用账号。</p></div></div>
         </div>
         <div class="steps">
           <article class="card"><div class="step-num">第 1 步</div><h3>下载安装</h3><p>点「下载安卓版」安装 APP；提示未知应用时，确认来源后允许本次安装。</p></article>
@@ -404,8 +407,9 @@ function renderDownloadPage(settings, version) {
         </div>
         <div class="qr-card-white">
           <img src="${qrUrl}" alt="${wxName} 微信二维码" width="888" height="1131" loading="lazy" onerror="this.style.display='none'" />
-          <div class="qr-wx-id">${wxName} · ${wx}</div>
-          <div class="qr-wx-sub">扫码添加，备注「免费试用」</div>${memberPhoneHtml(settings)}
+          <div class="qr-wx-id">${wxName}</div>
+          ${memberContactHtml(settings)}
+          <div class="qr-wx-sub">扫码添加，备注「免费试用」</div>
         </div>
       </div>
     </section>
